@@ -1,0 +1,18 @@
+{
+  "name": "Ethiopian Grade 12 University Entrance Exam",
+  "short_name": "Grade 12 Exam",
+  "description": "Grade 12 university entrance exam practice simulator with AI tutor, XP, badges, and daily warm-ups.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f2a43",
+  "theme_color": "#1b4965",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+﻿# Local backups and editor-specific files
+*.bak
+*.simulator-bak
+.agents/
+node_modules/
+.DS_Store
+Thumbs.db
