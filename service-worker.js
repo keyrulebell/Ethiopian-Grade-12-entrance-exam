@@ -1,4 +1,4 @@
-const CACHE_NAME = 'g12-entrance-v4';
+const CACHE_NAME = 'g12-entrance-v5';
 const ASSETS = [
   './',
   './index.html',
