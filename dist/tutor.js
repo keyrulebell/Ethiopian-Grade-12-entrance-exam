@@ -58,9 +58,138 @@
     return lines.join('\n');
   }
 
-  function buildSystemPrompt(currentQuestion, subject) {
+  const STATS_STORAGE_KEY = 'g12_tutor_topic_stats_v1';
+  const recordedQuestionKeys = new Set();
+  let memoryStats = {};
+
+  function readTopicStats() {
+    try {
+      if (global && global.localStorage) {
+        const raw = global.localStorage.getItem(STATS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && typeof parsed === 'object') return parsed;
+        }
+      }
+    } catch (_) {
+      // ignore storage errors
+    }
+    return Object.assign({}, memoryStats);
+  }
+
+  function writeTopicStats(stats) {
+    memoryStats = Object.assign({}, stats);
+    try {
+      if (global && global.localStorage) {
+        global.localStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(stats));
+      }
+    } catch (_) {
+      // ignore storage errors
+    }
+  }
+
+  function resolveQuestionParts(currentQuestion, subject) {
+    if (!currentQuestion) return null;
+    const q = currentQuestion.q && typeof currentQuestion.q === 'object' ? currentQuestion.q : currentQuestion;
+    if (!q || !q.q) return null;
+    return {
+      q,
+      subj: subject || currentQuestion.subjectLabel || q.subjectLabel || q.subjectKey || 'General',
+      topic: q.topic || 'Unspecified topic',
+      difficulty: q.difficulty || 'Unspecified difficulty'
+    };
+  }
+
+  /**
+   * Record a student's attempt on a question for weak-topic diagnostics.
+   *
+   * @param {object|null} currentQuestion
+   * @param {string|null} subject
+   * @param {boolean} [isCorrect]
+   * @returns {object|null} Updated topic entry, or null if question/answer is unavailable
+   */
+  function recordAttempt(currentQuestion, subject, isCorrect) {
+    const parts = resolveQuestionParts(currentQuestion, subject);
+    if (!parts) return null;
+
+    let correct = isCorrect;
+    if (typeof correct !== 'boolean') {
+      const ua = currentQuestion.userAnswerIndex;
+      const ans = parts.q.answer;
+      if (ua === undefined || ua === null || ans === undefined || ans === null) return null;
+      correct = ua === ans;
+    }
+
+    const stats = readTopicStats();
+    const key = `${parts.subj}::${parts.topic}`;
+    const entry = stats[key] || {
+      subject: parts.subj,
+      topic: parts.topic,
+      attempts: 0,
+      wrong: 0,
+      lastMissedAt: null
+    };
+
+    entry.attempts += 1;
+    if (!correct) {
+      entry.wrong += 1;
+      entry.lastMissedAt = Date.now();
+    }
+    stats[key] = entry;
+    writeTopicStats(stats);
+    return entry;
+  }
+
+  /**
+   * Return the student's weakest topics sorted by miss count and lowest accuracy.
+   *
+   * @param {number} [limit=5]
+   * @returns {Array<{subject: string, topic: string, attempts: number, wrong: number, accuracy: number}>}
+   */
+  function getWeakTopics(limit) {
+    const max = typeof limit === 'number' && limit > 0 ? limit : 5;
+    const stats = readTopicStats();
+    return Object.keys(stats)
+      .map((k) => {
+        const item = stats[k];
+        const attempts = item.attempts || 0;
+        const wrong = item.wrong || 0;
+        const accuracy = attempts > 0 ? Math.round(((attempts - wrong) / attempts) * 100) : 100;
+        return {
+          subject: item.subject || 'General',
+          topic: item.topic || 'Unspecified topic',
+          attempts,
+          wrong,
+          accuracy
+        };
+      })
+      .filter((item) => item.wrong > 0)
+      .sort((a, b) => (a.accuracy - b.accuracy) || (b.wrong - a.wrong) || (b.attempts - a.attempts))
+      .slice(0, max);
+  }
+
+  function clearAttemptHistory() {
+    recordedQuestionKeys.clear();
+    writeTopicStats({});
+  }
+
+  function formatDiagnosticContext(weakTopics) {
+    const list = Array.isArray(weakTopics) ? weakTopics : getWeakTopics(5);
+    if (!list.length) return '';
+    return list
+      .map((t) => `- ${t.subject} | ${t.topic}: ${t.wrong} missed / ${t.attempts} attempts (${t.accuracy}% accuracy)`)
+      .join('\n');
+  }
+
+  function buildSystemPrompt(currentQuestion, subject, options) {
+    const opts = options || {};
     const context = formatQuestionContext(currentQuestion, subject);
-    return [
+    const weakList = opts.includeDiagnostics === false
+      ? []
+      : (Array.isArray(opts.weakTopics) ? opts.weakTopics : getWeakTopics(5));
+    const diagnosticContext = formatDiagnosticContext(weakList);
+
+    const sections = [
       'You are a patient, accurate Grade 12 entrance exam study tutor.',
       'Follow these strict rules in every response:',
       '1. NEVER give away the correct answer (letter or option) to a practice question unless the answer has already been revealed to the student OR the student explicitly asks for the answer. If they have not answered yet and did not ask for the answer, guide them with hints, concepts, or step-by-step reasoning.',
@@ -71,7 +200,17 @@
       '',
       'Current Question Context:',
       context
-    ].join('\n');
+    ];
+
+    if (diagnosticContext) {
+      sections.push(
+        '',
+        'Student Weak-Topic Profile (use to tailor explanations and suggest targeted review when helpful):',
+        diagnosticContext
+      );
+    }
+
+    return sections.join('\n');
   }
 
   async function readSSEStream(response, provider, onChunk) {
@@ -174,7 +313,16 @@
       throw new Error('Missing API key. Add your API key or use a local model endpoint (e.g., http://localhost:11434/v1/chat/completions).');
     }
 
-    const systemPrompt = buildSystemPrompt(currentQuestion, subject);
+    const parts = resolveQuestionParts(currentQuestion, subject);
+    if (parts && currentQuestion && currentQuestion.userAnswerIndex !== undefined && currentQuestion.userAnswerIndex !== null) {
+      const dedupeKey = `${parts.subj}::${parts.topic}::${parts.q.q}::${currentQuestion.userAnswerIndex}`;
+      if (!recordedQuestionKeys.has(dedupeKey)) {
+        recordedQuestionKeys.add(dedupeKey);
+        recordAttempt(currentQuestion, subject);
+      }
+    }
+
+    const systemPrompt = buildSystemPrompt(currentQuestion, subject, opts);
     const history = Array.isArray(opts.history) ? opts.history : [];
     const conversation = history
       .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
@@ -267,6 +415,10 @@
     testConnection,
     buildSystemPrompt,
     formatQuestionContext,
+    formatDiagnosticContext,
+    recordAttempt,
+    getWeakTopics,
+    clearAttemptHistory,
     detectProvider,
     isLocalEndpoint
   };

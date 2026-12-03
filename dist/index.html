@@ -8644,7 +8644,7 @@ function technicalStatusHtml() {
     <li>Timer: absolute wall-clock deadline \u2014 switching tabs cannot add time</li>
     <li>Feedback: ${escHtml(feedbackCfg === 'mode' ? 'follows selected mode' : feedbackCfg)}</li>
     <li>Exam years: ${PRACTICE_YEARS.join(', ')} E.C., starting at 2018. Past questions are sourced from published papers down to 2010 E.C.</li>
-    <li>Question bank: central registry \u2014 ${bank.totalQuestions} original practice questions, ${bank.verifiedPastQuestions} past questions from published 2018 E.C. papers</li>
+    <li>Question bank: central registry \u2014 ${bank.totalQuestions} original practice questions, ${bank.verifiedPastQuestions} past questions from published papers (2010\u20132018 E.C.)</li>
     <li>Records: ${storagePersistent ? 'persisted in this browser' : 'not surviving reloads here \u2014 export records to keep them'} \u00b7 ${resultHistory.length} saved exam result${resultHistory.length === 1 ? '' : 's'}</li>
   </ul>`;
 }
