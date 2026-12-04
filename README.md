@@ -88,7 +88,7 @@ No package installation is needed to use the app locally.
 
 Run `node build.js` after any change to `questions.js`, `index.html` or the assets. It rewrites `papers/`, `sitemap.xml`, `robots.txt` and `dist/`, and fails if `index.html` has drifted from the canonical origin it expects.
 
-If you change `index.html` or `questions.js`, bump `CACHE_NAME` in `service-worker.js`. The worker is cache-first, so without a new cache name returning visitors keep the previous build.
+You do not have to bump the service worker cache by hand. `build.js` derives `CACHE_NAME` in `service-worker.js` from a SHA-256 hash of everything it publishes — the app, the question bank, the generated paper pages, the sitemap — so any change to the published content produces a new cache name, the browser installs the new worker, and returning visitors are given the latest build. The old cache is deleted on activation. Identical content always produces the same cache name, so repeated builds do not churn visitors' caches.
 
 ## Past paper pages
 

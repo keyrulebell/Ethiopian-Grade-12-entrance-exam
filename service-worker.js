@@ -1,4 +1,7 @@
-const CACHE_NAME = 'g12-entrance-v6';
+// Cache name is written by build.js and derived from a hash of the published
+// content, so any change to the app or the question bank produces a new
+// cache and returning visitors are given the latest build.
+const CACHE_NAME = 'g12-entrance-5123a6ffc151';
 const ASSETS = [
   './',
   './index.html',
@@ -10,7 +13,16 @@ const ASSETS = [
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then(async (cache) => {
+      // cache: 'reload' bypasses the HTTP cache, so a precache can never be
+      // filled with a stale copy of a file that has just changed on the server.
+      await Promise.all(ASSETS.map(async (asset) => {
+        const url = new URL(asset, self.registration.scope).toString();
+        const response = await fetch(url, { cache: 'reload' });
+        if (!response || !response.ok) throw new Error('precache failed: ' + url);
+        await cache.put(url, response);
+      }));
+    }).then(() => self.skipWaiting())
   );
 });
 

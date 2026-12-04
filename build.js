@@ -15,6 +15,7 @@
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
+const crypto = require('crypto');
 
 const root = __dirname;
 
@@ -391,6 +392,56 @@ function syncDist() {
   if (fs.existsSync(srcPapers)) mirrorTree(srcPapers, path.join(distDir, 'papers'));
 }
 
+// ------------------------------------------------- service worker versioning
+// The service worker is cache-first, so the cache name has to change whenever
+// the published content changes. It is derived from a hash of that content
+// instead of being bumped by hand, which removes the chance of shipping a build
+// that returning visitors keep seeing the previous version of.
+const VERSIONED_FILES = [
+  'index.html', 'questions.js', 'tutor.js', 'manifest.json', 'icon.svg',
+  'sitemap.xml', 'robots.txt'
+];
+
+function versionedInputs() {
+  const files = VERSIONED_FILES
+    .map(f => path.join(root, f))
+    .filter(p => fs.existsSync(p));
+  const papersRoot = path.join(root, 'papers');
+  const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
+    entry.isDirectory() ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)]);
+  if (fs.existsSync(papersRoot)) files.push(...walk(papersRoot));
+  return files.sort();
+}
+
+function contentCacheName() {
+  const hash = crypto.createHash('sha256');
+  for (const file of versionedInputs()) {
+    hash.update(path.relative(root, file).replace(/\\/g, '/'));
+    hash.update('\0');
+    // Hash the bytes as they will be deployed: git stores LF, while the
+    // working tree may be CRLF. Normalising keeps the name stable across
+    // checkouts with different line endings.
+    hash.update(fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n'));
+    hash.update('\0');
+  }
+  return 'g12-entrance-' + hash.digest('hex').slice(0, 12);
+}
+
+function syncServiceWorkerCacheName() {
+  const name = contentCacheName();
+  const swPath = path.join(root, 'service-worker.js');
+  const sw = fs.readFileSync(swPath, 'utf8');
+  const current = /const CACHE_NAME = '([^']*)';/.exec(sw);
+  if (!current) throw new Error('service-worker.js has no CACHE_NAME constant');
+  if (current[1] === name) {
+    console.log(`service-worker.js cache name unchanged: ${name}`);
+    return name;
+  }
+  fs.writeFileSync(swPath, sw.replace(/const CACHE_NAME = '[^']*';/, `const CACHE_NAME = '${name}';`), 'utf8');
+  console.log(`service-worker.js cache name ${current[1]} -> ${name}`);
+  return name;
+}
+
 // --------------------------------------------------------------------- main
 function checkCanonical() {
   const html = fs.readFileSync(indexPath, 'utf8');
@@ -414,8 +465,10 @@ function checkSplit() {
 checkCanonical();
 checkSplit();
 generateStaticPages();
+const cacheName = syncServiceWorkerCacheName();
 syncDist();
 
 console.log(`\nbank: ${practiceCount} original practice + ${pastCount} past-paper questions = ${practiceCount + pastCount}`);
 console.log(`papers: ${groups.length} past-paper sets across ${subjectCount} subjects`);
+console.log(`service worker cache: ${cacheName}`);
 console.log(`index.html: ${(fs.statSync(indexPath).size / 1024).toFixed(1)} KB (the bank is a separate ${(fs.statSync(bankPath).size / 1024 / 1024).toFixed(2)} MB file)`);
