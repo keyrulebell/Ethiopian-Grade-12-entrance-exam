@@ -44,6 +44,16 @@ const SUBJECT_LABELS = {
   history: 'History'
 };
 
+// IndexNow key, hosted with the site. Declared in the page head so crawlers can
+// find it even though the site lives in a sub-path of the host.
+function readIndexNowKey() {
+  const file = path.join(root, 'indexnow.txt');
+  if (!fs.existsSync(file)) return '';
+  const key = fs.readFileSync(file, 'utf8').trim();
+  return /^[a-zA-Z0-9-]{8,128}$/.test(key) ? key : '';
+}
+const INDEXNOW_KEY = readIndexNowKey();
+
 const esc = s => String(s == null ? '' : s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
   .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
@@ -159,6 +169,7 @@ ${ogImage ? `<meta property="og:image" content="${esc(ogImage)}">` : ''}
 <meta name="twitter:title" content="${esc(title)}">
 <meta name="twitter:description" content="${esc(description)}">
 ${ogImage ? `<meta name="twitter:image" content="${esc(ogImage)}">` : ''}
+${INDEXNOW_KEY ? `<meta name="indexnow" content="${esc(INDEXNOW_KEY)}">` : ''}
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%93%3C/text%3E%3C/svg%3E">
 <style>${SITE_CSS}</style>
 ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script>` : ''}
@@ -356,7 +367,7 @@ function generateStaticPages() {
 }
 
 // ------------------------------------------------------------------- mirror
-const MIRRORED_FILES = ['questions.js', 'tutor.js', 'service-worker.js', 'manifest.json', 'icon.svg'];
+const MIRRORED_FILES = ['questions.js', 'tutor.js', 'service-worker.js', 'manifest.json', 'icon.svg', 'indexnow.txt'];
 const MIRRORED_DIRS = ['assets'];
 
 function mirror(source, target, label) {

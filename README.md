@@ -94,6 +94,25 @@ You do not have to bump the service worker cache by hand. `build.js` derives `CA
 
 Each subject+year paper has its own static page under `papers/`, for example `papers/biology-2018/index.html`. The pages carry the questions, the published answers and the worked explanations as ordinary HTML, so search engines can read them, and they link back to the app and to the source paper on temari.et.
 
+## Getting found by search engines
+
+The site is crawlable already: every page has a title, a meta description, a canonical URL, Open Graph tags and JSON-LD, `robots.txt` allows everything and points at `sitemap.xml`, and all 71 URLs are listed in the sitemap. Two things help the pages get picked up.
+
+**IndexNow** tells Bing (and the engines that read from it) that the pages changed, so they are re-crawled within minutes instead of on the next scheduled crawl. The key lives in `indexnow.txt` at the repository root and is also declared in every page head. After deploying, run:
+
+```sh
+node tools/submit-indexing.js
+```
+
+**Google Search Console** is where you watch what actually happens: whether Google has indexed the site, which queries bring impressions, and what needs fixing. It needs your Google account, so this part is yours:
+
+1. Open [Search Console](https://search.google.com/search-console) and add a property of type **URL prefix**: `https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/`.
+2. Choose the **HTML file** verification method. Google shows you a file named `googleXXXX.html`.
+3. Run `node tools/gsc-verify.js XXXX` (or `node tools/gsc-verify.js --file /path/to/googleXXXX.html`), then `node build.js`, and commit the result. The file is served at the site root, which is what Google checks.
+4. Back in Search Console, the property becomes **Verified**. Add `sitemap.xml` under **Sitemaps** if it is not already picked up from `robots.txt`.
+
+DNS verification is not available here, because `keyrulebell.github.io` is not a domain you control. If the project ever moves to a custom domain, switch to a **Domain** property, which is the stronger option.
+
 ## How to use
 
 1. Open the [live demo](https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/).
