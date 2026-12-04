@@ -368,7 +368,7 @@ function generateStaticPages() {
 
 // ------------------------------------------------------------------- mirror
 const MIRRORED_FILES = ['questions.js', 'tutor.js', 'service-worker.js', 'manifest.json', 'icon.svg', 'indexnow.txt'];
-const MIRRORED_DIRS = ['assets'];
+const MIRRORED_DIRS = ['assets', 'docs'];
 
 function mirror(source, target, label) {
   const s = fs.readFileSync(source);
