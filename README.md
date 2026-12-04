@@ -128,7 +128,7 @@ Each subject+year paper has its own static page under `papers/`, for example `pa
 
 The site is crawlable already: every page has a title, a meta description, a canonical URL, Open Graph tags and JSON-LD, `robots.txt` allows everything and points at `sitemap.xml`, and all 71 URLs are listed in the sitemap. Two things help the pages get picked up.
 
-**IndexNow** tells Bing (and the engines that read from it) that the pages changed, so they are re-crawled within minutes instead of on the next scheduled crawl. The key lives in `indexnow.txt` at the repository root and is also declared in every page head. After deploying, run:
+**IndexNow** tells Bing (and the engines that read from it) that the pages changed, so they are re-crawled within minutes instead of on the next scheduled crawl. The key lives in `indexnow.txt` at the repository root and is also declared in every page head. The site is published as a GitHub Pages project, so the key file sits under the site path rather than at the root of the host; the submission therefore names the key file's location (`keyLocation`), which is what IndexNow expects for a key that does not live at the host root. After deploying, run:
 
 ```sh
 node tools/submit-indexing.js
