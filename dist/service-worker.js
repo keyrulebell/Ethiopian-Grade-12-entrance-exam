@@ -1,7 +1,7 @@
 // Cache name is written by build.js and derived from a hash of the published
 // content, so any change to the app or the question bank produces a new
 // cache and returning visitors are given the latest build.
-const CACHE_NAME = 'g12-entrance-03bdbfebdccd';
+const CACHE_NAME = 'g12-entrance-b9cf00fec791';
 const ASSETS = [
   './',
   './index.html',
