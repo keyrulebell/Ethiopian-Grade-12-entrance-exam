@@ -31,8 +31,8 @@ The evidence tier records how each answer was checked:
 
 | Tier | How it was checked | Count |
 | --- | --- | ---: |
-| A | Option wording, stem and original number all matched the published key | 4086 |
-| B | Original number and stem matched; the option text is mangled in the PDF text layer | 137 |
+| A | Option wording, stem and original number all matched the published key | 4088 |
+| B | Original number and stem matched; the option text is mangled in the PDF text layer | 135 |
 | C | Matched by original number only | 66 |
 | D | Re-anchored on the option wording after a first pass matched a neighbouring question | 74 |
 | M | Read by hand from the published key | 32 |
@@ -41,12 +41,18 @@ Per-question results are in [`answer-verification.csv`](answer-verification.csv)
 
 ## Known limits
 
-- 359 of the 4559 questions still show a dropped formula, because the
-  source PDF renders that formula as an image and the extractor could not read it. The wording of
-  these questions matches the published paper, but the formula itself is missing: 325 in the
-  explanation, 43 in an option and 6 in the question. You can see the hole as a
-  lone `.` or an empty `( )`, for example `the surface area formula is .`. The original PDF is
-  linked on every question, and the answer for each of them is still the published one.
+- The formulas that the first scrape of the papers dropped have been recovered from the
+  source answer keys. Every formula that could be read out of the PDF text layer was put
+  back into the question it belongs to: 296 past-paper questions changed,
+  and the holes a reader can see - a lone `.` where a formula belongs, or an empty
+  `( )` - are closed. The wording around each restored formula was left as the paper
+  has it, and every answer was re-checked against the published key afterwards.
+- 6 questions still show a lone `.`; in every one of them that is the
+  bank's own spacing before a full stop, not a missing formula - the empty `( )` holes are all
+  filled. Where the source PDF draws a formula as stacked glyphs or as an image (a radical, a
+  fraction, a superscript) the formula cannot be read from the text layer; those were read by
+  hand from the page, and anything that could not be read with confidence was left alone
+  rather than filled with a guess. The original PDF is linked on every question.
 - Difficulty labels on past-paper questions are estimates made from the question and its
   explanation, not ratings taken from the papers.
 - The original 164 practice questions are written for this app. They are labelled

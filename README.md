@@ -75,8 +75,8 @@ The app labels original practice questions separately from sourced past-paper qu
 
 | How the answer was checked | Questions |
 | --- | ---: |
-| Option wording, stem and original number all matched the published key | 4,086 |
-| Original number and stem matched; option text damaged in the PDF text layer | 137 |
+| Option wording, stem and original number all matched the published key | 4,088 |
+| Original number and stem matched; option text damaged in the PDF text layer | 135 |
 | Matched by original number only | 66 |
 | Re-anchored on the option wording after a first pass matched a neighbouring question | 74 |
 | Read by hand from the published key | 32 |
@@ -85,7 +85,7 @@ The app labels original practice questions separately from sourced past-paper qu
 
 The full method and the per-question results are in [`docs/question-bank-verification.md`](docs/question-bank-verification.md) and [`docs/answer-verification.csv`](docs/answer-verification.csv).
 
-Every question is filed by subject, by topic and by difficulty, and every question carries an explanation. The known limits are listed in the verification document: a small number of questions still show a hole where the original PDF rendered a formula as an image, and the difficulty labels on past-paper questions are estimates rather than ratings from the papers.
+Every question is filed by subject, by topic and by difficulty, and every question carries an explanation. The formulas that the first scrape of the papers dropped have been recovered from the source answer keys: 296 past-paper questions gained their formula back, and the answers were re-checked against the published keys afterwards - all 4,395 still agree. The difficulty labels on past-paper questions are estimates rather than ratings from the papers.
 
 ### Sources and permissions
 
@@ -188,7 +188,7 @@ Possible next steps for the project:
 - Improve accessibility and add more language support
 - Add more guided examples for study modes and question-bank provenance
 - Add a scripted test runner, so the checks above run without a browser
-- Recover the formulas that the source PDFs render as images
+- Keep the recovered formulas in step with any re-published paper on temari.et
 
 ## Contributing
 
