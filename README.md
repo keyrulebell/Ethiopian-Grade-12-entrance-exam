@@ -35,7 +35,15 @@ The app runs in a modern browser. Study progress is kept on the device and brows
 
 ### Study dashboard and exam setup
 
-![Screenshot of the study dashboard, practice modes, stream selection, and exam setup](assets/app-preview.png)
+![Screenshot of the study dashboard, practice modes, stream selection, and exam setup](assets/app-dashboard.png)
+
+### A past-paper question with its answer and explanation
+
+![Screenshot of a past-paper question showing the correct answer and the worked explanation](assets/app-question-feedback.png)
+
+### A past-paper page with every question and answer
+
+![Screenshot of the Biology 2018 E.C. past-paper page listing questions, answers and explanations](assets/app-paper-page.png)
 
 ## Features
 
@@ -60,6 +68,28 @@ The app currently covers 10 subjects:
 | **Total** | **4,559** | Across the 10 subjects. |
 
 The app labels original practice questions separately from sourced past-paper questions. Past-paper entries include their year, paper reference, question number, and source link. Difficulty labels for past-paper questions are estimates, not ratings from the original papers.
+
+### Accuracy of the question bank
+
+**Every past-paper answer in this bank has been checked against the published answer key for its paper. All 4,395 agree.** The check reads the answer-key PDF for each paper, matches every question by its option wording and its original paper number, and compares the published letter with the stored one. Where the PDF's text layer is too damaged to match automatically - formulas rendered as images, tables, superscripts - the question was read by hand from the published key.
+
+| How the answer was checked | Questions |
+| --- | ---: |
+| Option wording, stem and original number all matched the published key | 4,086 |
+| Original number and stem matched; option text damaged in the PDF text layer | 137 |
+| Matched by original number only | 66 |
+| Re-anchored on the option wording after a first pass matched a neighbouring question | 74 |
+| Read by hand from the published key | 32 |
+| **Total** | **4,395** |
+| **Disagreements with the published key** | **0** |
+
+The full method and the per-question results are in [`docs/question-bank-verification.md`](docs/question-bank-verification.md) and [`docs/answer-verification.csv`](docs/answer-verification.csv).
+
+Every question is filed by subject, by topic and by difficulty, and every question carries an explanation. The known limits are listed in the verification document: a small number of questions still show a hole where the original PDF rendered a formula as an image, and the difficulty labels on past-paper questions are estimates rather than ratings from the papers.
+
+### Sources and permissions
+
+Past questions come from published entrance-exam papers and answer keys on [temari.et](https://temari.et/exam-prep/grade-12), where each paper is published as a free question paper and an answer key with worked explanations. Every past-paper question links to the paper it came from, including the specific booklet, round or stream when a paper has more than one version.
 
 ## Installation
 
@@ -134,6 +164,22 @@ The AI tutor is optional. Without an AI connection, the app still provides its b
 
 The API key is kept in the current tab's memory and is not saved to browser storage. A provider may charge for API use. External AI replies are labelled as AI-generated and are not the official answer key.
 
+**Never commit an API key.** There is no key in this repository, in its history, or in the public JavaScript: the tutor takes the key from the person using the app and holds it in memory only. If you add a key anywhere, put it in an untracked local file, check it with `git status` before committing, and rotate it if it was ever pushed.
+
+## Testing and deployment
+
+The project has no test framework yet, because it has no build dependencies. What it does have is checked on every change:
+
+| Check | How |
+| --- | --- |
+| The bank is valid | `node build.js` loads `questions.js`, counts the questions and regenerates the pages; a question with a missing field or a broken source link fails the build. |
+| The answers are right | The published answer keys are compared against every question in the bank - see [Accuracy of the question bank](#accuracy-of-the-question-bank). |
+| Nothing is broken in the app | The app is exercised end to end in a browser after each deploy: open a set, answer a question, read the explanation, check the dashboard. |
+| The site works on a phone | The layout is built mobile-first: a single column, large tap targets, and the exam navigation moved into the thumb zone, with breakpoints at 640 px and below. A pass on real handsets is still to do. |
+| Nothing stale is served | The service worker cache name is derived from a hash of the published content, so a changed build always produces a new cache and the old one is deleted. |
+
+The deployment target is GitHub Pages, publishing the repository root. `dist/` is a mirror of the deployable subset for anyone hosting it elsewhere.
+
 ## Roadmap
 
 Possible next steps for the project:
@@ -141,6 +187,8 @@ Possible next steps for the project:
 - Expand past-paper coverage while preserving source links and answer verification
 - Improve accessibility and add more language support
 - Add more guided examples for study modes and question-bank provenance
+- Add a scripted test runner, so the checks above run without a browser
+- Recover the formulas that the source PDFs render as images
 
 ## Contributing
 
