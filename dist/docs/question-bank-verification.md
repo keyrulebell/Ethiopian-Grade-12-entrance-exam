@@ -41,9 +41,12 @@ Per-question results are in [`answer-verification.csv`](answer-verification.csv)
 
 ## Known limits
 
-- A small number of questions still contain dropped formulas from the original scrape, where the
-  PDF renders the formula as an image. Their wording matches the paper, but the formula itself is
-  missing. These are marked with a hole in the text, for example `the sum of their squares is .`.
+- 359 of the 4559 questions still show a dropped formula, because the
+  source PDF renders that formula as an image and the extractor could not read it. The wording of
+  these questions matches the published paper, but the formula itself is missing: 325 in the
+  explanation, 43 in an option and 6 in the question. You can see the hole as a
+  lone `.` or an empty `( )`, for example `the surface area formula is .`. The original PDF is
+  linked on every question, and the answer for each of them is still the published one.
 - Difficulty labels on past-paper questions are estimates made from the question and its
   explanation, not ratings taken from the papers.
 - The original 164 practice questions are written for this app. They are labelled
