@@ -1,7 +1,8 @@
-const CACHE_NAME = 'g12-entrance-v5';
+const CACHE_NAME = 'g12-entrance-v6';
 const ASSETS = [
   './',
   './index.html',
+  './questions.js',
   './tutor.js',
   './manifest.json',
   './icon.svg'

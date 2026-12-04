@@ -73,7 +73,26 @@ No package installation is needed to use the app locally.
 
 2. Open the project folder and launch `index.html` in a modern browser.
 
-The `dist/` folder contains a static-hosting copy. If you edit the question bank in `questions.js`, run `node build.js` with Node.js installed to sync it into the HTML pages.
+`questions.js` holds the question bank and sits next to `index.html`; the page loads it as a separate file, so keep the two together (or serve the folder over a local web server).
+
+## Project layout
+
+| Path | What it is |
+| --- | --- |
+| `questions.js` | The canonical question bank. The only place questions are edited. |
+| `index.html` | The app: markup, styles and logic. Loads the bank from `questions.js`. |
+| `build.js` | Generates the static paper pages, `sitemap.xml` and `robots.txt`, and mirrors the deployable files into `dist/`. |
+| `papers/` | Generated: one static page per subject+year past paper, plus an index. Committed so the site is crawlable. |
+| `sitemap.xml`, `robots.txt` | Generated. Point search engines at every paper page. |
+| `dist/` | A mirror of the deployable subset, for hosting somewhere other than the repository root. |
+
+Run `node build.js` after any change to `questions.js`, `index.html` or the assets. It rewrites `papers/`, `sitemap.xml`, `robots.txt` and `dist/`, and fails if `index.html` has drifted from the canonical origin it expects.
+
+If you change `index.html` or `questions.js`, bump `CACHE_NAME` in `service-worker.js`. The worker is cache-first, so without a new cache name returning visitors keep the previous build.
+
+## Past paper pages
+
+Each subject+year paper has its own static page under `papers/`, for example `papers/biology-2018/index.html`. The pages carry the questions, the published answers and the worked explanations as ordinary HTML, so search engines can read them, and they link back to the app and to the source paper on temari.et.
 
 ## How to use
 
@@ -110,4 +129,4 @@ Issues and pull requests are welcome. For larger changes, open an issue first to
 
 When contributing questions, keep original practice questions distinct from past-paper questions. Include source details for sourced items and independently check answers against the published key. Do not label an item as an authentic past-paper question unless its paper source and answer have been verified.
 
-After editing `questions.js`, run `node build.js` so the generated question bank in the root and `dist/` pages stays in sync.
+After editing `questions.js`, run `node build.js` so the generated paper pages, `sitemap.xml` and the `dist/` mirror stay in sync. The build also fails if `index.html` stops loading `questions.js` or if its canonical URL drifts from the origin the build expects, so those two mistakes cannot reach production unnoticed.

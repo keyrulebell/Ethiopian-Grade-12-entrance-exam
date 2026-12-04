@@ -1,7 +1,12 @@
 // ============================================================
 // CENTRAL QUESTION BANK — canonical source for every exam mode.
-// The in-app file preview blocks external <script src> files, so the HTML
-// embeds this bank. Edit this file, then run `node build.js` to sync the pages.
+// index.html loads this file as a separate script, so the page itself stays
+// small and the bank can be cached on its own. Edit this file, then run
+// `node build.js` to regenerate the static paper pages, sitemap.xml and dist/.
+//
+// Note: a preview that blocks external <script src> files cannot run the app
+// from this folder. Open the deployed site, or serve the folder over a local
+// web server, to see the app working.
 //
 // Schema for each question:
 //   q, options[4], answer (0-3), explanation, topic, difficulty,

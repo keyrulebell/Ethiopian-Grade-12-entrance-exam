@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/sitemap.xml
