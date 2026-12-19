@@ -1,7 +1,7 @@
 // Cache name is written by build.js and derived from a hash of the published
 // content, so any change to the app or the question bank produces a new
 // cache and returning visitors are given the latest build.
-const CACHE_NAME = 'g12-entrance-b9cf00fec791';
+const CACHE_NAME = 'g12-entrance-dd9deb852add';
 const ASSETS = [
   './',
   './index.html',
@@ -37,6 +37,21 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
+  if (url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com') {
+    event.respondWith(
+      caches.match(event.request).then((cached) => {
+        if (cached) return cached;
+        return fetch(event.request).then((response) => {
+          if (response && (response.status === 200 || response.type === 'opaque')) {
+            const copy = response.clone();
+            caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+          }
+          return response;
+        });
+      })
+    );
+    return;
+  }
   if (url.origin !== self.location.origin) return;
 
   event.respondWith(

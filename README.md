@@ -1,4 +1,4 @@
-﻿<div align="center">
+<div align="center">
   <img src="assets/grade-12-entrance-exam-banner.png" alt="Ethiopian Grade 12 Entrance Exam banner" width="100%">
   <h1>ETHIOPIAN GRADE 12 ENTRANCE EXAM</h1>
   <p><strong>Your preparation. Your progress. Your future.</strong></p>
@@ -53,7 +53,7 @@ The app runs in a modern browser. Study progress is kept on the device and brows
 - Answer feedback, explanations, difficulty labels, and review of missed questions
 - On-device study dashboard with accuracy, streaks, XP, badges, progress trends, and a topic map
 - Optional AI tutor for explanations, topic lessons, similar questions, and revision prompts
-- Responsive layout, themes, and dark mode
+- Responsive layout and unlockable color themes
 
 ## Subjects and question bank
 
@@ -64,28 +64,28 @@ The app currently covers 10 subjects:
 | Question set | Count | Details |
 | --- | ---: | --- |
 | Original practice questions | 164 | Written for this app and modelled on the entrance-exam format. |
-| Sourced past-paper questions | 4,395 | Sourced from published papers and answer keys on Temari.et, covering 2010–2018 E.C. |
-| **Total** | **4,559** | Across the 10 subjects. |
+| Sourced past-paper questions | 4,380 | Sourced from published papers and answer keys on Temari.et, covering 2010–2018 E.C. |
+| **Total** | **4,544** | Across the 10 subjects. |
 
 The app labels original practice questions separately from sourced past-paper questions. Past-paper entries include their year, paper reference, question number, and source link. Difficulty labels for past-paper questions are estimates, not ratings from the original papers.
 
 ### Accuracy of the question bank
 
-**Every past-paper answer in this bank has been checked against the published answer key for its paper. All 4,395 agree.** The check reads the answer-key PDF for each paper, matches every question by its option wording and its original paper number, and compares the published letter with the stored one. Where the PDF's text layer is too damaged to match automatically - formulas rendered as images, tables, superscripts - the question was read by hand from the published key.
+**Every past-paper answer in this bank has been checked against the published answer key for its paper. All 4,380 agree.** The check reads the answer-key PDF for each paper, matches every question by its option wording and its original paper number, and compares the published letter with the stored one. Where the PDF's text layer is too damaged to match automatically - formulas rendered as images, tables, superscripts - the question was read by hand from the published key.
 
 | How the answer was checked | Questions |
 | --- | ---: |
-| Option wording, stem and original number all matched the published key | 4,088 |
-| Original number and stem matched; option text damaged in the PDF text layer | 135 |
+| Option wording, stem and original number all matched the published key | 4,074 |
+| Original number and stem matched; option text damaged in the PDF text layer | 134 |
 | Matched by original number only | 66 |
 | Re-anchored on the option wording after a first pass matched a neighbouring question | 74 |
 | Read by hand from the published key | 32 |
-| **Total** | **4,395** |
+| **Total** | **4,380** |
 | **Disagreements with the published key** | **0** |
 
 The full method and the per-question results are in [`docs/question-bank-verification.md`](docs/question-bank-verification.md) and [`docs/answer-verification.csv`](docs/answer-verification.csv).
 
-Every question is filed by subject, by topic and by difficulty, and every question carries an explanation. The formulas that the first scrape of the papers dropped have been recovered from the source answer keys: 296 past-paper questions gained their formula back, and the answers were re-checked against the published keys afterwards - all 4,395 still agree. The difficulty labels on past-paper questions are estimates rather than ratings from the papers.
+Every question is filed by subject, by topic and by difficulty, and every question carries an explanation. The formulas that the first scrape of the papers dropped have been recovered from the source answer keys: 328 past-paper questions in the bank have been repaired across two recovery passes, and the answers were re-checked against the published keys afterwards - all 4,380 still agree. The difficulty labels on past-paper questions are estimates rather than ratings from the papers.
 
 ### Sources and permissions
 

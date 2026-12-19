@@ -150,7 +150,7 @@ footer.site { border-top: 1px solid #dde4ec; margin-top: 34px; padding: 18px; te
 `;
 
 function page({ title, description, canonical, ogImage, jsonLd, body, up }) {
-  const rel = up ? `${up}/` : './';
+  const rel = up ? `${up.replace(/\/+$/, '')}/` : './';
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -381,11 +381,29 @@ function mirror(source, target, label) {
 }
 
 function mirrorTree(srcDir, destDir) {
-  for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
+  const source = fs.readdirSync(srcDir, { withFileTypes: true });
+  const sourceNames = new Set(source.map(entry => entry.name));
+  if (fs.existsSync(destDir)) {
+    for (const entry of fs.readdirSync(destDir, { withFileTypes: true })) {
+      if (sourceNames.has(entry.name)) continue;
+      const stale = path.join(destDir, entry.name);
+      fs.rmSync(stale, { recursive: true, force: true });
+      console.log(`Pruned ${path.relative(root, stale).replace(/\\/g, '/')}`);
+    }
+  }
+  for (const entry of source) {
     const s = path.join(srcDir, entry.name);
     const d = path.join(destDir, entry.name);
-    if (entry.isDirectory()) { fs.mkdirSync(d, { recursive: true }); mirrorTree(s, d); }
-    else mirror(s, d, path.relative(root, d).replace(/\\/g, '/'));
+    if (entry.isDirectory()) {
+      // A stale file in the destination must not block a directory that now exists in the source.
+      if (fs.existsSync(d) && !fs.statSync(d).isDirectory()) fs.rmSync(d, { force: true });
+      fs.mkdirSync(d, { recursive: true });
+      mirrorTree(s, d);
+    } else {
+      // A stale directory in the destination must not block a file that now exists in the source.
+      if (fs.existsSync(d) && fs.statSync(d).isDirectory()) fs.rmSync(d, { recursive: true, force: true });
+      mirror(s, d, path.relative(root, d).replace(/\\/g, '/'));
+    }
   }
 }
 
