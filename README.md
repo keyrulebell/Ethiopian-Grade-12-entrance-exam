@@ -33,6 +33,10 @@ The app runs in a modern browser. Study progress is kept on the device and brows
 
 ## Application screenshots
 
+### Landing page
+
+![Screenshot of the landing page with the hero, live question counts, and the subject picker](assets/app-preview.png)
+
 ### Study dashboard and exam setup
 
 ![Screenshot of the study dashboard, practice modes, stream selection, and exam setup](assets/app-dashboard.png)
@@ -45,6 +49,10 @@ The app runs in a modern browser. Study progress is kept on the device and brows
 
 ![Screenshot of the Biology 2018 E.C. past-paper page listing questions, answers and explanations](assets/app-paper-page.png)
 
+### Dark mode
+
+![Screenshot of the app in dark mode](assets/app-dark-mode.png)
+
 ## Features
 
 - Natural Science and Social Science study streams, with shared core subjects
@@ -53,7 +61,7 @@ The app runs in a modern browser. Study progress is kept on the device and brows
 - Answer feedback, explanations, difficulty labels, and review of missed questions
 - On-device study dashboard with accuracy, streaks, XP, badges, progress trends, and a topic map
 - Optional AI tutor for explanations, topic lessons, similar questions, and revision prompts
-- Responsive layout and unlockable color themes
+- Responsive layout, light and dark mode, and unlockable color themes
 
 ## Subjects and question bank
 
