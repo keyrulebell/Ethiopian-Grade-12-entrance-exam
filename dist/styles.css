@@ -1436,11 +1436,16 @@
 
     .tutor-input input {
       flex: 1;
+      min-width: 0;
       padding: 10px;
       border: 2px solid #dfe9f3;
       border-radius: 8px;
       font-family: inherit;
       font-size: .9rem;
+    }
+
+    .tutor-input .btn {
+      flex-shrink: 0;
     }
 
     .tutor-ai {
@@ -1517,6 +1522,9 @@
       padding: 24px;
       max-width: 440px;
       width: 100%;
+      max-height: 100%;
+      overflow-y: auto;
+      overscroll-behavior: contain;
       border: 1px solid #dfe6ee;
       box-shadow: 0 8px 24px rgba(21, 50, 75, .18);
     }

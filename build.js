@@ -410,18 +410,32 @@ function mirrorTree(srcDir, destDir) {
   }
 }
 
+function mirrorDirectory(srcDir, destDir) {
+  if (fs.existsSync(srcDir)) {
+    mirrorTree(srcDir, destDir);
+    return;
+  }
+  if (fs.existsSync(destDir)) {
+    fs.rmSync(destDir, { recursive: true, force: true });
+    console.log(`Pruned ${path.relative(root, destDir).replace(/\\/g, '/')}`);
+  }
+}
+
 function syncDist() {
   fs.mkdirSync(distDir, { recursive: true });
+  const expected = new Set(['index.html', ...MIRRORED_FILES, ...MIRRORED_DIRS, 'sitemap.xml', 'robots.txt', 'papers']);
+  for (const entry of fs.readdirSync(distDir, { withFileTypes: true })) {
+    if (expected.has(entry.name)) continue;
+    const stale = path.join(distDir, entry.name);
+    fs.rmSync(stale, { recursive: true, force: true });
+    console.log(`Pruned ${path.relative(root, stale).replace(/\\/g, '/')}`);
+  }
   mirror(indexPath, path.join(distDir, 'index.html'), 'dist/index.html');
   for (const f of MIRRORED_FILES) mirror(path.join(root, f), path.join(distDir, f), `dist/${f}`);
-  for (const d of MIRRORED_DIRS) {
-    const s = path.join(root, d);
-    if (fs.existsSync(s)) mirrorTree(s, path.join(distDir, d));
-  }
+  for (const d of MIRRORED_DIRS) mirrorDirectory(path.join(root, d), path.join(distDir, d));
   // generated pages travel with the deployable copy too
   for (const f of ['sitemap.xml', 'robots.txt']) mirror(path.join(root, f), path.join(distDir, f), `dist/${f}`);
-  const srcPapers = path.join(root, 'papers');
-  if (fs.existsSync(srcPapers)) mirrorTree(srcPapers, path.join(distDir, 'papers'));
+  mirrorDirectory(path.join(root, 'papers'), path.join(distDir, 'papers'));
 }
 
 // ------------------------------------------------- service worker versioning

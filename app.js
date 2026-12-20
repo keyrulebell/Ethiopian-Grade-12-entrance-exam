@@ -3067,7 +3067,10 @@
 
     function withViewTransition(fn) {
       if (!prefersReducedMotion() && typeof document.startViewTransition === 'function') {
-        document.startViewTransition(fn);
+        const transition = document.startViewTransition(fn);
+        // A skipped transition (for example after a viewport resize) still
+        // applies fn; ready rejects on skip, so absorb it to avoid noise.
+        if (transition && transition.ready) transition.ready.catch(() => { });
       } else {
         fn();
       }
