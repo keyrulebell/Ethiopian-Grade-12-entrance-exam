@@ -103,22 +103,24 @@ No package installation is needed to use the app locally.
 
 2. Open the project folder and launch `index.html` in a modern browser.
 
-`questions.js` holds the question bank and sits next to `index.html`; the page loads it as a separate file, so keep the two together (or serve the folder over a local web server).
+`questions.js` holds the question bank and sits next to `index.html`; the page loads it as a separate file, along with `styles.css` and `app.js`, so keep those files together (or serve the folder over a local web server).
 
 ## Project layout
 
 | Path | What it is |
 | --- | --- |
 | `questions.js` | The canonical question bank. The only place questions are edited. |
-| `index.html` | The app: markup, styles and logic. Loads the bank from `questions.js`. |
+| `index.html` | The app markup and landing section. Loads `styles.css`, `app.js` and the bank from `questions.js`. |
+| `styles.css` | App styles: main interface and gamified progress dashboard. |
+| `app.js` | App logic: state, exam flow, dashboard, AI tutor UI and service worker registration. |
 | `build.js` | Generates the static paper pages, `sitemap.xml` and `robots.txt`, and mirrors the deployable files into `dist/`. |
 | `papers/` | Generated: one static page per subject+year past paper, plus an index. Committed so the site is crawlable. |
 | `sitemap.xml`, `robots.txt` | Generated. Point search engines at every paper page. |
 | `dist/` | A mirror of the deployable subset, for hosting somewhere other than the repository root. |
 
-Run `node build.js` after any change to `questions.js`, `index.html` or the assets. It rewrites `papers/`, `sitemap.xml`, `robots.txt` and `dist/`, and fails if `index.html` has drifted from the canonical origin it expects.
+Run `node build.js` after any change to `questions.js`, `index.html`, `styles.css`, `app.js` or the assets. It rewrites `papers/`, `sitemap.xml`, `robots.txt` and `dist/`, and fails if `index.html` has drifted from the canonical origin it expects.
 
-You do not have to bump the service worker cache by hand. `build.js` derives `CACHE_NAME` in `service-worker.js` from a SHA-256 hash of everything it publishes — the app, the question bank, the generated paper pages, the sitemap — so any change to the published content produces a new cache name, the browser installs the new worker, and returning visitors are given the latest build. The old cache is deleted on activation. Identical content always produces the same cache name, so repeated builds do not churn visitors' caches.
+You do not have to bump service worker caches by hand. `build.js` derives two cache names in `service-worker.js` from SHA-256 hashes of what each cache holds: the shell cache covers the app (`index.html`, `styles.css`, `app.js`), tutor, manifest, icon and generated paper pages, while the bank cache covers only `questions.js`. An app-only change rotates the shell cache without re-downloading the bank, and the bank rotates only when `questions.js` changes. `sitemap.xml` and `robots.txt` are crawler metadata, not offline assets, so they are not hashed; the sitemap also carries no build-date `<lastmod>`, so rebuilding on a different day produces byte-identical output. Identical content always produces the same cache names, so repeated builds do not churn visitors' caches. Old caches are deleted on activation.
 
 ## Past paper pages
 
@@ -176,7 +178,7 @@ The project has no test framework yet, because it has no build dependencies. Wha
 | The answers are right | The published answer keys are compared against every question in the bank - see [Accuracy of the question bank](#accuracy-of-the-question-bank). |
 | Nothing is broken in the app | The app is exercised end to end in a browser after each deploy: open a set, answer a question, read the explanation, check the dashboard. |
 | The site works on a phone | The layout is built mobile-first: a single column, large tap targets, and the exam navigation moved into the thumb zone, with breakpoints at 640 px and below. A pass on real handsets is still to do. |
-| Nothing stale is served | The service worker cache name is derived from a hash of the published content, so a changed build always produces a new cache and the old one is deleted. |
+| Nothing stale is served | The service worker derives the shell and bank cache names from hashes of their content, so a changed file produces a new cache and the old one is deleted. Crawler files (`sitemap.xml`, `robots.txt`) are excluded, so rebuilding them never invalidates the app cache. |
 
 The deployment target is GitHub Pages, publishing the repository root. `dist/` is a mirror of the deployable subset for anyone hosting it elsewhere.
 
@@ -196,4 +198,4 @@ Issues and pull requests are welcome. For larger changes, open an issue first to
 
 When contributing questions, keep original practice questions distinct from past-paper questions. Include source details for sourced items and independently check answers against the published key. Do not label an item as an authentic past-paper question unless its paper source and answer have been verified.
 
-After editing `questions.js`, run `node build.js` so the generated paper pages, `sitemap.xml` and the `dist/` mirror stay in sync. The build also fails if `index.html` stops loading `questions.js` or if its canonical URL drifts from the origin the build expects, so those two mistakes cannot reach production unnoticed.
+After editing `questions.js`, run `node build.js` so the generated paper pages, `sitemap.xml` and the `dist/` mirror stay in sync. The build also fails if `index.html` stops loading `styles.css`, `app.js` or `questions.js`, or if its canonical URL drifts from the origin the build expects, so those mistakes cannot reach production unnoticed.

@@ -1,6 +1,6 @@
 # Question bank verification
 
-Updated on 2026-12-19 from `questions.js` and the published answer keys on temari.et.
+Updated on 2026-12-20 from `questions.js` and the published answer keys on temari.et.
 
 ## What is in the bank
 
@@ -15,9 +15,9 @@ Every past-paper question carries its original paper number, the paper it came f
 
 ## Answer verification
 
-Every past-paper question was compared with the published answer key for its paper. The key was
-read from the answer-key PDF for that paper and matched against the question's own option wording
-and its original number.
+Every past-paper question was compared with the published answer key for its paper. All 69 paper/answer-key
+PDFs were downloaded, and all 4380 bank entries map one-to-one to a published question, its original number
+and its answer key.
 
 | Result | Count | Share |
 | --- | ---: | ---: |
@@ -39,20 +39,51 @@ The evidence tier records how each answer was checked:
 
 Per-question results are in [`answer-verification.csv`](answer-verification.csv).
 
+## Trust and quality repairs
+
+The bank was repaired against the published temari.et question papers and answer-key PDFs. The final staged
+repair payload covers **2417 past-paper entries**, built by comparing the bank with the published PDFs;
+every changed line was matched one-to-one against its repair record:
+
+| Field repaired | Entries |
+| --- | ---: |
+| Explanation | 1806 |
+| Question stem | 885 |
+| Options | 775 |
+| Duplicate ID / question number | 8 |
+
+An entry can have more than one field repaired, so the field counts add up to more than the 2417 entries.
+No answer index or option order was changed, and none of the 164 original practice questions were touched.
+
+- **Missing formulas and dropped glyphs.** Formulas and symbols lost by the original scrape were restored
+  from the published PDF text layer and, where the text layer dropped or distorted a glyph, verified against
+  rendered answer-key pages. Summation/limit notation, subscripted labels and unit spacing were normalized
+  only where the published rendering supports it. Where a formula was drawn as an image or stacked layout and
+  could not be read with confidence, it was left alone rather than guessed.
+- **Gap audit.** 93 entries flagged by the gap audit were resolved against the published PDFs: Mathematics 37,
+  Chemistry 27, Physics 8, Biology 8, Aptitude 7, History 4 and Geography 2. Of these, 89 received repair
+  records in the final pass and 4 already matched the staged clean state.
+- **Ligatures, extraction artifacts and junk.** Dropped `ff`/`fi`/`fl`/`ffi` ligatures, private-use glyphs,
+  replacement characters, watermark text and scraped footer/commentary tails were removed from questions,
+  options and explanations. Watermark tokens no longer occur anywhere in the bank or generated pages.
+- **Stripped or degenerate explanations.** Explanations with missing sentences, malformed formulas, repeated
+  fill-in text or broken punctuation were restored from the published answer-key explanation. Published
+  explanations that literally use ASCII notation (`^`, `x` for multiplication, `10^{-pOH}`) were kept as
+  printed rather than rewritten.
+- **Duplicate IDs.** Eight entries in two papers that shared a duplicate `id` were given their own IDs and
+  question numbers: Biology 2018 questions 14, 32, 61 and 74; English 2010 questions 8, 9, 10 and 11. Their
+  rows in `answer-verification.csv` were updated to match; every past-paper `id` is now unique.
+- **Intentional printed quirks.** A small number of oddities are in the published papers and are preserved
+  rather than "corrected": for example printed wording such as `Question Diagram`, printed equation typos,
+  and the printed ASCII notation in some answer keys. Spacing around ordinary punctuation, ellipses and table
+  cells was normalized without changing wording or meaning.
+
 ## Known limits
 
-- The formulas that the first scrape of the papers dropped have been recovered from the
-  source answer keys. Across two recovery passes, 328 of the past-paper questions still in
-  the bank were repaired: 295 from the first pass and 33 more in a follow-up audit. Every
-  formula that could be read out of the PDF text layer was put back into the question it
-  belongs to. The wording around each restored formula was left as the paper has it, and
-  every answer was re-checked against the published key afterwards.
-- Where the source PDF draws a formula as stacked glyphs or as an image (a radical, a
-  fraction, a superscript) the formula cannot be read from the text layer; those were read by
-  hand from the page, and anything that could not be read with confidence was left alone
-  rather than filled with a guess. Some remaining spacing quirks, such as a lone `.` before
-  the bank's own full stop, are typographic rather than missing formulas. The original PDF is
-  linked on every question.
+- Where the source PDF draws a formula as stacked glyphs or as an image (a radical, a fraction, a
+  superscript) the formula cannot be read from the text layer; those were read by hand from the rendered
+  page, and anything that could not be read with confidence was left alone rather than filled with a guess.
+  The original PDF is linked on every question.
 - 15 past-paper entries were removed rather than kept with defective source text: three
   exact duplicate entries (Chemistry 2013 #38 and #40; Mathematics 2017 #40) and twelve
   questions whose printed options duplicate one another (Biology 2018 #80, 2017 #52,
@@ -72,6 +103,22 @@ variant of a paper (a booklet, round or stream), the link points at that variant
 
 ## Checks that run over the bank
 
-- `node build.js` regenerates the paper pages, the sitemap and `dist/`, and fails if
-  `index.html` stops loading `questions.js` or if its canonical URL drifts from the build's.
+- `questions.js` is the canonical bank. The repaired bank parses cleanly and contains 4544 questions
+  (4380 past-paper + 164 practice); every past-paper ID is unique, every question has four non-empty options
+  and a valid answer index, and no answer index changed during the repairs. No private-use glyphs, replacement
+  characters or watermark tokens remain in the bank or generated pages.
+- The staged repair payload was verified one-to-one: 2417 repair records matched 2417 changed bank lines,
+  all 93 gap-audit IDs are present in the bank, and the four IDs with no repair record are unchanged from
+  their previously verified state.
+- `node build.js` regenerates the 69 paper pages and papers index, `sitemap.xml`, `robots.txt` and `dist/`,
+  and fails if `index.html` stops loading `styles.css`, `app.js` or `questions.js`, or if its canonical URL
+  drifts from the build's.
+- Generated pages mirror the canonical bank: `papers/` and `dist/papers/` are identical, as are
+  `index.html`, `styles.css`, `app.js`, `questions.js`, `service-worker.js`, `sitemap.xml`, `robots.txt`
+  and this document in the root and in `dist/`. The sitemap has 71 URLs and deliberately carries no
+  `<lastmod>` date.
+- `service-worker.js` has two separate content-hashed caches written by `build.js`: a shell cache for the app
+  (`index.html`, `styles.css`, `app.js`), tutor, manifest, icon and generated paper pages, and a bank cache
+  for `questions.js` only. `sitemap.xml` and `robots.txt` are excluded, so rebuilding crawler metadata does
+  not invalidate the offline app cache.
 - Every question is checked for the required fields and the provenance rules when the bank loads.

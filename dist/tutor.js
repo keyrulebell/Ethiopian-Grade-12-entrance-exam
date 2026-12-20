@@ -59,8 +59,49 @@
   }
 
   const STATS_STORAGE_KEY = 'g12_tutor_topic_stats_v1';
+  const RECORDED_QUESTIONS_STORAGE_KEY = 'g12_tutor_recorded_questions_v1';
   const recordedQuestionKeys = new Set();
   let memoryStats = {};
+
+  function loadRecordedQuestionKeys() {
+    try {
+      if (global && global.localStorage) {
+        const raw = global.localStorage.getItem(RECORDED_QUESTIONS_STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            for (const key of parsed) {
+              if (typeof key === 'string' && key) recordedQuestionKeys.add(key);
+            }
+          }
+        }
+      }
+    } catch (_) {
+      // ignore storage errors
+    }
+    return recordedQuestionKeys;
+  }
+
+  function saveRecordedQuestionKeys() {
+    try {
+      if (global && global.localStorage) {
+        global.localStorage.setItem(RECORDED_QUESTIONS_STORAGE_KEY, JSON.stringify(Array.from(recordedQuestionKeys)));
+      }
+    } catch (_) {
+      // ignore storage errors
+    }
+  }
+
+  function clearRecordedQuestionKeys() {
+    recordedQuestionKeys.clear();
+    try {
+      if (global && global.localStorage) {
+        global.localStorage.removeItem(RECORDED_QUESTIONS_STORAGE_KEY);
+      }
+    } catch (_) {
+      // ignore storage errors
+    }
+  }
 
   function readTopicStats() {
     try {
@@ -169,7 +210,7 @@
   }
 
   function clearAttemptHistory() {
-    recordedQuestionKeys.clear();
+    clearRecordedQuestionKeys();
     writeTopicStats({});
   }
 
@@ -316,8 +357,10 @@
     const parts = resolveQuestionParts(currentQuestion, subject);
     if (parts && currentQuestion && currentQuestion.userAnswerIndex !== undefined && currentQuestion.userAnswerIndex !== null) {
       const dedupeKey = `${parts.subj}::${parts.topic}::${parts.q.q}::${currentQuestion.userAnswerIndex}`;
-      if (!recordedQuestionKeys.has(dedupeKey)) {
-        recordedQuestionKeys.add(dedupeKey);
+      const recordedKeys = loadRecordedQuestionKeys();
+      if (!recordedKeys.has(dedupeKey)) {
+        recordedKeys.add(dedupeKey);
+        saveRecordedQuestionKeys();
         recordAttempt(currentQuestion, subject);
       }
     }

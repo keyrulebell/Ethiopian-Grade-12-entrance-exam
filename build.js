@@ -9,7 +9,8 @@
  *
  * The canonical question bank is questions.js. It is loaded by index.html as a
  * separate file so the HTML page itself stays small and the bank can be cached
- * on its own.
+ * on its own. The app's stylesheet (styles.css) and logic (app.js) live in
+ * their own files too, and are mirrored with the rest of the deployable subset.
  */
 
 const fs = require('fs');
@@ -329,17 +330,19 @@ ${list.map(g => `    <li><a href="${g.slug}/">${esc(SUBJECT_LABELS[subject] || s
 
 // ------------------------------------------------------------ sitemap/robots
 function sitemapXml() {
-  const today = new Date().toISOString().slice(0, 10);
   const entries = [
     { loc: `${SITE_BASE}/`, priority: '1.0' },
     { loc: `${SITE_BASE}/papers/`, priority: '0.9' },
     ...groups.map(g => ({ loc: `${SITE_BASE}/papers/${g.slug}/`, priority: '0.8' }))
   ];
+  // Deliberately no <lastmod>. These pages are generated from the bank, so the
+  // only date a build could stamp is the build date, which would change the
+  // sitemap on a schedule regardless of whether any content changed. Search
+  // engines treat lastmod as optional and ignore it when it is unreliable.
   return `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${entries.map(e => `  <url>
     <loc>${esc(e.loc)}</loc>
-    <lastmod>${today}</lastmod>
     <changefreq>monthly</changefreq>
     <priority>${e.priority}</priority>
   </url>`).join('\n')}
@@ -367,7 +370,7 @@ function generateStaticPages() {
 }
 
 // ------------------------------------------------------------------- mirror
-const MIRRORED_FILES = ['questions.js', 'tutor.js', 'service-worker.js', 'manifest.json', 'icon.svg', 'indexnow.txt'];
+const MIRRORED_FILES = ['styles.css', 'app.js', 'questions.js', 'tutor.js', 'service-worker.js', 'manifest.json', 'icon.svg', 'indexnow.txt'];
 const MIRRORED_DIRS = ['assets', 'docs'];
 
 function mirror(source, target, label) {
@@ -422,29 +425,43 @@ function syncDist() {
 }
 
 // ------------------------------------------------- service worker versioning
-// The service worker is cache-first, so the cache name has to change whenever
-// the published content changes. It is derived from a hash of that content
-// instead of being bumped by hand, which removes the chance of shipping a build
-// that returning visitors keep seeing the previous version of.
-const VERSIONED_FILES = [
-  'index.html', 'questions.js', 'tutor.js', 'manifest.json', 'icon.svg',
-  'sitemap.xml', 'robots.txt'
-];
+// The service worker is cache-first, so each cache has to change whenever the
+// content it holds changes. It keeps two caches with separate hashes:
+//
+//   * the shell cache holds the app (index.html, styles.css, app.js), the tutor,
+//     the manifest, the icon and the generated paper pages that might be cached
+//     at runtime;
+//   * the bank cache holds only questions.js.
+//
+// Keeping them apart means an app-only change never forces returning visitors
+// to re-download the 4 MB question bank, and the bank only rotates when
+// questions.js itself changes.
+//
+// sitemap.xml and robots.txt are deliberately excluded: they are crawler
+// metadata, not offline assets, and regenerating them must not invalidate the
+// app cache.
+const SHELL_VERSIONED_FILES = ['index.html', 'styles.css', 'app.js', 'tutor.js', 'manifest.json', 'icon.svg'];
+const BANK_VERSIONED_FILES = ['questions.js'];
 
-function versionedInputs() {
-  const files = VERSIONED_FILES
-    .map(f => path.join(root, f))
-    .filter(p => fs.existsSync(p));
-  const papersRoot = path.join(root, 'papers');
-  const walk = dir => fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
+function walk(dir) {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
     entry.isDirectory() ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)]);
-  if (fs.existsSync(papersRoot)) files.push(...walk(papersRoot));
-  return files.sort();
 }
 
-function contentCacheName() {
+function existingFiles(names) {
+  return names.map(f => path.join(root, f)).filter(p => fs.existsSync(p));
+}
+
+function shellInputs() {
+  const files = existingFiles(SHELL_VERSIONED_FILES);
+  const papersRoot = path.join(root, 'papers');
+  if (fs.existsSync(papersRoot)) files.push(...walk(papersRoot));
+  return files;
+}
+
+function hashFiles(files) {
   const hash = crypto.createHash('sha256');
-  for (const file of versionedInputs()) {
+  for (const file of files.slice().sort()) {
     hash.update(path.relative(root, file).replace(/\\/g, '/'));
     hash.update('\0');
     // Hash the bytes as they will be deployed: git stores LF, while the
@@ -453,22 +470,42 @@ function contentCacheName() {
     hash.update(fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n'));
     hash.update('\0');
   }
-  return 'g12-entrance-' + hash.digest('hex').slice(0, 12);
+  return hash.digest('hex').slice(0, 12);
 }
 
-function syncServiceWorkerCacheName() {
-  const name = contentCacheName();
+function contentCacheNames() {
+  return {
+    shell: 'g12-entrance-shell-' + hashFiles(shellInputs()),
+    bank: 'g12-entrance-bank-' + hashFiles(existingFiles(BANK_VERSIONED_FILES))
+  };
+}
+
+function syncServiceWorkerCacheNames() {
+  const names = contentCacheNames();
   const swPath = path.join(root, 'service-worker.js');
-  const sw = fs.readFileSync(swPath, 'utf8');
-  const current = /const CACHE_NAME = '([^']*)';/.exec(sw);
-  if (!current) throw new Error('service-worker.js has no CACHE_NAME constant');
-  if (current[1] === name) {
-    console.log(`service-worker.js cache name unchanged: ${name}`);
-    return name;
+  let sw = fs.readFileSync(swPath, 'utf8');
+  let changed = false;
+  const desired = [
+    ['SHELL_CACHE_NAME', names.shell],
+    ['BANK_CACHE_NAME', names.bank]
+  ];
+  for (const [constant, name] of desired) {
+    const re = new RegExp(`const ${constant} = '[^']*';`);
+    const match = re.exec(sw);
+    if (!match) throw new Error(`service-worker.js has no ${constant} constant`);
+    const replacement = `const ${constant} = '${name}';`;
+    if (match[0] === replacement) continue;
+    const previous = /'([^']*)'/.exec(match[0])[1];
+    sw = sw.replace(re, replacement);
+    console.log(`service-worker.js ${constant} ${previous} -> ${name}`);
+    changed = true;
   }
-  fs.writeFileSync(swPath, sw.replace(/const CACHE_NAME = '[^']*';/, `const CACHE_NAME = '${name}';`), 'utf8');
-  console.log(`service-worker.js cache name ${current[1]} -> ${name}`);
-  return name;
+  if (changed) {
+    fs.writeFileSync(swPath, sw, 'utf8');
+  } else {
+    console.log(`service-worker.js cache names unchanged: ${names.shell} (shell), ${names.bank} (bank)`);
+  }
+  return names;
 }
 
 // --------------------------------------------------------------------- main
@@ -489,15 +526,26 @@ function checkSplit() {
   if (!/<script src="questions\.js"><\/script>/.test(html)) {
     throw new Error('index.html does not load questions.js.');
   }
+  if (!/<link rel="stylesheet" href="styles\.css">/.test(html)) {
+    throw new Error('index.html does not load styles.css.');
+  }
+  if (!/<script src="app\.js"><\/script>/.test(html)) {
+    throw new Error('index.html does not load app.js.');
+  }
+  for (const asset of ['styles.css', 'app.js']) {
+    if (!fs.existsSync(path.join(root, asset))) {
+      throw new Error(`index.html loads ${asset}, but the file is missing.`);
+    }
+  }
 }
 
 checkCanonical();
 checkSplit();
 generateStaticPages();
-const cacheName = syncServiceWorkerCacheName();
+const cacheNames = syncServiceWorkerCacheNames();
 syncDist();
 
 console.log(`\nbank: ${practiceCount} original practice + ${pastCount} past-paper questions = ${practiceCount + pastCount}`);
 console.log(`papers: ${groups.length} past-paper sets across ${subjectCount} subjects`);
-console.log(`service worker cache: ${cacheName}`);
+console.log(`service worker caches: ${cacheNames.shell} (shell), ${cacheNames.bank} (bank)`);
 console.log(`index.html: ${(fs.statSync(indexPath).size / 1024).toFixed(1)} KB (the bank is a separate ${(fs.statSync(bankPath).size / 1024 / 1024).toFixed(2)} MB file)`);
