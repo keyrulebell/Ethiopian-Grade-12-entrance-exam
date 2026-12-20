@@ -11,7 +11,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Grade 12 Exam">
-  <meta name="theme-color" content="#15324B">
+  <meta name="theme-color" content="#1E1B4B">
   <meta name="author" content="KeyRuleBell">
   <meta name="description"
     content="Free Ethiopian Grade 12 university entrance exam (EUEE) practice in your browser: 4544 questions with answers and worked explanations, 69 past papers from 2010 to 2018 E.C., 9 subjects. No sign-up, works offline.">
@@ -36,7 +36,16 @@
   <meta name="indexnow" content="9201f66a9159b16005fbea633a5d825a">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Outfit:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ee_ui_theme');
+        var dark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.classList.add('dark');
+      } catch (e) { }
+    })();
+  </script>
   <script
     type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Ethiopian Grade 12 Entrance Exam Practice","alternateName":"Ethiopian Grade 12 University Entrance Exam (EUEE) practice simulator","url":"https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/","description":"Free Ethiopian Grade 12 university entrance exam (EUEE) practice in your browser: 4544 questions with answers and worked explanations, 69 past papers from 2010 to 2018 E.C., 9 subjects. No sign-up, works offline.","applicationCategory":"EducationalApplication","applicationSubCategory":"Exam preparation","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","inLanguage":"en","isAccessibleForFree":true,"downloadUrl":"https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/","license":"https://github.com/keyrulebell/Ethiopian-Grade-12-entrance-exam","author":{"@type":"Person","name":"KeyRuleBell","url":"https://github.com/keyrulebell"},"publisher":{"@type":"Organization","name":"KeyRuleBell","url":"https://github.com/keyrulebell"},"offers":{"@type":"Offer","price":"0","priceCurrency":"ETB"},"educationalLevel":"Grade 12","about":{"@type":"Thing","name":"Ethiopian Grade 12 University Entrance Exam (EUEE / matric)"},"featureList":["Past entrance exam papers with the published answer key","Worked explanation for every question","Practice, mock exam, revision and adaptive modes","Progress dashboard with accuracy, streaks, XP and topic map","Works offline, no account needed"],"teaches":["Biology","Chemistry","Economics","English Language","Geography","History","Mathematics","Physics","Scholastic Aptitude Test"]}</script>
   <link rel="stylesheet" href="styles.css">
@@ -47,16 +56,25 @@
   <header class="header">
     <div class="header-inner">
       <div class="header-brand">
-        <h1>Ethiopian Grade 12 Entrance Exam Practice</h1>
-        <p>EUEE past papers &amp; practice</p>
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 10v6M2 10l10-5 10 5-10 5z" />
+            <path d="M6 12v5c3 3 9 3 12 0v-5" />
+          </svg>
+        </span>
+        <div class="brand-text">
+          <h1>Ethiopian Grade 12 Entrance Exam Practice</h1>
+          <p>EUEE past papers &amp; practice</p>
+        </div>
       </div>
       <div class="header-actions">
-        <button id="badgesBtn" onclick="openBadgesModal()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+        <button type="button" id="badgesBtn" onclick="openBadgesModal()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="12" cy="8" r="6" />
             <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
           </svg>Badges</button>
-        <button id="themesBtn" onclick="openThemesModal()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none"
+        <button type="button" id="themesBtn" onclick="openThemesModal()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"
             stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
             <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
@@ -65,7 +83,23 @@
             <path
               d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
           </svg>Themes</button>
-        <button id="aiSettingsBtn" onclick="openAiSettingsModal()">AI Settings</button>
+        <button type="button" id="aiSettingsBtn" onclick="openAiSettingsModal()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />
+            <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z" />
+          </svg>AI Settings</button>
+        <button type="button" id="themeToggleBtn" onclick="toggleUiTheme()" aria-label="Switch to dark mode"
+          title="Switch to dark mode" aria-pressed="false">
+          <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+          </svg>
+        </button>
       </div>
     </div>
   </header>
@@ -73,6 +107,43 @@
   <div class="container">
     <!-- HOME SCREEN -->
     <div id="homeScreen">
+      <section id="landingHero" class="landing-hero" aria-label="Introduction">
+        <div class="hero-copy">
+          <span class="hero-eyebrow">EUEE &middot; Grade 12 &middot; Free forever</span>
+          <h2 class="hero-title">Master your entrance exam, <span class="hero-highlight">one question at a time.</span></h2>
+          <p class="hero-sub">Practise real past-paper and original questions with clear, worked explanations across every
+            subject. Track your accuracy, build a study streak and revise smarter &mdash; even offline. No sign-up needed.</p>
+          <div class="hero-cta-row">
+            <button type="button" class="btn btn-primary hero-cta"
+              onclick="document.querySelector('.wizard-shell').scrollIntoView({behavior:'smooth',block:'start'})">Start
+              practising <span aria-hidden="true">&rarr;</span></button>
+            <button type="button" class="btn hero-cta-ghost" onclick="pdQuickStart()">Quick start: Mathematics</button>
+          </div>
+          <div class="hero-stats">
+            <div><b>4,544</b><span>questions</span></div>
+            <div><b>69</b><span>past papers</span></div>
+            <div><b>10</b><span>subjects</span></div>
+            <div><b>100%</b><span>offline ready</span></div>
+          </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-glow"></div>
+          <div class="hero-card hero-card-streak">&#128293; 7-day streak</div>
+          <div class="hero-card hero-card-main">
+            <div class="hero-card-tag">Mathematics &middot; Practice</div>
+            <div class="hero-card-q">If 2x + 5 = 17, what is the value of x?</div>
+            <div class="hero-opt"><span>A</span> 4</div>
+            <div class="hero-opt correct"><span>B</span> 6</div>
+            <div class="hero-opt"><span>C</span> 8</div>
+          </div>
+          <div class="hero-card hero-card-score">
+            <div class="hero-score-label">Overall accuracy</div>
+            <div class="hero-score-value">82%</div>
+            <div class="hero-score-bar"><i></i></div>
+          </div>
+        </div>
+      </section>
+
       <div id="resumeBanner">
         <div class="rb-text" id="resumeText"></div>
         <div class="rb-actions">

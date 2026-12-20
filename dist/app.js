@@ -8,6 +8,34 @@
     const HISTORY_KEY = 'ee_history_v1';
     const SCORES_KEY = 'ee_scores_v1';
     const MODE_KEY = 'ee_mode_v1';
+    const UI_THEME_KEY = 'ee_ui_theme';
+
+    // ---------- Light / dark mode ----------
+    function currentUiTheme() {
+      return document.documentElement.classList.contains('dark') ? 'dark' : 'light';
+    }
+
+    function applyUiTheme(mode, persist) {
+      const dark = mode === 'dark';
+      document.documentElement.classList.toggle('dark', dark);
+      document.body.classList.toggle('dark', dark);
+      const btn = document.getElementById('themeToggleBtn');
+      if (btn) {
+        const label = dark ? 'Switch to light mode' : 'Switch to dark mode';
+        btn.setAttribute('aria-label', label);
+        btn.setAttribute('title', label);
+        btn.setAttribute('aria-pressed', dark ? 'true' : 'false');
+      }
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', dark ? '#0B0F1D' : '#1E1B4B');
+      if (persist) {
+        try { localStorage.setItem(UI_THEME_KEY, dark ? 'dark' : 'light'); } catch (e) { }
+      }
+    }
+
+    function toggleUiTheme() {
+      applyUiTheme(currentUiTheme() === 'dark' ? 'light' : 'dark', true);
+    }
 
     const MODES = {
       practice: {
@@ -1098,8 +1126,8 @@
       return '<svg class="pd-chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" ' +
         'aria-label="Accuracy trend across ' + data.length + ' sessions">' +
         '<defs><linearGradient id="pdGrad" x1="0" y1="0" x2="0" y2="1">' +
-        '<stop offset="0%" stop-color="#2a9d8f" stop-opacity=".38"></stop>' +
-        '<stop offset="100%" stop-color="#2a9d8f" stop-opacity="0"></stop>' +
+        '<stop offset="0%" stop-color="#6366F1" stop-opacity=".34"></stop>' +
+        '<stop offset="100%" stop-color="#6366F1" stop-opacity="0"></stop>' +
         '</linearGradient></defs>' + grid +
         '<path class="pd-chart-area" d="' + area + '"></path>' +
         '<path class="pd-chart-line" d="' + line + '" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1" ' +
@@ -1280,7 +1308,7 @@
         return '<button type="button" class="theme-card ' + (active ? 'active' : '') + '" onclick="unlockOrSelectTheme(\'' + t.id + '\')">' +
           '<div class="theme-swatch" style="background:' + t.swatch + '"></div>' +
           '<b>' + escHtml(t.name) + '</b>' +
-          '<div style="font-size:.76rem;color:#5a6b7d;margin-top:3px;">' + escHtml(label) + '</div>' +
+          '<div class="theme-card-note">' + escHtml(label) + '</div>' +
           '</button>';
       }).join('');
     }
@@ -1428,7 +1456,7 @@
       const skipped = Math.max(0, a.uniqueQuestions - answered);
       return '<div class="pd-tiles">' +
         '<div class="pd-tile">' +
-        pdRingSvg(a.overall, { size: 48, stroke: 5, color: '#2a9d8f', bare: true }) +
+        pdRingSvg(a.overall, { size: 48, stroke: 5, color: '#10B981', bare: true }) +
         '<div class="pd-tile-body"><b>' + a.overall + '%</b><span>Overall accuracy</span>' +
         '<small>' + answered + ' answered' + (skipped ? ' · ' + skipped + ' skipped' : '') + '</small></div></div>' +
         '<div class="pd-tile"><div class="pd-tile-ico" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg></div>' +
@@ -1438,7 +1466,7 @@
         '<div class="pd-tile-body"><b>' + a.uniqueQuestions + '</b><span>Questions covered</span>' +
         '<small>' + resultHistory.length + ' exam' + (resultHistory.length === 1 ? '' : 's') + ' completed</small></div></div>' +
         '<div class="pd-tile">' +
-        pdRingSvg(goalPct, { size: 48, stroke: 5, color: '#e0a800', bare: true }) +
+        pdRingSvg(goalPct, { size: 48, stroke: 5, color: '#F59E0B', bare: true }) +
         '<div class="pd-tile-body"><b>' + todayLog.answered + '</b><span>Answered today</span>' +
         '<small>daily goal <select class="pd-goal-select" onchange="pdSetGoal(this.value)" ' +
         'title="Daily question goal">' + goals + '</select></small></div></div>' +
@@ -1560,6 +1588,8 @@
       const welcomeHost = document.getElementById('dashWelcome');
       if (!host) return;
       const a = analytics();
+      const landingHero = document.getElementById('landingHero');
+      if (landingHero) landingHero.style.display = a.totalAttempts ? 'none' : '';
       pdAnnounceBadges(pdEvaluateBadges(pdBadgeContext(a)), false);
 
       // The setup card sits between the wizard and the dashboard, so it is
@@ -2543,6 +2573,7 @@
         const examEl = document.getElementById('examScreen');
         examEl.style.display = 'block';
         document.body.classList.add('exam-active');
+        window.scrollTo(0, 0);
         wipeScreen(examEl);
         renderQuestion();
         updateTimerDisplay();
@@ -2892,11 +2923,12 @@
       const resultEl = document.getElementById('resultScreen');
       resultEl.style.display = 'block';
       document.body.classList.remove('exam-active');
+      window.scrollTo(0, 0);
       wipeScreen(resultEl);
       document.getElementById('resultTitle').textContent =
         `${state.practiceYear || practiceYear} E.C. practice \u00b7 ${MODES[state.mode].label} \u2014 ${scopeLabel(state.scope)} (${reason})`;
       document.getElementById('resultRing').innerHTML = pdRingSvg(pct, {
-        size: 148, stroke: 12, color: pct >= PASS_PERCENT ? '#2a9d8f' : '#f4a261',
+        size: 148, stroke: 12, color: pct >= PASS_PERCENT ? '#10B981' : '#F59E0B',
         label: '0%', sub: 'correct',
         aria: `Score ${state.score} of ${total}, ${pct}% correct`
       });
@@ -3055,6 +3087,7 @@
         const homeEl = document.getElementById('homeScreen');
         homeEl.style.display = 'block';
         document.body.classList.remove('exam-active');
+        window.scrollTo(0, 0);
         wipeScreen(homeEl);
         renderHome();
       });
@@ -3212,7 +3245,7 @@
       const layer = document.createElement('div');
       layer.className = 'confetti';
       document.body.appendChild(layer);
-      const colors = ['#ffd88a', '#2a9d8f', '#1b4965', '#f4a261', '#e0a800'];
+      const colors = ['#fcd34d', '#818cf8', '#38bdf8', '#10b981', '#f472b6'];
       for (let i = 0; i < count; i++) {
         const p = document.createElement('div');
         p.className = 'confetti-piece';
@@ -3233,6 +3266,10 @@
     // ---------- Init ----------
     (function init() {
       checkStoragePersistence();
+      var savedUiTheme = null;
+      try { savedUiTheme = localStorage.getItem(UI_THEME_KEY); } catch (e) { }
+      var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      applyUiTheme(savedUiTheme || (prefersDark ? 'dark' : 'light'), false);
       applyActiveTheme();
       renderHome();
       if ('serviceWorker' in navigator && location.protocol !== 'file:') {
