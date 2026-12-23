@@ -1,0 +1,9 @@
+{
+  "appId": "com.keyrulebell.grade12exam",
+  "appName": "Grade 12 Entrance Exam",
+  "webDir": "dist",
+  "backgroundColor": "#0f2a43",
+  "android": {
+    "backgroundColor": "#0f2a43"
+  }
+}

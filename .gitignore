@@ -1,7 +1,14 @@
-﻿# Local backups and editor-specific files
+# Local backups and editor-specific files
 *.bak
 *.simulator-bak
 .agents/
 node_modules/
 .DS_Store
 Thumbs.db
+
+# Android/Gradle machine-local and generated build files
+android/.gradle/
+android/local.properties
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/

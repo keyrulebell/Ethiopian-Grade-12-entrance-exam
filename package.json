@@ -1,0 +1,22 @@
+{
+  "name": "grade-12-entrance-exam",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Android packaging for the Ethiopian Grade 12 University Entrance Exam PWA",
+  "scripts": {
+    "build:web": "node build.js",
+    "android:sync": "npm run build:web && cap sync android",
+    "android:open": "cap open android",
+    "android:icons": "npx --yes @capacitor/assets@4.0.0 generate --android --iconBackgroundColor \"#0f2a43\" --splashBackgroundColor \"#0f2a43\" --logoSplashScale 0.24",
+    "android:splash": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/render-android-splash.ps1",
+    "android:assets": "npm run android:icons && npm run android:splash",
+    "android:apk:debug": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-android.ps1"
+  },
+  "dependencies": {
+    "@capacitor/android": "9.2.1",
+    "@capacitor/core": "9.2.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "9.2.1"
+  }
+}
