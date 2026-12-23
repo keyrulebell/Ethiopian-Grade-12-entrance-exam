@@ -454,7 +454,7 @@ function syncDist() {
 // sitemap.xml and robots.txt are deliberately excluded: they are crawler
 // metadata, not offline assets, and regenerating them must not invalidate the
 // app cache.
-const SHELL_VERSIONED_FILES = ['index.html', 'styles.css', 'app.js', 'tutor.js', 'manifest.json', 'icon.svg'];
+const SHELL_VERSIONED_FILES = ['index.html', 'styles.css', 'app.js', 'tutor.js', 'manifest.json', 'icon.svg', 'assets/hidden-sa-monogram.png'];
 const BANK_VERSIONED_FILES = ['questions.js'];
 
 function walk(dir) {
@@ -478,10 +478,14 @@ function hashFiles(files) {
   for (const file of files.slice().sort()) {
     hash.update(path.relative(root, file).replace(/\\/g, '/'));
     hash.update('\0');
-    // Hash the bytes as they will be deployed: git stores LF, while the
-    // working tree may be CRLF. Normalising keeps the name stable across
-    // checkouts with different line endings.
-    hash.update(fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n'));
+    // Normalize text line endings across checkouts, but preserve binary assets
+    // (such as the startup logo) exactly as they will be deployed.
+    const contents = fs.readFileSync(file);
+    if (/\.(?:html|css|js|json|svg|txt|xml)$/i.test(file)) {
+      hash.update(contents.toString('utf8').replace(/\r\n/g, '\n'));
+    } else {
+      hash.update(contents);
+    }
     hash.update('\0');
   }
   return hash.digest('hex').slice(0, 12);
@@ -537,13 +541,13 @@ function checkSplit() {
   if (html.includes('// BEGIN GENERATED QUESTION BANK')) {
     throw new Error('index.html still embeds the question bank. The bank must be loaded from questions.js.');
   }
-  if (!/<script src="questions\.js"><\/script>/.test(html)) {
+  if (!/<script(?: defer)? src="questions\.js"><\/script>/.test(html)) {
     throw new Error('index.html does not load questions.js.');
   }
   if (!/<link rel="stylesheet" href="styles\.css">/.test(html)) {
     throw new Error('index.html does not load styles.css.');
   }
-  if (!/<script src="app\.js"><\/script>/.test(html)) {
+  if (!/<script(?: defer)? src="app\.js"><\/script>/.test(html)) {
     throw new Error('index.html does not load app.js.');
   }
   for (const asset of ['styles.css', 'app.js']) {

@@ -74,6 +74,7 @@
     const STREAM_KEY = 'ee_stream_v1';
     const CFG_KEY = 'ee_formatcfg_v1';
     const BOOT_KEY = 'ee_boot_v1';
+    const BOOKMARKS_KEY = 'ee_bookmarks_v1';
     const PRACTICE_YEAR_KEY = 'ee_practiceyear_v1';
     // The practice year is a study label only. It starts at last year and is never
     // a claim that a question comes from an authentic paper of that year.
@@ -143,6 +144,10 @@
     if (![5, 10, 'all'].includes(formatCfg.perSubject)) formatCfg.perSubject = 10;
     if (![0.5, 1, 2].includes(formatCfg.minutes)) formatCfg.minutes = 1;
     let reviewFilter = 'all';
+    let bookmarkedIds = loadJSON(BOOKMARKS_KEY, []);
+    if (!Array.isArray(bookmarkedIds)) bookmarkedIds = [];
+    let topicMapFilter = 'all';
+    let topicMapQuery = '';
 
     let state = {
       mode: 'practice', scope: 'full', questions: [], current: 0,
@@ -211,7 +216,7 @@
       return { key: 'full', ...EXAM_FORMATS.full };
     }
 
-    function scopeLabel(scope) { return resolveFormat(scope).label; }
+    function scopeLabel(scope) { return scope === 'bookmarks' ? 'Saved Bookmarks' : resolveFormat(scope).label; }
 
     // Feedback policy is configurable; 'mode' follows the selected mode
     // (immediate in practice/adaptive/revision, deferred in a mock exam).
@@ -498,7 +503,9 @@
           [HISTORY_KEY]: history, [SCORES_KEY]: bestScores, [TREND_KEY]: trend,
           [RESULTS_KEY]: resultHistory, [MODE_KEY]: examMode, [STREAM_KEY]: selectedStream,
           [CFG_KEY]: formatCfg, [FEEDBACK_KEY]: feedbackCfg,
-          [PRACTICE_YEAR_KEY]: practiceYear
+          [PRACTICE_YEAR_KEY]: practiceYear,
+          [GAMIFY_KEY]: gamify,
+          [BOOKMARKS_KEY]: bookmarkedIds
         }
       };
       const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
@@ -530,7 +537,27 @@
         if (data[CFG_KEY]) formatCfg = data[CFG_KEY];
         if (data[FEEDBACK_KEY]) feedbackCfg = data[FEEDBACK_KEY];
         if (PRACTICE_YEARS.includes(Number(data[PRACTICE_YEAR_KEY]))) practiceYear = Number(data[PRACTICE_YEAR_KEY]);
-        Object.keys(data).forEach(k => safeSet(k, JSON.stringify(data[k])));
+        if (data[GAMIFY_KEY] && typeof data[GAMIFY_KEY] === 'object') {
+          gamify = Object.assign({}, GAMIFY_DEFAULT, data[GAMIFY_KEY]);
+          gamify.badges = Object.assign({}, gamify.badges || {});
+          gamify.announced = Object.assign({}, gamify.announced || {});
+          gamify.dayLog = Object.assign({}, gamify.dayLog || {});
+          gamify.unlockedThemes = Array.isArray(gamify.unlockedThemes) ? gamify.unlockedThemes.slice() : ['navy'];
+          if (!gamify.unlockedThemes.includes('navy')) gamify.unlockedThemes.unshift('navy');
+          gamify.xp = Number(gamify.xp) || 0;
+          gamify.streak = Number(gamify.streak) || 0;
+          gamify.longest = Number(gamify.longest) || 0;
+          gamify.goalPerDay = Number(gamify.goalPerDay) || 20;
+        }
+        if (Array.isArray(data[BOOKMARKS_KEY])) {
+          bookmarkedIds = data[BOOKMARKS_KEY].filter(id => typeof id === 'string');
+        }
+        const rawStringKeys = new Set([MODE_KEY, STREAM_KEY, FEEDBACK_KEY, PRACTICE_YEAR_KEY]);
+        Object.keys(data).forEach(k => {
+          safeSet(k, rawStringKeys.has(k) ? String(data[k]) : JSON.stringify(data[k]));
+        });
+        applyActiveTheme();
+        updateBookmarkBadge();
         renderHome();
         const done = document.getElementById('recordStatus');
         if (done) done.textContent = 'Records imported successfully.';
@@ -542,6 +569,155 @@
     }
 
     function clearProgress() { safeRemove(SAVE_KEY); }
+
+    // ---------- Persistent Bookmarks ----------
+    function saveBookmarks() { safeSet(BOOKMARKS_KEY, JSON.stringify(bookmarkedIds)); }
+    function isBookmarked(id) { return bookmarkedIds.includes(id); }
+    function updateBookmarkBadge() {
+      const pill = document.getElementById('bookmarksCount');
+      if (!pill) return;
+      const valid = bookmarkedIds.filter(id => Boolean(ALL_QUESTIONS[id])).length;
+      pill.textContent = String(valid);
+      pill.style.display = valid > 0 ? 'inline-flex' : 'none';
+    }
+    function toggleBookmark(id) {
+      if (!id || !ALL_QUESTIONS[id]) return false;
+      const idx = bookmarkedIds.indexOf(id);
+      let saved = false;
+      if (idx === -1) {
+        bookmarkedIds.unshift(id);
+        saved = true;
+      } else {
+        bookmarkedIds.splice(idx, 1);
+      }
+      saveBookmarks();
+      updateBookmarkBadge();
+      return saved;
+    }
+    function toggleBookmarkCurrent() {
+      const q = state.questions[state.current];
+      if (!q) return;
+      const saved = toggleBookmark(q.id);
+      const btn = document.getElementById('bookmarkBtn');
+      if (btn) {
+        btn.innerHTML = saved ? '&#x1F516; Saved' : '&#x1F516; Save';
+        btn.classList.toggle('is-bookmarked', saved);
+        btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+      }
+      pdToast(saved ? '🔖' : '✓', saved ? 'Question saved' : 'Removed from bookmarks',
+        saved ? 'Find it anytime in Bookmarks.' : 'Removed from your saved list.', true);
+    }
+    function openBookmarksModal() {
+      renderBookmarksModal();
+      const el = document.getElementById('bookmarksModal');
+      if (el) el.style.display = 'flex';
+    }
+    function closeBookmarksModal() {
+      const el = document.getElementById('bookmarksModal');
+      if (el) el.style.display = 'none';
+    }
+    function renderBookmarksModal() {
+      const body = document.getElementById('bookmarksModalBody');
+      if (!body) return;
+      const items = bookmarkedIds.map(id => ALL_QUESTIONS[id]).filter(Boolean);
+      if (!items.length) {
+        body.innerHTML = '<div class="bm-empty"><p>No saved questions yet.</p>' +
+          '<p class="pd-note">Tap <b>Save</b> during any practice set (or press <kbd>S</kbd>) to bookmark tricky questions for quick review.</p></div>';
+        return;
+      }
+      body.innerHTML =
+        '<div class="bm-toolbar"><span>' + items.length + ' saved question' + (items.length === 1 ? '' : 's') + '</span>' +
+        '<div style="display:flex;gap:8px;flex-wrap:wrap;">' +
+        '<button type="button" class="btn btn-primary" onclick="practiceBookmarked()">Practice saved set</button>' +
+        '<button type="button" class="btn btn-ghost pd-danger" onclick="clearAllBookmarks()">Clear all</button></div></div>' +
+        '<div class="bm-list">' + items.map(q =>
+          '<div class="bm-item">' +
+          '<div class="bm-item-meta">' + escHtml(q.subjectLabel) + ' &middot; ' + escHtml(q.topic) + ' &middot; ' + escHtml(questionLevelLabel(q)) + '</div>' +
+          '<div class="bm-item-q">' + escHtml(q.q) + '</div>' +
+          '<div class="bm-item-actions">' +
+          '<button type="button" class="btn btn-ghost" data-id="' + escHtml(q.id) + '" onclick="tutorForBookmark(this.dataset.id)">Ask tutor</button>' +
+          '<button type="button" class="btn btn-ghost" data-id="' + escHtml(q.id) + '" onclick="removeBookmarkInModal(this.dataset.id)">Remove</button>' +
+          '</div></div>'
+        ).join('') + '</div>';
+    }
+    function removeBookmarkInModal(id) {
+      toggleBookmark(id);
+      renderBookmarksModal();
+    }
+    function clearAllBookmarks() {
+      bookmarkedIds = [];
+      saveBookmarks();
+      updateBookmarkBadge();
+      renderBookmarksModal();
+    }
+    function tutorForBookmark(id) {
+      const q = ALL_QUESTIONS[id];
+      if (!q) return;
+      closeBookmarksModal();
+      openTutor({ q, subjectLabel: q.subjectLabel, revealed: false });
+    }
+    function practiceBookmarked() {
+      const qs = bookmarkedIds.map(id => ALL_QUESTIONS[id]).filter(Boolean);
+      if (!qs.length) return;
+      closeBookmarksModal();
+      clearProgress();
+      state = {
+        mode: 'practice', scope: 'bookmarks',
+        topicFocus: null, adaptive: null,
+        questions: qs, current: 0,
+        score: 0, answered: new Set(), correctSet: new Set(), userAnswers: {},
+        flagged: new Set(), timeLeft: qs.length * (formatCfg.minutes || 1) * 60,
+        deadline: 0, timerId: null, submitted: false, reason: '',
+        practiceYear, warmup: false
+      };
+      saveProgress();
+      showExamScreen();
+      startTimer();
+    }
+
+    // ---------- Downloadable Study Report (CSV) ----------
+    function exportStudyReportCsv() {
+      const a = analytics();
+      const csvCell = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+      const rows = [
+        ['Ethiopian Grade 12 Entrance Exam — Study Report'],
+        ['Generated At', new Date().toISOString()],
+        ['Note', 'All figures are calculated solely from answers recorded in this browser.'],
+        [],
+        ['Summary Metric', 'Value'],
+        ['Total Answers Recorded', a.totalAttempts],
+        ['Correct Answers', a.totalCorrect],
+        ['Unique Questions Covered', a.uniqueQuestions],
+        ['Overall Accuracy (%)', a.overall],
+        ['XP', gamify.xp],
+        ['Current Streak (days)', gamify.streak],
+        ['Longest Streak (days)', gamify.longest],
+        ['Completed Exams', resultHistory.length],
+        ['Saved Bookmarks', bookmarkedIds.filter(id => Boolean(ALL_QUESTIONS[id])).length],
+        [],
+        ['Subject', 'Accuracy (%)', 'Correct', 'Attempts', 'Wrong']
+      ];
+      a.subjects.forEach(s => rows.push([s.label, s.pct, s.correct, s.attempts, s.wrong]));
+      rows.push([], ['Subject', 'Topic', 'Accuracy (%)', 'Correct', 'Attempts']);
+      a.subjects.forEach(s => s.topics.forEach(t => rows.push([s.label, t.name, t.pct, t.correct, t.attempts])));
+      rows.push([], ['Date', 'Mode', 'Scope', 'Year (E.C.)', 'Score', 'Total', 'Accuracy (%)']);
+      resultHistory.forEach(r => rows.push([
+        new Date(r.ts).toISOString().slice(0, 10),
+        r.mode, r.scopeLabel || r.scope, r.practiceYear || FIRST_PRACTICE_YEAR, r.score, r.total, r.pct
+      ]));
+      const csv = rows.map(r => r.map(csvCell).join(',')).join('\r\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'grade12-study-report-' + new Date().toISOString().slice(0, 10) + '.csv';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      const st = document.getElementById('recordStatus');
+      if (st) st.textContent = 'Study report (CSV) downloaded.';
+    }
 
     // ---------- Reset everything (shared devices, or a clean restart) ----------
     function openResetModal() {
@@ -561,11 +737,13 @@
     function doResetAll() {
       closeResetModal();
       [HISTORY_KEY, SCORES_KEY, TREND_KEY, RESULTS_KEY, MODE_KEY, STREAM_KEY,
-        CFG_KEY, FEEDBACK_KEY, PRACTICE_YEAR_KEY, GAMIFY_KEY, SAVE_KEY].forEach(k => safeRemove(k));
+        CFG_KEY, FEEDBACK_KEY, PRACTICE_YEAR_KEY, GAMIFY_KEY, BOOKMARKS_KEY, SAVE_KEY].forEach(k => safeRemove(k));
       history = {};
       bestScores = {};
       trend = [];
       resultHistory = [];
+      bookmarkedIds = [];
+      updateBookmarkBadge();
       gamify = Object.assign({}, GAMIFY_DEFAULT);
       gamify.badges = {}; gamify.announced = {}; gamify.dayLog = {};
       clearInterval(state.timerId);
@@ -1186,7 +1364,8 @@
         const tag = s.pct >= 80 ? 'Strong' : (s.pct >= 60 ? 'Fair' : 'Needs work');
         return '<div class="pd-bar-row">' +
           '<div class="pd-bar-head"><b>' + escHtml(s.label) + '</b>' +
-          '<small>' + s.pct + '% · ' + s.attempts + ' answers · <span class="pd-tag ' + cls + '">' + tag + '</span></small></div>' +
+          '<small>' + s.pct + '% · ' + s.attempts + ' answers · <span class="pd-tag ' + cls + '">' + tag + '</span> ' +
+          '<button type="button" class="pd-mini-btn" data-subject="' + escHtml(s.key) + '" onclick="startExam(this.dataset.subject,{mode:examMode})">Practice</button></small></div>' +
           '<div class="pd-bar"><i class="' + cls + '" data-w="' + s.pct + '%"></i></div></div>';
       }).join('');
     }
@@ -1200,30 +1379,109 @@
       const weak = all.slice().sort((x, y) => x.pct - y.pct || y.attempts - x.attempts).slice(0, 12);
       return '<div class="pd-heat">' + weak.map(t => {
         const lv = t.pct >= 85 ? 4 : t.pct >= 70 ? 3 : t.pct >= 50 ? 2 : 1;
-        return '<div class="pd-heat-cell lv' + lv + '"><b>' + escHtml(t.name) + '</b><small>' +
-          escHtml(t.subject + ' · ' + t.pct + '%') + '</small></div>';
+        return '<button type="button" class="pd-heat-cell pd-heat-btn lv' + lv + '" data-topic="' + escHtml(t.name) + '" ' +
+          'onclick="startExam(&quot;full&quot;,{mode:&quot;practice&quot;,topic:this.dataset.topic})" title="Click to practice this topic">' +
+          '<b>' + escHtml(t.name) + '</b><small>' +
+          escHtml(t.subject + ' · ' + t.pct + '% · Drill →') + '</small></button>';
       }).join('') + '</div>';
     }
 
     // Every topic in the bank for every subject, coloured by strength.
+    function setTopicMapFilter(f) {
+      topicMapFilter = f;
+      renderTopicMapPanel();
+    }
+    function setTopicMapQuery(q) {
+      topicMapQuery = String(q || '').trim().toLowerCase();
+      renderTopicMapPanel();
+    }
+    function renderTopicMapPanel() {
+      const host = document.getElementById('pdTopicMapInner');
+      if (host) host.innerHTML = pdTopicMap(analytics());
+      document.querySelectorAll('.tm-filter-chip').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.filter === topicMapFilter);
+      });
+    }
+    function pdInsightsStripHtml(a) {
+      const today = new Date();
+      let weekAns = 0, weekCorrect = 0, activeDays = 0;
+      for (let i = 0; i < 7; i++) {
+        const dt = new Date(today.getTime() - i * 86400000);
+        const log = gamify.dayLog[dayKey(dt)];
+        if (log && log.answered > 0) {
+          activeDays++;
+          weekAns += log.answered;
+          weekCorrect += log.correct || 0;
+        }
+      }
+      const weekAcc = weekAns ? Math.round(weekCorrect / weekAns * 100) : null;
+      const totalSubjects = Object.keys(EXAM).length;
+      const coveragePct = Math.round((a.subjects.length / totalSubjects) * 100);
+      const hard = a.levels.find(l => l.name === 'Advanced');
+      const readyOk = a.totalAttempts >= 10;
+      // Readiness is explicitly an estimate combining recorded accuracy, subject breadth, and hard-tier signal.
+      const readinessEst = readyOk
+        ? Math.min(100, Math.round(a.overall * 0.65 + coveragePct * 0.25 + (hard ? hard.pct : a.overall) * 0.10))
+        : null;
+      const weeklyGoal = gamify.goalPerDay * 7;
+      const weeklyPct = Math.min(100, Math.round(weekAns / weeklyGoal * 100));
+      return '<div class="pd-insights-strip">' +
+        '<div class="pd-insight-card">' +
+          '<div class="pd-insight-kicker">Last 7 days (measured)</div>' +
+          '<div class="pd-insight-value">' + weekAns + ' <small>/ ' + weeklyGoal + ' Qs</small></div>' +
+          '<div class="pd-bar"><i class="good" data-w="' + weeklyPct + '%" style="width:' + weeklyPct + '%"></i></div>' +
+          '<div class="pd-insight-meta">' + activeDays + ' of 7 active days' + (weekAcc !== null ? ' &middot; ' + weekAcc + '% accuracy' : '') + '</div>' +
+        '</div>' +
+        '<div class="pd-insight-card">' +
+          '<div class="pd-insight-kicker">Exam readiness (estimate)</div>' +
+          '<div class="pd-insight-value">' + (readinessEst !== null ? readinessEst + '%' : 'Need 10+ Qs') + '</div>' +
+          '<div class="pd-bar"><i class="' + (readinessEst >= 75 ? 'good' : readinessEst >= 55 ? 'mid' : 'low') + '" style="width:' + (readinessEst || 0) + '%"></i></div>' +
+          '<div class="pd-insight-meta">' + (readyOk
+            ? 'Estimate from accuracy (' + a.overall + '%), subject breadth (' + a.subjects.length + '/' + totalSubjects + '), and hard-tier score.'
+            : 'Answer ' + (10 - a.totalAttempts) + ' more question(s) to unlock this estimate.') + '</div>' +
+        '</div>' +
+        '<div class="pd-insight-card">' +
+          '<div class="pd-insight-kicker">Saved for review</div>' +
+          '<div class="pd-insight-value">' + bookmarkedIds.filter(id => Boolean(ALL_QUESTIONS[id])).length + ' <small>bookmarked</small></div>' +
+          '<div class="pd-insight-actions">' +
+            '<button type="button" class="pd-mini-btn" onclick="openBookmarksModal()">Open bookmarks</button>' +
+            '<button type="button" class="pd-mini-btn" onclick="exportStudyReportCsv()">Download CSV report</button>' +
+          '</div>' +
+          '<div class="pd-insight-meta">' + incorrectIds().length + ' missed question(s) queued in Revision.</div>' +
+        '</div>' +
+      '</div>';
+    }
     function pdTopicMap(a) {
       const perf = {};
       a.subjects.forEach(s => {
         perf[s.key] = perf[s.key] || {};
         s.topics.forEach(t => { perf[s.key][t.name] = t; });
       });
-      return Object.keys(EXAM).map(key => {
+      const sections = Object.keys(EXAM).map(key => {
         const label = EXAM[key].label;
         const done = perf[key] || {};
-        const cells = pdAllTopics(key).map(n => {
+        const filtered = pdAllTopics(key).filter(n => {
+          const t = done[n];
+          const pct = t ? t.pct : 0;
+          if (topicMapQuery && !n.toLowerCase().includes(topicMapQuery) && !label.toLowerCase().includes(topicMapQuery)) return false;
+          if (topicMapFilter === 'weak') return Boolean(t && pct < 60);
+          if (topicMapFilter === 'fair') return Boolean(t && pct >= 60 && pct < 80);
+          if (topicMapFilter === 'mastered') return Boolean(t && pct >= 80);
+          if (topicMapFilter === 'new') return !t;
+          return true;
+        });
+        if (!filtered.length) return '';
+        const cells = filtered.map(n => {
           const t = done[n];
           const pct = t ? t.pct : 0;
           const lv = !t ? 0 : (pct >= 85 ? 4 : pct >= 70 ? 3 : pct >= 50 ? 2 : 1);
-          const note = !t ? 'Not started yet' : pct + '% · ' + t.attempts + ' answered';
-          return '<div class="pd-heat-cell lv' + lv + '"><b>' + escHtml(n) + '</b><small>' + escHtml(note) + '</small></div>';
+          const note = !t ? 'Not started · Click to start' : pct + '% · ' + t.attempts + ' answered';
+          return '<button type="button" class="pd-heat-cell pd-heat-btn lv' + lv + '" data-subject="' + escHtml(key) + '" data-topic="' + escHtml(n) + '" ' +
+            'onclick="startExam(this.dataset.subject,{mode:&quot;practice&quot;,topic:this.dataset.topic})"><b>' + escHtml(n) + '</b><small>' + escHtml(note) + '</small></button>';
         }).join('');
         return '<div class="pd-heat-sub">' + escHtml(label) + '</div><div class="pd-heat">' + cells + '</div>';
-      }).join('');
+      }).filter(Boolean).join('');
+      return sections || '<p class="pd-note" style="margin-top:8px;">No topics match this filter.</p>';
     }
 
     function pdDifficultyBars(a) {
@@ -1617,6 +1875,7 @@
       host.innerHTML = '<div class="pd-root">' +
         pdHeroHtml(a, lv, todayLog, goalPct) +
         pdTilesHtml(a, todayLog, goalPct) +
+        pdInsightsStripHtml(a) +
         '<div class="pd-grid">' +
         '<div class="pd-panel"><div class="pd-panel-head"><h3>Subject mastery</h3></div>' +
         pdSubjectBars(a) + '</div>' +
@@ -1628,7 +1887,13 @@
         pdWeakTopics(a) +
         '<details style="margin-top:10px;"><summary>Full syllabus map — all ' +
         Object.keys(EXAM).length + ' subjects</summary>' +
-        '<div style="margin-top:8px;">' + pdTopicMap(a) + '</div></details>' +
+        '<div class="tm-controls">' +
+        '<input type="search" class="tm-search" placeholder="Search topic or subject…" value="' + escHtml(topicMapQuery) + '" oninput="setTopicMapQuery(this.value)">' +
+        '<div class="tm-filters">' +
+        [['all', 'All'], ['weak', 'Needs work'], ['fair', 'Fair'], ['mastered', 'Mastered'], ['new', 'Not started']].map(([k, lbl]) =>
+          '<button type="button" class="tm-filter-chip' + (topicMapFilter === k ? ' active' : '') + '" data-filter="' + k + '" onclick="setTopicMapFilter(this.dataset.filter)">' + lbl + '</button>'
+        ).join('') + '</div></div>' +
+        '<div id="pdTopicMapInner" style="margin-top:8px;">' + pdTopicMap(a) + '</div></details>' +
         '</div>' +
         '<div class="pd-panel"><div class="pd-panel-head"><h3>Difficulty &amp; recent exams</h3></div>' +
         pdDifficultyBars(a) +
@@ -1646,7 +1911,8 @@
           : '⚠ Saving is blocked on this device (private browsing?). Export your records before closing.') +
         '</div>' +
         '<div class="pd-records">' +
-        '<button class="btn btn-ghost" onclick="exportRecords()">Export records</button>' +
+        '<button class="btn btn-ghost" onclick="exportStudyReportCsv()">Download CSV report</button>' +
+        '<button class="btn btn-ghost" onclick="exportRecords()">Export backup (JSON)</button>' +
         '<button class="btn btn-ghost" onclick="document.getElementById(\'importFile\').click()">Import records</button>' +
         '<input type="file" id="importFile" accept="application/json" style="display:none;" onchange="importRecords(this.files[0])">' +
         '<button class="btn btn-ghost pd-danger" onclick="openResetModal()">Reset all data</button>' +
@@ -2025,6 +2291,17 @@
       }
     }
 
+    function tutorHint() {
+      if (!tutorQuestion || !tutorQuestion.q) {
+        return '<p>Open a question first, then ask for a hint.</p>' + tutorSourceNote('question bank', true);
+      }
+      const hintText = (window.TutorAI && typeof window.TutorAI.buildHint === 'function')
+        ? window.TutorAI.buildHint(tutorQuestion, tutorQuestion.subjectLabel)
+        : ('Topic: ' + tutorQuestion.q.topic + ' | Difficulty: ' + questionLevelLabel(tutorQuestion.q) + '\nHint: Re-read the key term in the question and rule out options that contradict it.');
+      return '<b>Quick hint (no spoiler)</b><p>' + renderTutorMarkdown(hintText) + '</p>' +
+        tutorSourceNote('offline hint from topic metadata and study notes', false);
+    }
+
     function sendTutor() {
       const input = document.getElementById('tutorInput');
       const text = input.value.trim();
@@ -2037,7 +2314,8 @@
       }
       const lower = text.toLowerCase();
       let out;
-      if (/why.*wrong|explain.*wrong|my answer/.test(lower)) out = tutorExplainWrong();
+      if (/\bhint\b|\bclue\b|nudge/.test(lower)) out = tutorHint();
+      else if (/why.*wrong|explain.*wrong|my answer/.test(lower)) out = tutorExplainWrong();
       else if (/teach|topic|learn/.test(lower)) out = tutorTeachTopic();
       else if (/five|5 similar|similar question/.test(lower)) out = tutorSimilar();
       else if (/formula|step by step|steps/.test(lower)) out = tutorFormula(text);
@@ -2193,6 +2471,7 @@
         btn.onclick = () => {
           saveStream(key);
           renderAdaptivePanel();
+          renderFormats();
         };
         tabs.appendChild(btn);
       });
@@ -2256,16 +2535,24 @@
       keys.forEach(key => {
         const sub = EXAM[key];
         if (!sub) return;
-        const count = buildQuestions(key).length;
+        const allSubQs = buildQuestions(key);
+        const count = allSubQs.length;
+        const pastCount = allSubQs.filter(q => q.source === 'verified-past').length;
         const best = bestScores[key + ':' + examMode];
         const isCore = CORE_SUBJECTS.includes(key);
+        const subStats = analytics().subjects.find(s => s.key === key);
+        const mCls = subStats ? (subStats.pct >= 80 ? 'good' : (subStats.pct >= 60 ? 'mid' : 'low')) : '';
         const card = document.createElement('button');
         card.type = 'button';
-        card.className = 'pick-card';
+        card.className = 'pick-card subject-pick-card';
         card.innerHTML = `
-      <h3>${escHtml(sub.label)}</h3>
-      <p>${count} questions \u2022 ${Math.round(count * (formatCfg.minutes || 1))} min${isCore ? ' \u2022 Core' : ' \u2022 Stream'}</p>
-      ${best ? `<p style="margin-top:3px;font-weight:600;">Best: ${best.score}/${best.total} (${best.pct}%)</p>` : ''}
+      <div class="pick-card-top">
+        <h3>${escHtml(sub.label)}</h3>
+        <span class="pick-tag ${isCore ? 'core' : 'stream'}">${isCore ? 'Core' : 'Stream'}</span>
+      </div>
+      <p>${count} questions${pastCount ? ` &middot; ${pastCount} past-paper` : ''}</p>
+      ${subStats ? `<div class="pick-mastery"><div class="pick-mastery-head"><span>Mastery</span><b>${subStats.pct}%</b></div><div class="pd-bar"><i class="${mCls}" style="width:${subStats.pct}%"></i></div></div>` : ''}
+      ${best ? `<p style="margin-top:4px;font-weight:600;font-size:.76rem;">Best: ${best.score}/${best.total} (${best.pct}%)</p>` : ''}
       <span class="badge">Select \u2192</span>`;
         card.onclick = () => {
           wizardSubject = key;
@@ -2289,13 +2576,19 @@
       const subLabel = EXAM[wizardSubject] ? EXAM[wizardSubject].label : wizardSubject;
       crumb.innerHTML = `Stream: <span>${escHtml(STREAMS[selectedStream].label)}</span> \u00b7 Subject: <span>${escHtml(subLabel)}</span>`;
       grid.innerHTML = '';
+      const pastByYear = {};
+      (VERIFIED_PAST[wizardSubject] || []).forEach(q => {
+        if (q && q.examYear) pastByYear[q.examYear] = (pastByYear[q.examYear] || 0) + 1;
+      });
       ethiopianYears(9).forEach((y, idx) => {
+        const pastCnt = pastByYear[y] || 0;
         const card = document.createElement('button');
         card.type = 'button';
-        card.className = 'pick-card year-card';
+        card.className = 'pick-card year-card' + (pastCnt ? ' has-past' : '');
         card.innerHTML = `
       <div class="year-num">${y}</div>
-      <div class="year-label">E.C.${idx === 0 ? ' \u00b7 Last year' : ''}</div>
+      <div class="year-label">E.C.${idx === 0 ? ' \u00b7 Latest' : ''}</div>
+      ${pastCnt ? `<span class="year-past-pill">Past paper &middot; ${pastCnt} Qs</span>` : '<span class="year-practice-pill">Practice set</span>'}
       <span class="badge">View papers \u2192</span>`;
         card.onclick = () => {
           wizardYear = y;
@@ -2382,8 +2675,8 @@
         ? all.filter(q => q.source === 'verified-past' && q.examYear === wizardYear)
         : all.filter(q => q.source === 'practice'); // practice papers stay practice-only
       if (typeof limit === 'number') {
-        if (limit < 0) subset = all.slice(all.length + limit); // from end
-        else subset = all.slice(0, limit);
+        if (limit < 0) subset = subset.slice(Math.max(0, subset.length + limit)); // from end
+        else subset = subset.slice(0, limit);
       }
       // Temporarily inject a single-subject set via startExam, then override questions.
       startExam(wizardSubject, { mode: examMode, practiceYear: wizardYear || practiceYear });
@@ -2434,7 +2727,11 @@
       if (!grid) return;
       grid.innerHTML = '';
       const wrongQs = examMode === 'revision' ? incorrectIds().map(id => ALL_QUESTIONS[id]).filter(Boolean) : [];
+      // Only show multi-subject papers that belong to the student's stream.
+      // The other stream's paper is hidden so it can never be tagged "Your stream"
+      // while a different stream is selected.
       Object.keys(EXAM_FORMATS).forEach(key => {
+        if ((key === 'natural' || key === 'social') && key !== selectedStream) return;
         const fmt = EXAM_FORMATS[key];
         const isSel = selectedStream === key;
         let statsText, metaText, ctaText, isDisabled = false;
@@ -2540,6 +2837,15 @@
         apply3DTilt(wiz);
         wiz.querySelectorAll('.flip-card[data-flip]').forEach(setupFlipCard);
       }
+
+      // The multi-subject paper shortcuts are an alternative to the wizard.
+      // Once the student has picked a stream (step 2 onward), hide them so the
+      // page only shows the single path they chose. They come back if the
+      // student returns to the stream step, or in Revision/Adaptive mode.
+      const showSetup = isSpecialMode || wizardStep === 1;
+      const setupHost = document.getElementById('dashSetup');
+      if (setupHost) setupHost.style.display = showSetup ? '' : 'none';
+      if (showSetup) renderFormats();
     }
 
     function renderHome() {
@@ -2547,11 +2853,8 @@
       renderDashboard();
       renderWizard();
 
-      const noRevision = examMode === 'revision' && incorrectIds().length === 0;
       const notice = document.getElementById('revisionNotice');
       if (notice) notice.style.display = 'none';
-
-      renderFormats(noRevision);
     }
 
     // ===================== EXAM FLOW =====================
@@ -2756,9 +3059,16 @@
         state.flagged.has(state.current) ? '\u2691 Flagged' : '\u2691 Flag';
       document.getElementById('flagBtn').classList.toggle(
         'is-flagged', state.flagged.has(state.current));
+      const bmBtn = document.getElementById('bookmarkBtn');
+      if (bmBtn) {
+        const saved = isBookmarked(q.id);
+        bmBtn.innerHTML = saved ? '&#x1F516; Saved' : '&#x1F516; Save';
+        bmBtn.classList.toggle('is-bookmarked', saved);
+        bmBtn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+      }
       const examTutorBtn = document.getElementById('examTutorBtn');
       if (examTutorBtn) {
-        examTutorBtn.style.display = state.mode === 'exam' ? 'none' : 'inline-flex';
+        examTutorBtn.style.display = state.mode === 'mock' ? 'none' : 'inline-flex';
       }
       renderGrid();
     }
@@ -3003,9 +3313,12 @@
         awardXp(25);
         pdToast('⚡', 'Warm-Up Complete!', '+25 bonus XP for finishing today\u2019s 5-question warm-up.', !pdCelebrateOk, 'badge-unlock');
         if (pdCelebrateOk) pdCelebrate(55);
-      } else if (outcome.pct >= 100 || outcome.personalBest || outcome.passed) {
-        pdCelebrate(outcome.pct >= 100 ? 90 : 80);
-        if (outcome.pct >= 100 && pdCelebrateOk) burstConfetti(50);
+      } else if (pct >= 100 || outcome.personalBest || outcome.passed) {
+        pdCelebrate(pct >= 100 ? 90 : 80);
+        if (pct >= 100 && pdCelebrateOk) burstConfetti(50);
+        if (outcome.personalBest && resultHistory.length > 1) {
+          pdToast('🏆', 'New personal best!', pct + '% on ' + scopeLabel(state.scope) + '.', false, 'badge-unlock');
+        }
       }
     }
 
@@ -3040,7 +3353,10 @@
       <div class="review-meta">${escHtml(q.topic)} &nbsp;\u2022&nbsp; ${escHtml(questionLevelLabel(q))} &nbsp;\u2022&nbsp; ${escHtml(q.sourceLabel)}${state.flagged.has(i) ? ' &nbsp;\u2022&nbsp; \u2691 Flagged' : ''}</div>
       <div class="ra">Your answer: ${escHtml(yourAns)} &nbsp;\u2022&nbsp; <b>Correct: ${LETTERS[q.answer]}. ${escHtml(q.options[q.answer])}</b></div>
       <div class="ra" style="margin-top:4px;">${escHtml(q.explanation)}</div>
-      <button class="btn btn-ghost tutor-review-btn" onclick="tutorForQuestion(${i})">Ask tutor about this question</button>`;
+      <div class="review-actions-row">
+        <button class="btn btn-ghost tutor-review-btn" onclick="tutorForQuestion(${i})">Ask tutor about this question</button>
+        <button class="btn btn-ghost tutor-review-btn ${isBookmarked(q.id) ? 'is-bookmarked' : ''}" onclick="toggleBookmark('${escHtml(q.id)}');renderReviewList();">${isBookmarked(q.id) ? '&#x1F516; Saved' : '&#x1F516; Save'}</button>
+      </div>`;
         list.appendChild(item);
       });
       if (!shown) {
@@ -3271,7 +3587,34 @@
       var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       applyUiTheme(savedUiTheme || (prefersDark ? 'dark' : 'light'), false);
       applyActiveTheme();
+      updateBookmarkBadge();
       renderHome();
+      document.addEventListener('keydown', function (e) {
+        const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
+        if (e.key === 'Escape') {
+          ['submitModal', 'resetModal', 'tutorModal', 'aiSettingsModal', 'badgesModal', 'themesModal', 'bookmarksModal'].forEach(id => {
+            const m = document.getElementById(id);
+            if (m && m.style.display !== 'none') m.style.display = 'none';
+          });
+          return;
+        }
+        if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.ctrlKey || e.metaKey || e.altKey) return;
+        const examEl = document.getElementById('examScreen');
+        if (!examEl || examEl.style.display !== 'block' || state.submitted) return;
+        const anyModal = ['submitModal', 'resetModal', 'tutorModal', 'aiSettingsModal', 'badgesModal', 'themesModal', 'bookmarksModal']
+          .some(id => { const m = document.getElementById(id); return m && m.style.display !== 'none'; });
+        if (anyModal) return;
+        const k = e.key.toLowerCase();
+        if (k === '1' || k === 'a') { answer(0); }
+        else if (k === '2' || k === 'b') { answer(1); }
+        else if (k === '3' || k === 'c') { answer(2); }
+        else if (k === '4' || k === 'd') { answer(3); }
+        else if (e.key === 'ArrowRight' || k === 'n') { nextQuestion(); }
+        else if (e.key === 'ArrowLeft' || k === 'p') { prevQuestion(); }
+        else if (k === 'f') { toggleFlag(); }
+        else if (k === 's') { toggleBookmarkCurrent(); }
+      });
+      if (typeof window.finishStartupSplash === 'function') window.finishStartupSplash();
       if ('serviceWorker' in navigator && location.protocol !== 'file:') {
         navigator.serviceWorker.register('./service-worker.js').catch(() => { });
       }

@@ -453,10 +453,41 @@
     };
   }
 
+  /**
+   * Build a gentle offline hint for a question without revealing the answer.
+   *
+   * @param {object|null} currentQuestion
+   * @param {string|null} subject
+   * @returns {string}
+   */
+  function buildHint(currentQuestion, subject) {
+    const parts = resolveQuestionParts(currentQuestion, subject);
+    if (!parts) return 'Open a question first so I can give you a targeted hint.';
+    const q = parts.q;
+    const rawExp = String(q.explanation || '').trim();
+    const firstSentence = rawExp ? rawExp.split(/(?<=[.!?])\s+/)[0] : '';
+    const answerText = (q.answer !== undefined && Array.isArray(q.options) && q.options[q.answer])
+      ? String(q.options[q.answer]).trim()
+      : '';
+    const answerLetter = LETTERS[q.answer] || '';
+
+    // Avoid leaking the exact option text or letter in the hint.
+    let clue = `Focus on the key rule or definition in **${parts.topic}** and eliminate options that clearly contradict the question.`;
+    if (firstSentence && firstSentence.length > 18) {
+      const leaksText = answerText && answerText.length >= 3 && firstSentence.toLowerCase().includes(answerText.toLowerCase());
+      const leaksLetter = answerLetter && new RegExp(`\\b(option|choice|answer)\\s+${answerLetter}\\b|\\b${answerLetter}\\s+is\\s+correct\\b`, 'i').test(firstSentence);
+      if (!leaksText && !leaksLetter) {
+        clue = firstSentence;
+      }
+    }
+    return `Topic: ${parts.topic} | Difficulty: ${parts.difficulty}\nHint: ${clue}`;
+  }
+
   const TutorAI = {
     sendMessage,
     testConnection,
     buildSystemPrompt,
+    buildHint,
     formatQuestionContext,
     formatDiagnosticContext,
     recordAttempt,
