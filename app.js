@@ -1901,26 +1901,7 @@
         '</div>' +
         '<div class="pd-panel" id="dashBadges"><div class="pd-panel-head"><h3>🏅 Achievements</h3></div>' +
         pdBadgesHtml(a) + '</div>' +
-        '<div class="pd-panel"><div class="pd-panel-head"><h3>📅 Study Activity</h3></div>' +
-        pdStreakHeatmapHtml() + '</div>' +
         pdNextActionHtml(a, buildRecommendation(a)) +
-        '<div class="pd-panel"><div class="pd-panel-head"><h3>Your records</h3></div>' +
-        '<div class="pd-storage ' + (storageOk ? 'ok' : 'bad') + '">' +
-        (storageOk
-          ? '✓ Saving works on this device.'
-          : '⚠ Saving is blocked on this device (private browsing?). Export your records before closing.') +
-        '</div>' +
-        '<div class="pd-records">' +
-        '<button class="btn btn-ghost" onclick="exportStudyReportCsv()">Download CSV report</button>' +
-        '<button class="btn btn-ghost" onclick="exportRecords()">Export backup (JSON)</button>' +
-        '<button class="btn btn-ghost" onclick="document.getElementById(\'importFile\').click()">Import records</button>' +
-        '<input type="file" id="importFile" accept="application/json" style="display:none;" onchange="importRecords(this.files[0])">' +
-        '<button class="btn btn-ghost pd-danger" onclick="openResetModal()">Reset all data</button>' +
-        '<span id="recordStatus"></span>' +
-        '</div>' +
-        '<details style="margin-top:12px;"><summary>Technical details</summary>' +
-        '<div style="margin-top:8px;">' + technicalStatusHtml() + '</div></details>' +
-        '</div>' +
         '</div>';
 
       // Animate the bars and rings once they are in the document.
@@ -3392,6 +3373,49 @@
       } else {
         pdToast('📤', 'Shareable result', text, false);
       }
+    }
+
+    function navigateHomeFromHeader(event) {
+      if (event && (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button === 1)) {
+        return true;
+      }
+      if (event && typeof event.preventDefault === 'function') event.preventDefault();
+
+      document.querySelectorAll('.modal-backdrop, .modal-overlay, [role="dialog"]').forEach(el => {
+        if (el && el.style && el.style.display && el.style.display !== 'none') {
+          el.style.display = 'none';
+        }
+      });
+
+      const examEl = document.getElementById('examScreen');
+      const resultEl = document.getElementById('resultScreen');
+      const homeEl = document.getElementById('homeScreen');
+      const inExam = examEl && examEl.style.display !== 'none';
+
+      if (inExam) {
+        clearInterval(state.timerId);
+        if (typeof saveProgress === 'function') saveProgress();
+      } else {
+        clearInterval(state.timerId);
+      }
+
+      if (homeEl && homeEl.style.display !== 'none' && !inExam && (!resultEl || resultEl.style.display === 'none')) {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+        return false;
+      }
+
+      withViewTransition(() => {
+        if (resultEl) resultEl.style.display = 'none';
+        if (examEl) examEl.style.display = 'none';
+        if (homeEl) {
+          homeEl.style.display = 'block';
+          document.body.classList.remove('exam-active');
+          window.scrollTo(0, 0);
+          wipeScreen(homeEl);
+        }
+        renderHome();
+      });
+      return false;
     }
 
     function goHome() {

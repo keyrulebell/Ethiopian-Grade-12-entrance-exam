@@ -5,7 +5,7 @@
 //   * BANK_CACHE_NAME covers only the question bank (questions.js).
 // Keeping the bank in its own cache means an app-only change does not make
 // returning visitors re-download the 4 MB question bank.
-const SHELL_CACHE_NAME = 'g12-entrance-shell-f9fcc443f4b8';
+const SHELL_CACHE_NAME = 'g12-entrance-shell-1f7809ea7b31';
 const BANK_CACHE_NAME = 'g12-entrance-bank-b42226e51505';
 const SHELL_ASSETS = [
   './',
@@ -15,7 +15,8 @@ const SHELL_ASSETS = [
   './tutor.js',
   './manifest.json',
   './icon.svg',
-  './assets/hidden-sa-monogram.png'
+  './assets/hidden-sa-monogram.png',
+  './assets/ic_launcher.png'
 ];
 const BANK_ASSETS = [
   './questions.js'

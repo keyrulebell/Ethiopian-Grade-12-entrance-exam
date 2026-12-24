@@ -29,6 +29,7 @@ const SITE_BASE = SITE_ORIGIN + SITE_PATH;
 
 const bankPath = path.join(root, 'questions.js');
 const indexPath = path.join(root, 'index.html');
+const swPath = path.join(root, 'service-worker.js');
 const distDir = path.join(root, 'dist');
 const papersDir = path.join(root, 'papers');
 
@@ -442,10 +443,9 @@ function syncDist() {
 // The service worker is cache-first, so each cache has to change whenever the
 // content it holds changes. It keeps two caches with separate hashes:
 //
-//   * the shell cache holds the app (index.html, styles.css, app.js), the tutor,
-//     the manifest, the icon and the generated paper pages that might be cached
-//     at runtime;
-//   * the bank cache holds only questions.js.
+//   * the shell cache holds the app shell, styles, app logic, tutor, manifest,
+//     icons and the generated paper pages that can be cached while browsing;
+//   * the bank cache holds only the question bank (questions.js).
 //
 // Keeping them apart means an app-only change never forces returning visitors
 // to re-download the 4 MB question bank, and the bank only rotates when
@@ -454,23 +454,84 @@ function syncDist() {
 // sitemap.xml and robots.txt are deliberately excluded: they are crawler
 // metadata, not offline assets, and regenerating them must not invalidate the
 // app cache.
-const SHELL_VERSIONED_FILES = ['index.html', 'styles.css', 'app.js', 'tutor.js', 'manifest.json', 'icon.svg', 'assets/hidden-sa-monogram.png'];
-const BANK_VERSIONED_FILES = ['questions.js'];
+//
+// The SHELL_ASSETS and BANK_ASSETS arrays in service-worker.js are the single
+// source of truth for what each cache holds. Reading them here means any new
+// shell or bank asset is hashed automatically, and a listed asset that is
+// missing fails the build instead of shipping a worker that cannot install.
+function readPrecacheList(source, constantName) {
+  const pattern = new RegExp(`const ${constantName} = \\[([\\s\\S]*?)\\];`);
+  const match = pattern.exec(source);
+  if (!match) throw new Error(`service-worker.js has no ${constantName} array.`);
+  let list;
+  try {
+    list = vm.runInNewContext(`[${match[1]}]`, {}, { timeout: 1000 });
+  } catch (err) {
+    throw new Error(`service-worker.js ${constantName} must contain only string literals: ${err.message}`);
+  }
+  if (!Array.isArray(list) || list.some(item => typeof item !== 'string' || !item.trim())) {
+    throw new Error(`service-worker.js ${constantName} must be an array of non-empty relative URLs.`);
+  }
+  return list;
+}
+
+// Map a precache URL such as './', './styles.css' or './icon.svg?v=1' to the
+// local file that is served for it.
+function localPrecacheFile(asset) {
+  if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|\/)/i.test(asset)) {
+    throw new Error(`service-worker.js precache entry must be a local relative URL: ${asset}`);
+  }
+  const pathname = asset.split(/[?#]/, 1)[0].replace(/^\.\//, '');
+  if (pathname === '' || pathname === '.') return 'index.html';
+  if (pathname.endsWith('/')) return pathname + 'index.html';
+  return pathname;
+}
+
+function precacheFiles(source, constantName) {
+  const files = [];
+  const seen = new Set();
+  for (const asset of readPrecacheList(source, constantName)) {
+    const rel = localPrecacheFile(asset).replace(/\\/g, '/');
+    if (seen.has(rel)) continue;
+    seen.add(rel);
+    const full = path.resolve(root, rel);
+    const relative = path.relative(root, full).replace(/\\/g, '/');
+    if (!relative || relative === '..' || relative.startsWith('../') || path.isAbsolute(relative)) {
+      throw new Error(`service-worker.js ${constantName} entry escapes the site root: ${asset}`);
+    }
+    if (!fs.existsSync(full) || !fs.statSync(full).isFile()) {
+      throw new Error(`service-worker.js ${constantName} lists ${asset}, but ${relative} is missing.`);
+    }
+    files.push(full);
+  }
+  return files;
+}
+
+function precacheInputs() {
+  const source = fs.readFileSync(swPath, 'utf8');
+  const shell = precacheFiles(source, 'SHELL_ASSETS');
+  const bank = precacheFiles(source, 'BANK_ASSETS');
+  const rel = file => path.relative(root, file).replace(/\\/g, '/');
+  const shellSet = new Set(shell.map(rel));
+  const bankSet = new Set(bank.map(rel));
+  for (const required of ['index.html', 'styles.css', 'app.js']) {
+    if (!shellSet.has(required)) {
+      throw new Error(`service-worker.js SHELL_ASSETS must include ./${required}.`);
+    }
+  }
+  if (!bankSet.has('questions.js')) {
+    throw new Error('service-worker.js BANK_ASSETS must include ./questions.js.');
+  }
+  const overlap = [...shellSet].filter(file => bankSet.has(file));
+  if (overlap.length) {
+    throw new Error(`service-worker.js SHELL_ASSETS and BANK_ASSETS must not overlap: ${overlap.join(', ')}`);
+  }
+  return { shell, bank };
+}
 
 function walk(dir) {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap(entry =>
     entry.isDirectory() ? walk(path.join(dir, entry.name)) : [path.join(dir, entry.name)]);
-}
-
-function existingFiles(names) {
-  return names.map(f => path.join(root, f)).filter(p => fs.existsSync(p));
-}
-
-function shellInputs() {
-  const files = existingFiles(SHELL_VERSIONED_FILES);
-  const papersRoot = path.join(root, 'papers');
-  if (fs.existsSync(papersRoot)) files.push(...walk(papersRoot));
-  return files;
 }
 
 function hashFiles(files) {
@@ -492,15 +553,18 @@ function hashFiles(files) {
 }
 
 function contentCacheNames() {
+  const { shell, bank } = precacheInputs();
+  const shellFiles = shell.slice();
+  const papersRoot = path.join(root, 'papers');
+  if (fs.existsSync(papersRoot)) shellFiles.push(...walk(papersRoot));
   return {
-    shell: 'g12-entrance-shell-' + hashFiles(shellInputs()),
-    bank: 'g12-entrance-bank-' + hashFiles(existingFiles(BANK_VERSIONED_FILES))
+    shell: 'g12-entrance-shell-' + hashFiles(shellFiles),
+    bank: 'g12-entrance-bank-' + hashFiles(bank)
   };
 }
 
 function syncServiceWorkerCacheNames() {
   const names = contentCacheNames();
-  const swPath = path.join(root, 'service-worker.js');
   let sw = fs.readFileSync(swPath, 'utf8');
   let changed = false;
   const desired = [
