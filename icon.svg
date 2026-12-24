@@ -7,5 +7,8 @@
   </defs>
   <rect width="512" height="512" rx="96" fill="url(#bg)"/>
   <rect x="32" y="32" width="448" height="448" rx="76" fill="none" stroke="#f4a261" stroke-width="12"/>
-  <text x="256" y="310" font-size="220" text-anchor="middle" font-family="Segoe UI Emoji, Apple Color Emoji, Noto Color Emoji, sans-serif">🎓</text>
+  <path d="M256 145 421 225 256 305 91 225Z" fill="#f4a261"/>
+  <path d="M166 270v69c52 37 128 37 180 0v-69l-90 44Z" fill="#e58d4a"/>
+  <path d="M421 228v98" fill="none" stroke="#f4a261" stroke-linecap="round" stroke-width="10"/>
+  <circle cx="421" cy="342" r="12" fill="#f4a261"/>
 </svg>

@@ -82,6 +82,62 @@ function loadBank() {
 const { EXAM, VERIFIED_PAST } = loadBank();
 
 // ------------------------------------------------------------- group papers
+// A set may only be labelled complete when its official total-question count has
+// been verified against the source paper. The bank currently stores only the
+// sourced items (and some defective source items were removed), so contiguous
+// stored numbers alone do not establish that a paper is complete.
+const VERIFIED_PAPER_TOTALS = new Map();
+
+function analyzeQuestionNumbering(questions, verifiedTotal = null) {
+  const numbers = [];
+  let hasInvalid = false;
+  for (const q of questions) {
+    if (Number.isInteger(q.questionNumber) && q.questionNumber > 0) {
+      numbers.push(q.questionNumber);
+    } else {
+      hasInvalid = true;
+    }
+  }
+  const unique = new Set(numbers);
+  const hasDuplicates = unique.size !== numbers.length;
+  const min = numbers.length ? Math.min(...numbers) : null;
+  const max = numbers.length ? Math.max(...numbers) : 0;
+  const hasVerifiedTotal = Number.isInteger(verifiedTotal) && verifiedTotal > 0;
+  const positionsToCheck = hasVerifiedTotal ? verifiedTotal : max;
+  const missing = [];
+  for (let n = 1; n <= positionsToCheck; n += 1) {
+    if (!unique.has(n)) missing.push(n);
+  }
+  const contiguousStored = numbers.length === questions.length && !hasInvalid && !hasDuplicates &&
+    max > 0 && min === 1 && unique.size === max && missing.length === 0;
+  const verifiedComplete = contiguousStored && hasVerifiedTotal &&
+    verifiedTotal === max && questions.length === verifiedTotal;
+  const status = verifiedComplete
+    ? 'verified-complete'
+    : contiguousStored && !hasVerifiedTotal
+      ? 'contiguous-unverified'
+      : 'partial';
+  return { status, verifiedComplete, contiguousStored, min, max, missing, hasInvalid, hasDuplicates };
+}
+
+function paperStatusShort(g) {
+  if (g.isVerifiedComplete) return `Verified complete paper (Q1–Q${g.numbering.max})`;
+  if (g.isContiguousUnverified) {
+    return `Q1–Q${g.numbering.max} contiguous; completeness not verified`;
+  }
+  return `Selected set (partial: ${g.questions.length} items; ${g.numbering.missing.length} absent through Q${g.numbering.max})`;
+}
+
+function paperStatusName(g) {
+  if (g.isVerifiedComplete) return 'verified complete past paper';
+  if (g.isContiguousUnverified) return 'numbered past-paper questions (completeness not verified)';
+  return 'selected past-paper questions (partial set)';
+}
+
+function formatQuestionNumberList(numbers) {
+  return numbers.map(n => `Q${n}`).join(', ');
+}
+
 function buildGroups() {
   const groups = new Map();
   for (const [subject, list] of Object.entries(VERIFIED_PAST)) {
@@ -97,20 +153,49 @@ function buildGroups() {
     g.questions.sort((a, b) => (a.questionNumber || 0) - (b.questionNumber || 0));
     g.label = SUBJECT_LABELS[g.subject] || g.subject;
     g.slug = `${g.subject}-${g.year}`;
-    g.pageTitle = `${g.label} ${g.year} E.C. — Ethiopian Grade 12 Entrance Exam Past Paper`;
-    g.description = `All ${g.questions.length} ${g.label} entrance exam questions from the ${g.year} E.C. Ethiopian Grade 12 university entrance exam, with the published answer key, worked explanations and a link to the original paper. Free to use, no sign-up.`;
     // The paper name as temari.et lists it, taken from the question's own examRef.
     const m = /^([A-Za-z &]+), (\d{4}) E\.C\. — published paper/.exec(g.examRef || '');
     g.paperName = m ? m[1].trim() : g.label;
+    const verifiedTotal = VERIFIED_PAPER_TOTALS.get(g.slug) || null;
+    g.numbering = analyzeQuestionNumbering(g.questions, verifiedTotal);
+    g.isVerifiedComplete = g.numbering.verifiedComplete;
+    g.isContiguousUnverified = g.numbering.status === 'contiguous-unverified';
+    g.isPartial = g.numbering.status === 'partial';
+    g.verifiedTotal = g.isVerifiedComplete ? verifiedTotal : null;
+    const max = g.numbering.max;
+    if (g.isVerifiedComplete) {
+      g.pageTitle = `${g.label} ${g.year} E.C. — Ethiopian Grade 12 Entrance Exam Past Paper (Verified Complete)`;
+      g.description = `Verified complete ${g.label} ${g.year} E.C. entrance exam paper: ${g.questions.length} questions covering Q1–Q${max} with no gaps, checked against the verified official total of ${verifiedTotal}. Includes the published answer key, worked explanations and a link to the source paper. Free to use, no sign-up.`;
+    } else if (g.isContiguousUnverified) {
+      g.pageTitle = `${g.label} ${g.year} E.C. — Ethiopian Grade 12 Entrance Exam Past-Paper Question Set (Completeness Unverified)`;
+      g.description = `Contiguous numbered set of ${g.questions.length} ${g.label} entrance exam questions from the ${g.year} E.C. paper: stored source numbers Q1–Q${max} with no gaps. The official total question count has not been verified, so this page does not claim to be a complete paper. Includes the published answer key, worked explanations and a link to the source paper. Free to use, no sign-up.`;
+    } else {
+      g.pageTitle = `${g.label} ${g.year} E.C. — Ethiopian Grade 12 Entrance Exam Selected Past-Paper Questions (Partial Set)`;
+      g.description = `Selected set of ${g.questions.length} ${g.label} entrance exam questions from the ${g.year} E.C. paper: ${g.numbering.missing.length} source positions are absent through Q${max}. This is a partial paper, not a complete paper, with the published answer key, worked explanations and a link to the source paper. Free to use, no sign-up.`;
+    }
   }
   return [...groups.values()].sort((a, b) =>
     (SUBJECT_LABELS[a.subject] || a.subject).localeCompare(SUBJECT_LABELS[b.subject] || b.subject) || a.year - b.year);
 }
 
 const groups = buildGroups();
+const verifiedCompleteSetCount = groups.filter(g => g.isVerifiedComplete).length;
+const contiguousUnverifiedSetCount = groups.filter(g => g.isContiguousUnverified).length;
+const partialSetCount = groups.filter(g => g.isPartial).length;
+const absentPositionCount = groups.reduce((n, g) => n + g.numbering.missing.length, 0);
+const completenessSummary = verifiedCompleteSetCount
+  ? `${verifiedCompleteSetCount} verified complete, ${contiguousUnverifiedSetCount} contiguous numbered sets whose completeness is not verified, and ${partialSetCount} selected/partial sets with absent positions`
+  : `${partialSetCount} selected/partial sets with absent positions and ${contiguousUnverifiedSetCount} contiguous numbered sets whose completeness is not verified; no set is labelled complete because no verified official total question count is recorded`;
 const practiceCount = Object.values(EXAM).reduce((n, s) => n + (s.questions ? s.questions.length : 0), 0);
 const pastCount = groups.reduce((n, g) => n + g.questions.length, 0);
 const subjectCount = new Set(groups.map(g => g.subject)).size;
+const allSubjectCount = Object.keys(EXAM).length;
+const practiceOnlyNames = Object.keys(EXAM)
+  .filter(key => !(VERIFIED_PAST[key] && VERIFIED_PAST[key].length))
+  .map(key => SUBJECT_LABELS[key] || key);
+const coverageGapSentence = practiceOnlyNames.length
+  ? `Sourced past-paper coverage spans ${subjectCount} of ${allSubjectCount} subjects; ${practiceOnlyNames.join(', ')} ${practiceOnlyNames.length === 1 ? 'has' : 'have'} no sourced past-paper questions yet and ${practiceOnlyNames.length === 1 ? 'is' : 'are'} covered by original practice questions only.`
+  : '';
 
 // --------------------------------------------------------------- page shell
 const SITE_CSS = `
@@ -128,25 +213,35 @@ nav.site .wrap { display: flex; flex-wrap: wrap; gap: 14px; padding: 11px 18px; 
 nav.site a { text-decoration: none; font-weight: 600; font-size: .92rem; }
 h2 { margin: 30px 0 10px; font-size: 1.2rem; }
 .lede { font-size: 1.02rem; }
+.coverage-note { background: #fff5e1; border: 1px solid #f0c27a; border-radius: 8px; padding: 10px 14px; font-size: .94rem; }
 .meta { color: #4a5b6e; font-size: .9rem; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 12px; padding: 0; list-style: none; }
 .grid li { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; }
 .grid a { font-weight: 600; text-decoration: none; }
 .grid .sub { color: #56687c; font-size: .86rem; }
 .q { border-left: 3px solid #2a9d8f; padding: 2px 0 2px 14px; margin: 22px 0; }
+.q .qnum { margin: 0 0 4px; font-size: .82rem; font-weight: 700; color: #4a5b6e; letter-spacing: .04em; text-transform: uppercase; }
 .q .stem { font-weight: 600; margin: 0 0 8px; }
 .q ol { margin: 0 0 8px; padding-left: 22px; }
 .q li { margin: 3px 0; }
 .q .answer { margin: 6px 0 0; font-weight: 600; color: #14685c; }
 .q .expl { margin: 6px 0 0; color: #3c4b5a; font-size: .94rem; }
+.status { margin: 0 0 8px; padding: 8px 11px; border-radius: 8px; font-size: .9rem; }
+.status-complete { background: #e6f4ef; color: #14685c; }
+.status-unverified { background: #eaf0f7; color: #2f4b68; }
+.status-partial { background: #fff1d6; color: #7a4b00; }
 footer.site { border-top: 1px solid #dde4ec; margin-top: 34px; padding: 18px; text-align: center; color: #56687c; font-size: .88rem; }
 @media (prefers-color-scheme: dark) {
   body { background: #0f1a26; color: #e6edf3; }
   .grid li { background: #16273a; border-color: #24384f; }
   nav.site { background: #142433; border-color: #24384f; }
   a { color: #7cc0f0; }
+  .q .qnum { color: #9fb2c4; }
   .q .expl { color: #b6c4d2; }
   .q .answer { color: #6fd3c1; }
+  .status-complete { background: #173b35; color: #8be0cd; }
+  .status-unverified { background: #1b3148; color: #a9c9e8; }
+  .status-partial { background: #3e2f14; color: #f3c77a; }
   .meta, .grid .sub { color: #9fb2c4; }
 }
 `;
@@ -183,7 +278,7 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
 </div></header>
 <nav class="site"><div class="wrap">
 <a href="${rel}">Practice app</a>
-<a href="${rel}papers/">All past papers</a>
+<a href="${rel}papers/">Past paper sets</a>
 <a href="https://github.com/keyrulebell/Ethiopian-Grade-12-entrance-exam">Source code (open source)</a>
 </div></nav>
 <main class="wrap">
@@ -209,7 +304,11 @@ function renderQuestion(q, index) {
   const opts = q.options.map((o, i) =>
     `<li${i === q.answer ? ' style="font-weight:700;color:#14685c"' : ''}>${esc(o)}${i === q.answer ? ' <b>&larr; correct answer</b>' : ''}</li>`).join('');
   const expl = cleanExplanation(q.explanation);
-  return `    <article class="q" id="q${index}">
+  const sourceNumber = Number.isInteger(q.questionNumber) && q.questionNumber > 0 ? q.questionNumber : null;
+  const numberLabel = sourceNumber === null ? 'Source question number unavailable' : `Question ${sourceNumber}`;
+  const numberAttr = sourceNumber === null ? '' : ` data-source-question-number="${sourceNumber}"`;
+  return `    <article class="q" id="q${index}"${numberAttr}>
+      <p class="qnum">${numberLabel}</p>
       <p class="stem">${esc(q.q)}</p>
       <ol type="A">${opts}</ol>
       <p class="answer">Answer: ${'ABCD'[q.answer]}</p>
@@ -221,39 +320,67 @@ function paperPage(g) {
   const url = `${SITE_BASE}/papers/${g.slug}/`;
   const rel = '../../';
   const siblings = groups.filter(x => x.subject === g.subject && x.slug !== g.slug);
+  const n = g.questions.length;
+  const { min, max, missing } = g.numbering;
+  const missingList = formatQuestionNumberList(missing);
+  const rangeLabel = min === null ? 'none' : (min === max ? `Q${max}` : `Q${min}–Q${max}`);
+  const statusHtml = g.isVerifiedComplete
+    ? `<p class="status status-complete"><b>Verified complete paper</b> &middot; Q1–Q${max} are present with no gaps, checked against the verified official total of ${g.verifiedTotal} questions.</p>`
+    : g.isContiguousUnverified
+      ? `<p class="status status-unverified"><b>Numbered set (completeness not verified)</b> &middot; stored source numbers run ${rangeLabel} with no gaps (${n} questions). The official total question count for this paper has not been verified, so this page does not claim to be the complete paper.</p>`
+      : `<p class="status status-partial"><b>Selected set (partial paper)</b> &middot; ${n} stored questions across source positions ${rangeLabel}; ${missing.length} positions absent through Q${max}${missing.length ? ` (${esc(missingList)})` : ''}. This is a partial set, not the full paper.</p>`;
+  const lede = g.isVerifiedComplete
+    ? `These are the <strong>${esc(g.label)}</strong> questions from the <strong>${g.year} E.C. Ethiopian Grade 12 university entrance exam</strong> (also called the EUEE or matric exam), with the answer key published alongside the paper and a worked explanation for each included question. The stored numbering covers Q1–Q${max} with no gaps and the paper's official total of ${max} questions has been verified.`
+    : g.isContiguousUnverified
+      ? `This is a <strong>numbered set</strong> of ${n} <strong>${esc(g.label)}</strong> questions from the <strong>${g.year} E.C. Ethiopian Grade 12 university entrance exam</strong> (also called the EUEE or matric exam), with the published answer key and a worked explanation for each included item. Stored source numbers run ${rangeLabel} with no gaps, but the official total for this paper has not been verified, so this page does not claim to be the complete paper.`
+      : `This is a <strong>selected set (partial paper)</strong> of ${n} <strong>${esc(g.label)}</strong> questions from the <strong>${g.year} E.C. Ethiopian Grade 12 university entrance exam</strong> (also called the EUEE or matric exam), with the published answer key and a worked explanation for each included item. It is a partial set: ${missing.length} source positions through Q${max} are absent.`;
+  const about = g.isVerifiedComplete
+    ? `These ${n} items are from the published ${esc(g.paperName)} paper for ${g.year} E.C. and cover Q1–Q${max} with no gaps; the paper's official total of ${max} questions has been verified. Answers shown are those given in the published answer key for each included item, and each included item carries a short explanation of why the marked option is correct, so the page works as a revision sheet as well as a practice set.`
+    : g.isContiguousUnverified
+      ? `These ${n} items are taken from the published ${esc(g.paperName)} paper for ${g.year} E.C. and keep their stored source question numbers, ${rangeLabel}. The stored run is contiguous, but a contiguous run does not by itself prove that the source paper ends at Q${max}: the official total question count has not been verified. This page is therefore a numbered set, not a verified complete paper. Answers shown are those given in the published answer key for each included item, and each included item carries a short explanation of why the marked option is correct.`
+      : `This is a selected/partial set taken from the published ${esc(g.paperName)} paper for ${g.year} E.C. It contains ${n} items with stored source question numbers from ${rangeLabel}; ${missing.length} numbered positions through Q${max} are absent${missing.length ? ` (${esc(missingList)})` : ''}. Answers shown are those given in the published answer key for each included item, and each included item carries a short explanation of why the marked option is correct. This page is not presented as the complete paper.`;
   const html = `
-  <p class="lede">These are the <strong>${esc(g.label)}</strong> questions from the <strong>${g.year} E.C. Ethiopian Grade 12 university entrance exam</strong> (also called the EUEE or matric exam), with the answer key published alongside the paper and a worked explanation for every question.</p>
-  <p class="meta">${g.questions.length} questions &middot; Natural Science and Social Science streams &middot; original question numbers preserved &middot; answers from the published key</p>
-  <p><a href="${rel}">Practice this paper in the app &rarr;</a> &middot; <a href="${esc(g.sourceUrl)}" rel="nofollow noopener" target="_blank">Open the original paper on temari.et &rarr;</a></p>
+  ${statusHtml}
+  <p class="lede">${lede}</p>
+  <p class="meta">${n} questions &middot; Natural Science and Social Science streams &middot; source question numbers shown &middot; ${g.isVerifiedComplete ? `verified complete (Q1–Q${max})` : g.isContiguousUnverified ? `contiguous stored numbering Q1–Q${max} (completeness not verified)` : `selected set (${n} stored items; ${missing.length} positions absent through Q${max})`} &middot; answers from the published key</p>
+  <p><a href="${rel}">Practice these questions in the app &rarr;</a> &middot; <a href="${esc(g.sourceUrl)}" rel="nofollow noopener" target="_blank">Open the source paper on temari.et &rarr;</a></p>
 
-  <h2>${esc(g.label)} ${g.year} E.C. entrance exam questions and answers</h2>
+  <h2>${g.isVerifiedComplete ? '' : g.isContiguousUnverified ? 'Numbered ' : 'Selected '}${esc(g.label)} ${g.year} E.C. past-paper questions and answers</h2>
   <ol class="questions" style="list-style:none;padding:0">
 ${g.questions.map(renderQuestion).join('\n')}
   </ol>
 
-  <h2>About this paper</h2>
-  <p>This set is taken from the published ${esc(g.paperName)} paper for ${g.year} E.C. The questions and their original numbering are preserved exactly as printed, and each answer is the one given in the published answer key for that paper. Every question carries a short explanation of why the marked option is correct, so the page works as a revision sheet as well as a practice set.</p>
-  <p>If you are preparing for the Ethiopian Grade 12 university entrance exam, the <a href="${rel}">free practice app</a> lets you sit this paper on a clock, work through the questions one at a time, review the ones you missed, and track your accuracy, streaks and topic map across every subject. It works offline once loaded, needs no account, and costs nothing.</p>
+  <h2>About this ${g.isVerifiedComplete ? 'verified complete paper' : g.isContiguousUnverified ? 'numbered set' : 'selected set'}</h2>
+  <p>${about}</p>
+  <p>If you are preparing for the Ethiopian Grade 12 university entrance exam, the <a href="${rel}">free practice app</a> lets you practise these questions on a clock, work through them one at a time, review the ones you missed, and track your accuracy, streaks and topic map across every subject. It works offline once loaded, needs no account, and costs nothing.</p>
 
-  ${siblings.length ? `<h2>Other ${esc(g.label)} papers</h2>
+  ${siblings.length ? `<h2>Other ${esc(g.label)} paper sets</h2>
   <ul class="grid">
-${siblings.map(s => `    <li><a href="../${s.slug}/">${esc(s.label)} ${s.year} E.C.</a><div class="sub">${s.questions.length} questions</div></li>`).join('\n')}
+${siblings.map(s => `    <li><a href="../${s.slug}/">${esc(s.label)} ${s.year} E.C.</a><div class="sub">${s.questions.length} questions &middot; ${esc(paperStatusShort(s))}</div></li>`).join('\n')}
   </ul>` : ''}
 
-  <h2>All Grade 12 entrance exam papers</h2>
+  <h2>Other Grade 12 entrance exam paper sets</h2>
   <ul class="grid">
-${groups.filter(x => x.subject !== g.subject).map(s => `    <li><a href="../${s.slug}/">${esc(s.label)} ${s.year} E.C.</a><div class="sub">${s.questions.length} questions</div></li>`).join('\n')}
+${groups.filter(x => x.subject !== g.subject).map(s => `    <li><a href="../${s.slug}/">${esc(s.label)} ${s.year} E.C.</a><div class="sub">${s.questions.length} questions &middot; ${esc(paperStatusShort(s))}</div></li>`).join('\n')}
   </ul>`;
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'LearningResource',
-    name: `${g.label} ${g.year} E.C. Ethiopian Grade 12 Entrance Exam Past Paper`,
+    name: g.isVerifiedComplete
+      ? `${g.label} ${g.year} E.C. Ethiopian Grade 12 Entrance Exam Past Paper (Verified Complete)`
+      : g.isContiguousUnverified
+        ? `${g.label} ${g.year} E.C. Ethiopian Grade 12 Entrance Exam Past-Paper Question Set (Completeness Unverified)`
+        : `${g.label} ${g.year} E.C. Ethiopian Grade 12 Entrance Exam Selected Past-Paper Questions (Partial Set)`,
     description: g.description,
     url,
     inLanguage: 'en',
     educationalLevel: 'Grade 12',
-    learningResourceType: 'Practice exam paper with answer key',
+    learningResourceType: g.isVerifiedComplete
+      ? 'Verified complete practice exam paper with answer key'
+      : g.isContiguousUnverified
+        ? 'Numbered past-paper question set with answer key (completeness unverified)'
+        : 'Selected past-paper questions with answer key (partial set)',
     educationalUse: 'Exam preparation',
     teaches: `${g.label} for the Ethiopian Grade 12 university entrance exam`,
     isAccessibleForFree: true,
@@ -273,8 +400,16 @@ ${groups.filter(x => x.subject !== g.subject).map(s => `    <li><a href="../${s.
     jsonLd,
     up: rel,
     body: {
-      h1: `${g.label} ${g.year} E.C. — Grade 12 Entrance Exam Past Paper`,
-      sub: `Ethiopian Grade 12 university entrance exam (EUEE) ${g.year} E.C. paper, questions and answers`,
+      h1: g.isVerifiedComplete
+        ? `${g.label} ${g.year} E.C. — Grade 12 Entrance Exam Past Paper (Verified Complete)`
+        : g.isContiguousUnverified
+          ? `${g.label} ${g.year} E.C. — Numbered Past-Paper Questions (Completeness Unverified)`
+          : `${g.label} ${g.year} E.C. — Selected Past-Paper Questions (Partial Set)`,
+      sub: g.isVerifiedComplete
+        ? `Ethiopian Grade 12 university entrance exam (EUEE) ${g.year} E.C. paper, verified complete numbered set (Q1–Q${max}) and answers`
+        : g.isContiguousUnverified
+          ? `Questions from the Ethiopian Grade 12 university entrance exam (EUEE) ${g.year} E.C. paper, stored as Q1–Q${max} with no gaps; official total not verified`
+          : `Selected questions from the Ethiopian Grade 12 university entrance exam (EUEE) ${g.year} E.C. paper (partial set; ${missing.length} positions absent through Q${max})`,
       html
     }
   });
@@ -289,41 +424,42 @@ function papersIndexPage() {
     bySubject.get(g.subject).push(g);
   }
   const html = `
-  <p class="lede">Every Ethiopian Grade 12 university entrance exam paper in this project, by subject and year &mdash; the questions as they were printed, the answer key as it was published, and a worked explanation for each one. ${pastCount} past-paper questions across ${groups.length} papers and ${subjectCount} subjects, plus ${practiceCount} original practice questions in the app.</p>
+  <p class="lede">Past-paper question sets from the Ethiopian Grade 12 university entrance exam (EUEE / matric), by subject and year. ${pastCount} sourced questions across ${groups.length} sets and ${subjectCount} subjects: ${completenessSummary}. There are ${absentPositionCount} absent numbered positions through each affected set's highest stored source number. Also in the app: ${practiceCount} original practice questions.</p>
+  ${coverageGapSentence ? `<p class="coverage-note"><b>Coverage note:</b> ${esc(coverageGapSentence)}</p>` : ''}
   <p>All of it is free, needs no account, and can be practised on a clock in the <a href="${rel}">practice app</a>, which also works offline.</p>
 ${[...bySubject.entries()].map(([subject, list]) => `  <h2>${esc(SUBJECT_LABELS[subject] || subject)} entrance exam papers</h2>
   <ul class="grid">
-${list.map(g => `    <li><a href="${g.slug}/">${esc(SUBJECT_LABELS[subject] || subject)} ${g.year} E.C.</a><div class="sub">${g.questions.length} questions &middot; ${esc(g.paperName)}</div></li>`).join('\n')}
+${list.map(g => `    <li><a href="${g.slug}/">${esc(SUBJECT_LABELS[subject] || subject)} ${g.year} E.C.</a><div class="sub">${g.questions.length} questions &middot; ${esc(paperStatusShort(g))} &middot; ${esc(g.paperName)}</div></li>`).join('\n')}
   </ul>`).join('\n')}
-  <h2>About these papers</h2>
-  <p>These are the Ethiopian Grade 12 national university entrance examination papers (EUEE, also known as the matric exam) for the Natural Science and Social Science streams. Each question is reproduced with its original number, the answer comes from the answer key published with that paper, and the explanation was written to show the working behind the answer.</p>
-  <p>Every paper links back to its source on temari.et, where the question paper and the answer key with explanations are published as free PDFs. This project is open source, so the whole question bank can be read, checked and reused.</p>`;
+  <h2>About these paper sets</h2>
+  <p>These pages collect sourced questions from the Ethiopian Grade 12 national university entrance examination papers (EUEE, also known as the matric exam) for the Natural Science and Social Science streams. Each included item displays its stored source question number, the answer comes from the answer key published with that paper, and each explanation was written to show the working behind the answer.</p>
+  <p>A set is labelled <b>Verified complete paper</b> only when its numbering has been checked against a confirmed official total question count. A contiguous run of stored numbers is not enough on its own: the bank records no verified official totals for these papers, so sets without gaps are labelled <b>Numbered set (completeness not verified)</b> rather than complete, and sets with absent positions are labelled <b>Selected set (partial paper)</b> and list the missing positions. Each set links back to its source on temari.et, where the question paper and the answer key with explanations are published as free PDFs. This project is open source, so the whole question bank can be read, checked and reused.</p>`;
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
     name: 'Ethiopian Grade 12 Entrance Exam Past Papers',
-    description: `Past entrance exam papers and answer keys for the Ethiopian Grade 12 university entrance exam, ${pastCount} questions across ${groups.length} papers.`,
+    description: `Past-paper question sets and answer keys for the Ethiopian Grade 12 university entrance exam, ${pastCount} questions across ${groups.length} sets and ${subjectCount} subjects: ${completenessSummary}. ${coverageGapSentence}`.trim(),
     url,
     inLanguage: 'en',
     isAccessibleForFree: true,
     hasPart: groups.map(g => ({
       '@type': 'LearningResource',
-      name: `${g.label} ${g.year} E.C. entrance exam paper`,
+      name: `${g.label} ${g.year} E.C. ${paperStatusName(g)}`,
       url: `${SITE_BASE}/papers/${g.slug}/`
     }))
   };
 
   return page({
-    title: 'Ethiopian Grade 12 Entrance Exam Past Papers — Questions and Answers by Year',
-    description: `All ${pastCount} Ethiopian Grade 12 university entrance exam past-paper questions across ${groups.length} papers and ${subjectCount} subjects, with published answers and worked explanations. Free, no sign-up.`,
+    title: 'Ethiopian Grade 12 Entrance Exam Past Papers — Question Sets and Answers by Year',
+    description: `Past-paper question sets for the Ethiopian Grade 12 university entrance exam: ${pastCount} sourced questions across ${groups.length} sets and ${subjectCount} subjects (${completenessSummary}), with published answers and worked explanations. ${coverageGapSentence ? coverageGapSentence + ' ' : ''}Free, no sign-up.`,
     canonical: url,
     ogImage: `${SITE_BASE}/assets/grade-12-entrance-exam-banner.png`,
     jsonLd,
     up: rel,
     body: {
       h1: 'Ethiopian Grade 12 Entrance Exam Past Papers',
-      sub: 'Questions and answers by subject and year, from the published entrance exam papers',
+      sub: 'Numbered past-paper question sets by subject and year, with selected/partial sets clearly marked',
       html
     }
   });
@@ -621,13 +757,36 @@ function checkSplit() {
   }
 }
 
-checkCanonical();
-checkSplit();
-generateStaticPages();
-const cacheNames = syncServiceWorkerCacheNames();
-syncDist();
+function main() {
+  checkCanonical();
+  checkSplit();
+  generateStaticPages();
+  const cacheNames = syncServiceWorkerCacheNames();
+  syncDist();
 
-console.log(`\nbank: ${practiceCount} original practice + ${pastCount} past-paper questions = ${practiceCount + pastCount}`);
-console.log(`papers: ${groups.length} past-paper sets across ${subjectCount} subjects`);
-console.log(`service worker caches: ${cacheNames.shell} (shell), ${cacheNames.bank} (bank)`);
-console.log(`index.html: ${(fs.statSync(indexPath).size / 1024).toFixed(1)} KB (the bank is a separate ${(fs.statSync(bankPath).size / 1024 / 1024).toFixed(2)} MB file)`);
+  console.log(`\nbank: ${practiceCount} original practice + ${pastCount} past-paper questions = ${practiceCount + pastCount}`);
+  console.log(`papers: ${groups.length} past-paper sets across ${subjectCount} subjects (${verifiedCompleteSetCount} verified complete, ${contiguousUnverifiedSetCount} contiguous unverified, ${partialSetCount} selected/partial; ${absentPositionCount} absent numbered positions)`);
+  console.log(`service worker caches: ${cacheNames.shell} (shell), ${cacheNames.bank} (bank)`);
+  console.log(`index.html: ${(fs.statSync(indexPath).size / 1024).toFixed(1)} KB (the bank is a separate ${(fs.statSync(bankPath).size / 1024 / 1024).toFixed(2)} MB file)`);
+}
+
+if (require.main === module) main();
+
+module.exports = {
+  SITE_BASE,
+  SITE_ORIGIN,
+  SITE_PATH,
+  EXAM,
+  VERIFIED_PAST,
+  groups,
+  analyzeQuestionNumbering,
+  buildGroups,
+  cleanExplanation,
+  renderQuestion,
+  paperPage,
+  papersIndexPage,
+  contentCacheNames,
+  precacheInputs,
+  hashFiles,
+  main
+};

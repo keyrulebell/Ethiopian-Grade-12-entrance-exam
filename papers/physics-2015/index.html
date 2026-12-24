@@ -3,18 +3,18 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Physics 2015 E.C. — Ethiopian Grade 12 Entrance Exam Past Paper — Questions and Answers | Ethiopian Grade 12 Entrance Exam</title>
-<meta name="description" content="All 46 Physics entrance exam questions from the 2015 E.C. Ethiopian Grade 12 university entrance exam, with the published answer key, worked explanations and a link to the original paper. Free to use, no sign-up.">
+<title>Physics 2015 E.C. — Ethiopian Grade 12 Entrance Exam Past-Paper Question Set (Completeness Unverified) — Questions and Answers | Ethiopian Grade 12 Entrance Exam</title>
+<meta name="description" content="Contiguous numbered set of 46 Physics entrance exam questions from the 2015 E.C. paper: stored source numbers Q1–Q46 with no gaps. The official total question count has not been verified, so this page does not claim to be a complete paper. Includes the published answer key, worked explanations and a link to the source paper. Free to use, no sign-up.">
 <link rel="canonical" href="https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/papers/physics-2015/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ethiopian Grade 12 Entrance Exam">
-<meta property="og:title" content="Physics 2015 E.C. — Ethiopian Grade 12 Entrance Exam Past Paper — Questions and Answers | Ethiopian Grade 12 Entrance Exam">
-<meta property="og:description" content="All 46 Physics entrance exam questions from the 2015 E.C. Ethiopian Grade 12 university entrance exam, with the published answer key, worked explanations and a link to the original paper. Free to use, no sign-up.">
+<meta property="og:title" content="Physics 2015 E.C. — Ethiopian Grade 12 Entrance Exam Past-Paper Question Set (Completeness Unverified) — Questions and Answers | Ethiopian Grade 12 Entrance Exam">
+<meta property="og:description" content="Contiguous numbered set of 46 Physics entrance exam questions from the 2015 E.C. paper: stored source numbers Q1–Q46 with no gaps. The official total question count has not been verified, so this page does not claim to be a complete paper. Includes the published answer key, worked explanations and a link to the source paper. Free to use, no sign-up.">
 <meta property="og:url" content="https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/papers/physics-2015/">
 <meta property="og:image" content="https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/assets/grade-12-entrance-exam-banner.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Physics 2015 E.C. — Ethiopian Grade 12 Entrance Exam Past Paper — Questions and Answers | Ethiopian Grade 12 Entrance Exam">
-<meta name="twitter:description" content="All 46 Physics entrance exam questions from the 2015 E.C. Ethiopian Grade 12 university entrance exam, with the published answer key, worked explanations and a link to the original paper. Free to use, no sign-up.">
+<meta name="twitter:title" content="Physics 2015 E.C. — Ethiopian Grade 12 Entrance Exam Past-Paper Question Set (Completeness Unverified) — Questions and Answers | Ethiopian Grade 12 Entrance Exam">
+<meta name="twitter:description" content="Contiguous numbered set of 46 Physics entrance exam questions from the 2015 E.C. paper: stored source numbers Q1–Q46 with no gaps. The official total question count has not been verified, so this page does not claim to be a complete paper. Includes the published answer key, worked explanations and a link to the source paper. Free to use, no sign-up.">
 <meta name="twitter:image" content="https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/assets/grade-12-entrance-exam-banner.png">
 <meta name="indexnow" content="9201f66a9159b16005fbea633a5d825a">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%8E%93%3C/text%3E%3C/svg%3E">
@@ -33,319 +33,376 @@ nav.site .wrap { display: flex; flex-wrap: wrap; gap: 14px; padding: 11px 18px; 
 nav.site a { text-decoration: none; font-weight: 600; font-size: .92rem; }
 h2 { margin: 30px 0 10px; font-size: 1.2rem; }
 .lede { font-size: 1.02rem; }
+.coverage-note { background: #fff5e1; border: 1px solid #f0c27a; border-radius: 8px; padding: 10px 14px; font-size: .94rem; }
 .meta { color: #4a5b6e; font-size: .9rem; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 12px; padding: 0; list-style: none; }
 .grid li { background: #fff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px 14px; }
 .grid a { font-weight: 600; text-decoration: none; }
 .grid .sub { color: #56687c; font-size: .86rem; }
 .q { border-left: 3px solid #2a9d8f; padding: 2px 0 2px 14px; margin: 22px 0; }
+.q .qnum { margin: 0 0 4px; font-size: .82rem; font-weight: 700; color: #4a5b6e; letter-spacing: .04em; text-transform: uppercase; }
 .q .stem { font-weight: 600; margin: 0 0 8px; }
 .q ol { margin: 0 0 8px; padding-left: 22px; }
 .q li { margin: 3px 0; }
 .q .answer { margin: 6px 0 0; font-weight: 600; color: #14685c; }
 .q .expl { margin: 6px 0 0; color: #3c4b5a; font-size: .94rem; }
+.status { margin: 0 0 8px; padding: 8px 11px; border-radius: 8px; font-size: .9rem; }
+.status-complete { background: #e6f4ef; color: #14685c; }
+.status-unverified { background: #eaf0f7; color: #2f4b68; }
+.status-partial { background: #fff1d6; color: #7a4b00; }
 footer.site { border-top: 1px solid #dde4ec; margin-top: 34px; padding: 18px; text-align: center; color: #56687c; font-size: .88rem; }
 @media (prefers-color-scheme: dark) {
   body { background: #0f1a26; color: #e6edf3; }
   .grid li { background: #16273a; border-color: #24384f; }
   nav.site { background: #142433; border-color: #24384f; }
   a { color: #7cc0f0; }
+  .q .qnum { color: #9fb2c4; }
   .q .expl { color: #b6c4d2; }
   .q .answer { color: #6fd3c1; }
+  .status-complete { background: #173b35; color: #8be0cd; }
+  .status-unverified { background: #1b3148; color: #a9c9e8; }
+  .status-partial { background: #3e2f14; color: #f3c77a; }
   .meta, .grid .sub { color: #9fb2c4; }
 }
 </style>
-<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Physics 2015 E.C. Ethiopian Grade 12 Entrance Exam Past Paper","description":"All 46 Physics entrance exam questions from the 2015 E.C. Ethiopian Grade 12 university entrance exam, with the published answer key, worked explanations and a link to the original paper. Free to use, no sign-up.","url":"https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/papers/physics-2015/","inLanguage":"en","educationalLevel":"Grade 12","learningResourceType":"Practice exam paper with answer key","educationalUse":"Exam preparation","teaches":"Physics for the Ethiopian Grade 12 university entrance exam","isAccessibleForFree":true,"typicalAgeRange":"16-18","publisher":{"@type":"Organization","name":"KeyRuleBell","url":"https://github.com/keyrulebell"},"license":"https://github.com/keyrulebell/Ethiopian-Grade-12-entrance-exam","offers":{"@type":"Offer","price":"0","priceCurrency":"ETB"},"about":{"@type":"Thing","name":"Ethiopian Grade 12 University Entrance Exam (EUEE / matric)"},"citation":"https://temari.et/exam-prep/papers/grade-12-physics-2015"}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Physics 2015 E.C. Ethiopian Grade 12 Entrance Exam Past-Paper Question Set (Completeness Unverified)","description":"Contiguous numbered set of 46 Physics entrance exam questions from the 2015 E.C. paper: stored source numbers Q1–Q46 with no gaps. The official total question count has not been verified, so this page does not claim to be a complete paper. Includes the published answer key, worked explanations and a link to the source paper. Free to use, no sign-up.","url":"https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/papers/physics-2015/","inLanguage":"en","educationalLevel":"Grade 12","learningResourceType":"Numbered past-paper question set with answer key (completeness unverified)","educationalUse":"Exam preparation","teaches":"Physics for the Ethiopian Grade 12 university entrance exam","isAccessibleForFree":true,"typicalAgeRange":"16-18","publisher":{"@type":"Organization","name":"KeyRuleBell","url":"https://github.com/keyrulebell"},"license":"https://github.com/keyrulebell/Ethiopian-Grade-12-entrance-exam","offers":{"@type":"Offer","price":"0","priceCurrency":"ETB"},"about":{"@type":"Thing","name":"Ethiopian Grade 12 University Entrance Exam (EUEE / matric)"},"citation":"https://temari.et/exam-prep/papers/grade-12-physics-2015"}</script>
 </head>
 <body>
 <header class="site"><div class="wrap">
-<h1>Physics 2015 E.C. — Grade 12 Entrance Exam Past Paper</h1>
-<p>Ethiopian Grade 12 university entrance exam (EUEE) 2015 E.C. paper, questions and answers</p>
+<h1>Physics 2015 E.C. — Numbered Past-Paper Questions (Completeness Unverified)</h1>
+<p>Questions from the Ethiopian Grade 12 university entrance exam (EUEE) 2015 E.C. paper, stored as Q1–Q46 with no gaps; official total not verified</p>
 </div></header>
 <nav class="site"><div class="wrap">
 <a href="../../">Practice app</a>
-<a href="../../papers/">All past papers</a>
+<a href="../../papers/">Past paper sets</a>
 <a href="https://github.com/keyrulebell/Ethiopian-Grade-12-entrance-exam">Source code (open source)</a>
 </div></nav>
 <main class="wrap">
 
-  <p class="lede">These are the <strong>Physics</strong> questions from the <strong>2015 E.C. Ethiopian Grade 12 university entrance exam</strong> (also called the EUEE or matric exam), with the answer key published alongside the paper and a worked explanation for every question.</p>
-  <p class="meta">46 questions &middot; Natural Science and Social Science streams &middot; original question numbers preserved &middot; answers from the published key</p>
-  <p><a href="../../">Practice this paper in the app &rarr;</a> &middot; <a href="https://temari.et/exam-prep/papers/grade-12-physics-2015" rel="nofollow noopener" target="_blank">Open the original paper on temari.et &rarr;</a></p>
+  <p class="status status-unverified"><b>Numbered set (completeness not verified)</b> &middot; stored source numbers run Q1–Q46 with no gaps (46 questions). The official total question count for this paper has not been verified, so this page does not claim to be the complete paper.</p>
+  <p class="lede">This is a <strong>numbered set</strong> of 46 <strong>Physics</strong> questions from the <strong>2015 E.C. Ethiopian Grade 12 university entrance exam</strong> (also called the EUEE or matric exam), with the published answer key and a worked explanation for each included item. Stored source numbers run Q1–Q46 with no gaps, but the official total for this paper has not been verified, so this page does not claim to be the complete paper.</p>
+  <p class="meta">46 questions &middot; Natural Science and Social Science streams &middot; source question numbers shown &middot; contiguous stored numbering Q1–Q46 (completeness not verified) &middot; answers from the published key</p>
+  <p><a href="../../">Practice these questions in the app &rarr;</a> &middot; <a href="https://temari.et/exam-prep/papers/grade-12-physics-2015" rel="nofollow noopener" target="_blank">Open the source paper on temari.et &rarr;</a></p>
 
-  <h2>Physics 2015 E.C. entrance exam questions and answers</h2>
+  <h2>Numbered Physics 2015 E.C. past-paper questions and answers</h2>
   <ol class="questions" style="list-style:none;padding:0">
-    <article class="q" id="q0">
+    <article class="q" id="q0" data-source-question-number="1">
+      <p class="qnum">Question 1</p>
       <p class="stem">A good scientific theory is one which is (1)</p>
       <ol type="A"><li style="font-weight:700;color:#14685c">simple (less complex), has a wide scope, and is accurate and consistent. <b>&larr; correct answer</b></li><li>simple (less complex), specific in scope, and is accurate and consistent.</li><li>more complex, has a wide scope, is accurate and consistent.</li><li>more complex, specific in scope, consistent but not accurate.</li></ol>
       <p class="answer">Answer: A</p>
       <p class="expl">A good scientific theory is characterized by simplicity (parsimony), consistency with known observations, high accuracy in predictions, and a wide scope of applicability.</p>
     </article>
-    <article class="q" id="q1">
+    <article class="q" id="q1" data-source-question-number="2">
+      <p class="qnum">Question 2</p>
       <p class="stem">The number of significant digits in a quantity m = 7.10 × 10³⁰ kg is (1)</p>
       <ol type="A"><li style="font-weight:700;color:#14685c">3 <b>&larr; correct answer</b></li><li>2</li><li>32</li><li>33</li></ol>
       <p class="answer">Answer: A</p>
       <p class="expl">In scientific notation, all digits in the coefficient are significant. Therefore, &#39;7.10&#39; has three significant digits.</p>
     </article>
-    <article class="q" id="q2">
+    <article class="q" id="q2" data-source-question-number="3">
+      <p class="qnum">Question 3</p>
       <p class="stem">Given A = a i + b j + 2k and B = 4i + 2j - 4k. What must be the value of &#39;a&#39; and &#39;b&#39;, respectively, for the two vectors to be parallel? (1)</p>
       <ol type="A"><li style="font-weight:700;color:#14685c">-2 and -1 <b>&larr; correct answer</b></li><li>2 and 1</li><li>-1 and -2</li><li>1 and 2</li></ol>
       <p class="answer">Answer: A</p>
       <p class="expl">For vectors to be parallel, their corresponding components must be proportional: a/4 = b/2 = 2/-4. Solving this gives a = -2 and b = -1.</p>
     </article>
-    <article class="q" id="q3">
+    <article class="q" id="q3" data-source-question-number="4">
+      <p class="qnum">Question 4</p>
       <p class="stem">For what value of &#39;a&#39; the two vectors A = a i + 2j + 5k and B = (1/2)i + 6j + 2k are orthogonal to each other? (1)</p>
       <ol type="A"><li>1</li><li style="font-weight:700;color:#14685c">-44 <b>&larr; correct answer</b></li><li>-1</li><li>4</li></ol>
       <p class="answer">Answer: B</p>
       <p class="expl">Two vectors are orthogonal if their dot product is zero: A·B = (a)(1/2) + (2)(6) + (5)(2) = a/2 + 22 = 0, which yields a = -44.</p>
     </article>
-    <article class="q" id="q4">
+    <article class="q" id="q4" data-source-question-number="5">
+      <p class="qnum">Question 5</p>
       <p class="stem">What is the area of a parallelogram formed by vectors A = 2i - j + k and B = 3i + 2j - 3k? (1)</p>
       <ol type="A"><li>√ 111</li><li>√ 121</li><li style="font-weight:700;color:#14685c">√ 131 <b>&larr; correct answer</b></li><li>√ 141</li></ol>
       <p class="answer">Answer: C</p>
       <p class="expl">The area of the parallelogram is the magnitude of the cross product A×B. Calculating the cross product yields i + 9j + 7k, which has a magnitude of sqrt(1^2 + 9^2 + 7^2) = sqrt(131).</p>
     </article>
-    <article class="q" id="q5">
+    <article class="q" id="q5" data-source-question-number="6">
+      <p class="qnum">Question 6</p>
       <p class="stem">What is the magnitude of A·(A×B) if θ is the angle between vector A and vector B? (1)</p>
       <ol type="A"><li>BA sin θ</li><li>BA² sin θ</li><li>B²A sin θ</li><li style="font-weight:700;color:#14685c">zero <b>&larr; correct answer</b></li></ol>
       <p class="answer">Answer: D</p>
       <p class="expl">The cross product vector (A×B) is by definition perpendicular to both vector A and vector B. Therefore, the dot product of vector A with (A×B) must be zero.</p>
     </article>
-    <article class="q" id="q6">
+    <article class="q" id="q6" data-source-question-number="7">
+      <p class="qnum">Question 7</p>
       <p class="stem">Which one of the following vector properties is WRONG? (1)</p>
       <ol type="A"><li>Scalar product is commutative.</li><li>Vector addition is associative.</li><li>Both scalar and vector products are distributive over addition &amp; subtraction.</li><li style="font-weight:700;color:#14685c">The magnitudes of A×B and B×A are different. <b>&larr; correct answer</b></li></ol>
       <p class="answer">Answer: D</p>
       <p class="expl">The vector products A×B and B×A point in opposite directions but have the exact same magnitude, making option D a false statement and therefore the correct answer.</p>
     </article>
-    <article class="q" id="q7">
+    <article class="q" id="q7" data-source-question-number="8">
+      <p class="qnum">Question 8</p>
       <p class="stem">A, B and C are three points, in that order, on a straight line road with AB=40km and BC=90km. A woman travels from A to B at 10 km/h and then from B to C at 15 km/h. What is the average speed of the woman for the journey from A to C? (1)</p>
       <ol type="A"><li>25 km/h</li><li style="font-weight:700;color:#14685c">13 km/h <b>&larr; correct answer</b></li><li>5 km/h</li><li>6 km/h</li></ol>
       <p class="answer">Answer: B</p>
       <p class="expl">The total distance traveled is 40 km + 90 km = 130 km. The total time taken is (40/10) + (90/15) = 4 + 6 = 10 hours, giving an average speed of 130 km / 10 h = 13 km/h.</p>
     </article>
-    <article class="q" id="q8">
+    <article class="q" id="q8" data-source-question-number="9">
+      <p class="qnum">Question 9</p>
       <p class="stem">A stone is thrown upward with a speed of 20 m/s from a point at a height h meters above the horizontal ground level. If the stone hits the ground 5 seconds later, what is the height h? (1)</p>
       <ol type="A"><li>zero</li><li>100 m</li><li style="font-weight:700;color:#14685c">25 m <b>&larr; correct answer</b></li><li>20 m</li></ol>
       <p class="answer">Answer: C</p>
       <p class="expl">Using the kinematic equation for displacement, y = y₀ + v₀t − 1/2gt², and setting the final height to zero on the ground, we get 0 = h + 20(5) − 1/2(10)(5)², which simplifies to h = 125 − 100 = 25 m.</p>
     </article>
-    <article class="q" id="q9">
+    <article class="q" id="q9" data-source-question-number="10">
+      <p class="qnum">Question 10</p>
       <p class="stem">A truck traveling with constant speed of 20 m/s along a straight line passes a motorcycle. Just as the truck passes, the motorcycle accelerates from rest at 2 m/s² to overtake the truck. How fast is the motorcycle traveling while it overtakes the truck? (1)</p>
       <ol type="A"><li>2 m/s</li><li>20 m/s</li><li>30 m/s</li><li style="font-weight:700;color:#14685c">40 m/s <b>&larr; correct answer</b></li></ol>
       <p class="answer">Answer: D</p>
       <p class="expl">The truck and motorcycle meet when they have covered the same distance: v_truckt = 1/2at² ⟹ 20t = t², which gives t = 20 s. The speed of the motorcycle at this moment is v = at = (2 m/s²)(20 s) = 40 m/s.</p>
     </article>
-    <article class="q" id="q10">
+    <article class="q" id="q10" data-source-question-number="11">
+      <p class="qnum">Question 11</p>
       <p class="stem">Which one of the following statements is CORRECT about two dimensional motions? (1)</p>
       <ol type="A"><li>The acceleration in a uniformly circular motion is constant.</li><li style="font-weight:700;color:#14685c">In a projectile motion the vertical and horizontal parts of its motion are independent of each other. <b>&larr; correct answer</b></li><li>The maximum range of projectiles can be achieved at an angle of 90°.</li><li>The velocity of a vertical circular motion is maximum at the top of the vertical circle.</li></ol>
       <p class="answer">Answer: B</p>
       <p class="expl">In projectile motion, the horizontal motion (with constant velocity) and vertical motion (with constant acceleration due to gravity) are completely independent of each other except for sharing the same time of flight.</p>
     </article>
-    <article class="q" id="q11">
+    <article class="q" id="q11" data-source-question-number="12">
+      <p class="qnum">Question 12</p>
       <p class="stem">A man of mass 80 kg stands on a balance inside an elevator. If the balance reads 900 N, the elevator is (1)</p>
       <ol type="A"><li>ascending with constant velocity.</li><li>descending with constant velocity.</li><li style="font-weight:700;color:#14685c">ascending with constant acceleration. <b>&larr; correct answer</b></li><li>descending with constant acceleration.</li></ol>
       <p class="answer">Answer: C</p>
       <p class="expl">The actual weight of the man is W = mg = 800 N. Since the scale reads 900 N, the net force on the man is 100 N upward (N − W = ma), meaning he is accelerating upward, which corresponds to ascending with increasing speed (constant upward acceleration).</p>
     </article>
-    <article class="q" id="q12">
+    <article class="q" id="q12" data-source-question-number="13">
+      <p class="qnum">Question 13</p>
       <p class="stem">A 32 kg big fish moving with 10 m/s to the east swallows a small 4 kg fish moving with a speed of 5 m/s to the west. The velocity of the big fish after impact is (1)</p>
       <ol type="A"><li style="font-weight:700;color:#14685c">8.3 m/s, east <b>&larr; correct answer</b></li><li>10 m/s, east</li><li>10 m/s, west</li><li>8.3 m/s, west</li></ol>
       <p class="answer">Answer: A</p>
       <p class="expl">Using the conservation of momentum: m₁v₁ + m₂v₂ = (m₁ + m₂)V_f. Taking east as positive, (32)(10) + (4)(−5) = 36V_f ⟹ 300 = 36V_f ⟹ V_f ≈ 8.3 m/s towards the east.</p>
     </article>
-    <article class="q" id="q13">
+    <article class="q" id="q13" data-source-question-number="14">
+      <p class="qnum">Question 14</p>
       <p class="stem">A 10 kg object moving with a velocity of (6i) m/s explodes into two equal fragments. One flies off with a velocity (2i - j) m/s. What is the velocity of the other fragment? (1)</p>
       <ol type="A"><li>(3i + 5j) m/s</li><li>(-3i - 5j) m/s</li><li style="font-weight:700;color:#14685c">(10i + j) m/s <b>&larr; correct answer</b></li><li>(6i - 5j) m/s</li></ol>
       <p class="answer">Answer: C</p>
       <p class="expl">By conservation of momentum, MV = m₁v₁ + m₂v₂. Since m₁ = m₂ = 5 kg, we have 10(6^i) = 5(2^i −^j) + 5v₂, which simplifies to 12^i = 2^i −^j + v₂ ⟹ v₂ = 10^i +^j m/s.</p>
     </article>
-    <article class="q" id="q14">
+    <article class="q" id="q14" data-source-question-number="15">
+      <p class="qnum">Question 15</p>
       <p class="stem">What should be the coefficient of static friction at the pavement of a flat road for a car moving with a maximum speed of 15 m/s in a circle of radius 45 m to make turns safely? (1)</p>
       <ol type="A"><li>0.2</li><li>0.3</li><li>0.4</li><li style="font-weight:700;color:#14685c">0.5 <b>&larr; correct answer</b></li></ol>
       <p class="answer">Answer: D</p>
       <p class="expl">For a car turning safely on a flat circular road, the centripetal force is supplied by static friction: μₛg ≥ v²/R ⟹ μₛ ≥ 15²/10×45 = 225/450 = 0.5.</p>
     </article>
-    <article class="q" id="q15">
+    <article class="q" id="q15" data-source-question-number="16">
+      <p class="qnum">Question 16</p>
       <p class="stem">The dimension of energy is (1)</p>
       <ol type="A"><li style="font-weight:700;color:#14685c">ML²T⁻² <b>&larr; correct answer</b></li><li>MLT⁻²</li><li>ML²T⁻³</li><li>MLT⁻³</li></ol>
       <p class="answer">Answer: A</p>
       <p class="expl">Energy has the same dimension as work, which is force multiplied by displacement. Since the dimension of force is MLT⁻², the dimension of energy is (MLT⁻²)(L) = ML²T⁻².</p>
     </article>
-    <article class="q" id="q16">
+    <article class="q" id="q16" data-source-question-number="17">
+      <p class="qnum">Question 17</p>
       <p class="stem">A force of F = (2i + 4k) N is exerted on a block to move it with a velocity of V = (6j + 8k) m/s. What is the power exerted on the block? (1)</p>
       <ol type="A"><li>12 W</li><li style="font-weight:700;color:#14685c">32 W <b>&larr; correct answer</b></li><li>24 W</li><li>16 W</li></ol>
       <p class="answer">Answer: B</p>
       <p class="expl">Power is the dot product of force and velocity vectors, P = F · V. Performing the calculation gives P = (2i + 0j + 4k) · (0i + 6j + 8k) = 2(0) + 0(6) + 4(8) = 32 W.</p>
     </article>
-    <article class="q" id="q17">
+    <article class="q" id="q17" data-source-question-number="18">
+      <p class="qnum">Question 18</p>
       <p class="stem">A block of mass 2.5 kg is attached to a spring with spring constant 40 N/m. If it is pulled down a displacement of 30 cm and released, what would its speed be as it passes the equilibrium position? (1)</p>
       <ol type="A"><li>1.6 m/s</li><li style="font-weight:700;color:#14685c">1.2 m/s <b>&larr; correct answer</b></li><li>1.4 m/s</li><li>1 m/s</li></ol>
       <p class="answer">Answer: B</p>
       <p class="expl">The maximum speed of a mass-spring system occurs at the equilibrium position and is given by v_max = A * sqrt(k/m). Substituting the values, we get v_max = 0.3 m * sqrt(40 N/m / 2.5 kg) = 0.3 * 4 = 1.2 m/s.</p>
     </article>
-    <article class="q" id="q18">
+    <article class="q" id="q18" data-source-question-number="19">
+      <p class="qnum">Question 19</p>
       <p class="stem">What is the moment of inertia of a thin rod of mass M and length L about an axis perpendicular to the rod at a distance of L/4 from one end? (I_cm = 1/12 ML²) (1)</p>
       <ol type="A"><li style="font-weight:700;color:#14685c">(7/48)ML² <b>&larr; correct answer</b></li><li>(7/12)ML²</li><li>(5/12)ML²</li><li>(1/3)ML²</li></ol>
       <p class="answer">Answer: A</p>
       <p class="expl">Using the parallel-axis theorem, I = I_cm + Md², where d is the distance from the center of mass (L/2) to the new axis (L/4), which is L/4. This gives I = (1/12)ML² + M(L/4)² = (1/12 + 1/16)ML² = (7/48)ML².</p>
     </article>
-    <article class="q" id="q19">
+    <article class="q" id="q19" data-source-question-number="20">
+      <p class="qnum">Question 20</p>
       <p class="stem">The angular displacement described by a particle is given as θ (t) = 10 + 20t - 4t² where θ in radian and t in seconds. What is the value of t when the particle becomes momentarily at rest? (1)</p>
       <ol type="A"><li>5 s</li><li style="font-weight:700;color:#14685c">2.5 s <b>&larr; correct answer</b></li><li>2 s</li><li>1 s</li></ol>
       <p class="answer">Answer: B</p>
       <p class="expl">A particle is momentarily at rest when its angular velocity is zero. Taking the derivative of θ (t) with respect to time gives ω (t) = 20 - 8t; setting this to zero yields t = 2.5 s.</p>
     </article>
-    <article class="q" id="q20">
+    <article class="q" id="q20" data-source-question-number="21">
+      <p class="qnum">Question 21</p>
       <p class="stem">A solid cylindrical grinding stone (I = ½MR²) has a radius of 0.4 m and mass of 40 kg. A constant unbalanced torque acting on it changes its angular speed to 40 rad/s from rest in 20 seconds. What is the magnitude of the desired net torque? (1)</p>
       <ol type="A"><li style="font-weight:700;color:#14685c">6.4 Nm <b>&larr; correct answer</b></li><li>16 Nm</li><li>3.2 Nm</li><li>8 Nm</li></ol>
       <p class="answer">Answer: A</p>
       <p class="expl">The moment of inertia is I = 0.5 * 40 kg * (0.4 m)² = 3.2 kg·m². The angular acceleration is α = Δω/Δt = 40/20 = 2 rad/s², so the net torque is τ = Iα = 3.2 * 2 = 6.4 Nm.</p>
     </article>
-    <article class="q" id="q21">
+    <article class="q" id="q21" data-source-question-number="22">
+      <p class="qnum">Question 22</p>
       <p class="stem">A ring (I = MR²) is released and rolled down an inclined plane which is 10 m above the horizontal ground. What is the linear velocity of the ring at the bottom of the incline? (1)</p>
       <ol type="A"><li>2 √ 10 m/s</li><li>√ 10 m/s</li><li>100 m/s</li><li style="font-weight:700;color:#14685c">10 m/s <b>&larr; correct answer</b></li></ol>
       <p class="answer">Answer: D</p>
       <p class="expl">For a rolling ring, the conservation of energy gives Mgh = 1/2 Mv² + 1/2 I ω² = 1/2 Mv² + 1/2 Mv² = Mv². Thus, v = sqrt(gh) = sqrt(10 * 10) = 10 m/s.</p>
     </article>
-    <article class="q" id="q22">
+    <article class="q" id="q22" data-source-question-number="23">
+      <p class="qnum">Question 23</p>
       <p class="stem">Real gases behave like an ideal gas at (1)</p>
       <ol type="A"><li>Low temperature and high pressure.</li><li style="font-weight:700;color:#14685c">High temperature and low pressure. <b>&larr; correct answer</b></li><li>Low temperature and low pressure.</li><li>High temperature and high pressure.</li></ol>
       <p class="answer">Answer: B</p>
       <p class="expl">At high temperature, gas molecules move too rapidly for intermolecular forces to affect them, and at low pressure, they are spaced far enough apart that their volume is negligible, thus satisfying the ideal gas assumptions.</p>
     </article>
-    <article class="q" id="q23">
+    <article class="q" id="q23" data-source-question-number="24">
+      <p class="qnum">Question 24</p>
       <p class="stem">A Carnot engine working between 27 °C and 327 °C has a work output of 800 J per cycle. The amount of heat energy supplied to the engine from the source in each cycle is (1)</p>
       <ol type="A"><li>800 J</li><li style="font-weight:700;color:#14685c">1600 J <b>&larr; correct answer</b></li><li>3200 J</li><li>6400 J</li></ol>
       <p class="answer">Answer: B</p>
       <p class="expl">The efficiency of the Carnot engine is η = 1 − T_C/T_H = 1 − 300 K/600 K = 0.5. Since η = W/Q_H, the heat supplied from the source is Q_H = 800 J/0.5 = 1600 J.</p>
     </article>
-    <article class="q" id="q24">
+    <article class="q" id="q24" data-source-question-number="25">
+      <p class="qnum">Question 25</p>
       <p class="stem">If one mole of an ideal gas doubles its volume as it undergoes an isothermal expansion, its pressure is (1)</p>
       <ol type="A"><li>quadrupled</li><li>doubled</li><li style="font-weight:700;color:#14685c">halved <b>&larr; correct answer</b></li><li>quartered</li></ol>
       <p class="answer">Answer: C</p>
       <p class="expl">During an isothermal expansion, the temperature of an ideal gas remains constant, so its pressure and volume are inversely proportional (P1V1 = P2V2). Doubling the volume results in the pressure being halved.</p>
     </article>
-    <article class="q" id="q25">
+    <article class="q" id="q25" data-source-question-number="26">
+      <p class="qnum">Question 26</p>
       <p class="stem">The root-mean-square speed of an ideal gas at a temperature of 120 K is V. What would the root-mean-square speed be if its temperature becomes 480 K? (1)</p>
       <ol type="A"><li>V/4</li><li>V/2</li><li>4V</li><li style="font-weight:700;color:#14685c">2V <b>&larr; correct answer</b></li></ol>
       <p class="answer">Answer: D</p>
       <p class="expl">The root-mean-square speed of gas molecules is directly proportional to the square root of the absolute temperature (vrms ∝ T). Since the temperature increases by a factor of 4 (from 120 K to 480 K), the root-mean-square speed increases by a factor of 4 = 2, becoming 2V.</p>
     </article>
-    <article class="q" id="q26">
+    <article class="q" id="q26" data-source-question-number="27">
+      <p class="qnum">Question 27</p>
       <p class="stem">A hollow metal sphere of radius 10 cm is charged to a potential of 100 V. What is the potential at the center of the sphere? (1)</p>
       <ol type="A"><li>Zero</li><li>50 V</li><li>200 V</li><li style="font-weight:700;color:#14685c">100 V <b>&larr; correct answer</b></li></ol>
       <p class="answer">Answer: D</p>
       <p class="expl">Inside a charged hollow conducting sphere, the electric field is zero, which means the electric potential is constant throughout the interior and equal to the potential at the surface (100 V).</p>
     </article>
-    <article class="q" id="q27">
+    <article class="q" id="q27" data-source-question-number="28">
+      <p class="qnum">Question 28</p>
       <p class="stem">A body is said to be in neutral equilibrium if (1)</p>
       <ol type="A"><li>its center of gravity is above the axis of rotation.</li><li>its center of gravity is below the axis of rotation.</li><li style="font-weight:700;color:#14685c">its center of gravity coincides (meet at a point) with the axis of rotation. <b>&larr; correct answer</b></li><li>its center of gravity produces net torque about the axis of rotation.</li></ol>
       <p class="answer">Answer: C</p>
       <p class="expl">A body is in neutral equilibrium if its center of gravity coincides with the axis of rotation. In this state, any displacement does not alter the height of its center of gravity, and no net restoring or upsetting torque is produced.</p>
     </article>
-    <article class="q" id="q28">
+    <article class="q" id="q28" data-source-question-number="29">
+      <p class="qnum">Question 29</p>
       <p class="stem">A body is said to be charged positively if it has (1)</p>
       <ol type="A"><li>excess of protons.</li><li>deficiency of protons.</li><li>excess of electrons.</li><li style="font-weight:700;color:#14685c">deficiency of electrons. <b>&larr; correct answer</b></li></ol>
       <p class="answer">Answer: D</p>
       <p class="expl">A body becomes positively charged when it loses electrons (which are negatively charged), resulting in a deficiency of electrons; protons are bound in the nucleus and cannot be easily gained or lost.</p>
     </article>
-    <article class="q" id="q29">
+    <article class="q" id="q29" data-source-question-number="30">
+      <p class="qnum">Question 30</p>
       <p class="stem">A 10⁻⁶ F capacitor is charged with a 10 V battery. What is the energy of the capacitor? (1)</p>
       <ol type="A"><li style="font-weight:700;color:#14685c">50 μ J <b>&larr; correct answer</b></li><li>100 μ J</li><li>150 μ J</li><li>200 J μ J</li></ol>
       <p class="answer">Answer: A</p>
       <p class="expl">The energy stored in a capacitor is calculated using the formula U = 1/2CV². Substituting C = 10⁻⁶ F and V = 10 V gives U = 1/2 × 10⁻⁶ × 100 = 50 × 10⁻⁶ J = 50 μJ.</p>
     </article>
-    <article class="q" id="q30">
+    <article class="q" id="q30" data-source-question-number="31">
+      <p class="qnum">Question 31</p>
       <p class="stem">The intensity level (loudness level) changes from L₁ = 60 dB to L₂ = 90 dB. What is the ratio of intensities I₂ /I₁? (1)</p>
       <ol type="A"><li>3</li><li>30</li><li>300</li><li style="font-weight:700;color:#14685c">1000 <b>&larr; correct answer</b></li></ol>
       <p class="answer">Answer: D</p>
       <p class="expl">The difference in intensity levels is given by ΔL = 10log₁₀(I₂/I₁). Since ΔL = 90 dB − 60 dB = 30 dB, we have 3 = log₁₀(I₂/I₁), which yields I₂/I₁ = 10³ = 1000.</p>
     </article>
-    <article class="q" id="q31">
+    <article class="q" id="q31" data-source-question-number="32">
+      <p class="qnum">Question 32</p>
       <p class="stem">A 0.5 kg object attached to a spring undergoes SHM with amplitude of 8 cm and period of 0.2 π s. What is the π maximum force acting on the object? (1)</p>
       <ol type="A"><li>80 N</li><li>50 N</li><li>8 N</li><li style="font-weight:700;color:#14685c">4 N <b>&larr; correct answer</b></li></ol>
       <p class="answer">Answer: D</p>
       <p class="expl">The angular frequency is ω = 2π/T = 2π/0.2π = 10 rad/s. The maximum force is Fₘₐₓ = mω²A = 0.5 kg × (10 rad/s)² × 0.08 m = 4 N.</p>
     </article>
-    <article class="q" id="q32">
+    <article class="q" id="q32" data-source-question-number="33">
+      <p class="qnum">Question 33</p>
       <p class="stem">When light travels from one medium to another which is separated by a sharp boundary the characteristic that does not change is (1)</p>
       <ol type="A"><li>velocity</li><li>wavelength</li><li style="font-weight:700;color:#14685c">frequency <b>&larr; correct answer</b></li><li>amplitude</li></ol>
       <p class="answer">Answer: C</p>
       <p class="expl">When a wave travels from one medium to another, its frequency remains unchanged because it is determined solely by the source of the wave, while its velocity, wavelength, and amplitude change.</p>
     </article>
-    <article class="q" id="q33">
+    <article class="q" id="q33" data-source-question-number="34">
+      <p class="qnum">Question 34</p>
       <p class="stem">Monochromatic green light of wavelength 5×10⁻⁷ m illuminates two slits 1 mm apart. If the screen and the slits⁻⁷ are 2 m apart, the separation between two successive bright fringes is (1)</p>
       <ol type="A"><li>0.25 mm</li><li>0.1 mm</li><li style="font-weight:700;color:#14685c">1 mm <b>&larr; correct answer</b></li><li>0.01 mm</li></ol>
       <p class="answer">Answer: C</p>
       <p class="expl">The distance between successive bright fringes is given by y = λL/d. Substituting the given values, y = (5×10⁻⁷ m × 2 m)/(10⁻³ m) = 10⁻³ m = 1 mm.</p>
     </article>
-    <article class="q" id="q34">
+    <article class="q" id="q34" data-source-question-number="35">
+      <p class="qnum">Question 35</p>
       <p class="stem">A tube closed at one end containing air produces a fundamental frequency of 512 Hz. If the same length of tube is open at both ends, the fundamental frequency that can be produced is (1)</p>
       <ol type="A"><li style="font-weight:700;color:#14685c">1024 Hz <b>&larr; correct answer</b></li><li>512 Hz</li><li>256 Hz</li><li>125 Hz</li></ol>
       <p class="answer">Answer: A</p>
       <p class="expl">The fundamental frequency of a tube closed at one end is f_closed = v/4L, whereas for a tube open at both ends, it is f_open = v/2L. This means f_open = 2f_closed = 2 × 512 Hz = 1024 Hz.</p>
     </article>
-    <article class="q" id="q35">
+    <article class="q" id="q35" data-source-question-number="36">
+      <p class="qnum">Question 36</p>
       <p class="stem">A uniform spring of force constant K is cut into two equal pieces. What is the force constant of each piece? (1)</p>
       <ol type="A"><li style="font-weight:700;color:#14685c">2K <b>&larr; correct answer</b></li><li>3K/2</li><li>K</li><li>K/2</li></ol>
       <p class="answer">Answer: A</p>
       <p class="expl">The spring constant is inversely proportional to the length of the spring (k ∝ 1/L). Cutting the spring into two equal halves reduces the length of each piece to half the original length, thereby doubling the spring constant of each piece to 2K.</p>
     </article>
-    <article class="q" id="q36">
+    <article class="q" id="q36" data-source-question-number="37">
+      <p class="qnum">Question 37</p>
       <p class="stem">A progressive wave is represented by the equation Y(t,x) = (0.2) sin(6.28t - 12.56x), where x and y are in meter and t in seconds. The velocity of the wave is (1)</p>
       <ol type="A"><li>2 m/s</li><li>1.5 m/s</li><li>1 m/s</li><li style="font-weight:700;color:#14685c">0.5 m/s <b>&larr; correct answer</b></li></ol>
       <p class="answer">Answer: D</p>
       <p class="expl">The wave equation is of the form Y = A sin(wt - kx), where w = 6.28 rad/s and k = 12.56 rad/m. The wave velocity is given by v = w/k = 6.28 / 12.56 = 0.5 m/s.</p>
     </article>
-    <article class="q" id="q37">
+    <article class="q" id="q37" data-source-question-number="38">
+      <p class="qnum">Question 38</p>
       <p class="stem">Which pair of quantities are expressed in the same units? (1)</p>
       <ol type="A"><li>Stress and strain</li><li style="font-weight:700;color:#14685c">Young&#39;s modulus and stress <b>&larr; correct answer</b></li><li>Young&#39;s modulus and strain</li><li>Shear modulus and strain</li></ol>
       <p class="answer">Answer: B</p>
       <p class="expl">Strain is a dimensionless quantity (no units), whereas Young&#39;s modulus, shear modulus, and stress all have the units of pressure, which is Pascals (N/m²).</p>
     </article>
-    <article class="q" id="q38">
+    <article class="q" id="q38" data-source-question-number="39">
+      <p class="qnum">Question 39</p>
       <p class="stem">A 0.5 m long guitar string of cross-sectional area 10⁻⁶ m² has Young&#39;s modulus of Y = 2×10⁹ N/m². By how much length do you stretch the string to obtain a tension of 20 N? (1)</p>
       <ol type="A"><li>2 mm</li><li>3 mm</li><li>4 mm</li><li style="font-weight:700;color:#14685c">5 mm <b>&larr; correct answer</b></li></ol>
       <p class="answer">Answer: D</p>
       <p class="expl">Using Young&#39;s modulus formula Y = (F * L0) / (A * delta_L), we can solve for delta_L = (F * L0) / (A * Y) = (20 * 0.5) / (10^-6 * 2*10^9) = 10 / 2000 = 0.005 m, which is 5 mm.</p>
     </article>
-    <article class="q" id="q39">
+    <article class="q" id="q39" data-source-question-number="40">
+      <p class="qnum">Question 40</p>
       <p class="stem">Which one of the following statements is WRONG? (1)</p>
       <ol type="A"><li>Wave fronts of point source of light are concentric spheres.</li><li>Light rays and wave fronts intersect at right angles.</li><li style="font-weight:700;color:#14685c">Light rays and wave fronts are parallel. <b>&larr; correct answer</b></li><li>Rays and the radii of spherical wave fronts.</li></ol>
       <p class="answer">Answer: C</p>
       <p class="expl">Light rays are defined as lines perpendicular to the wave fronts representing the direction of wave propagation, so stating that they are parallel is incorrect.</p>
     </article>
-    <article class="q" id="q40">
+    <article class="q" id="q40" data-source-question-number="41">
+      <p class="qnum">Question 41</p>
       <p class="stem">In a hydraulic brake system a force of 20 N is applied to piston 1 which has a cross-sectional area of 4 cm². What is the force on piston 2 if its cross-sectional area is 60 cm²? (1)</p>
       <ol type="A"><li>200 N</li><li style="font-weight:700;color:#14685c">300 N <b>&larr; correct answer</b></li><li>400 N</li><li>500 N</li></ol>
       <p class="answer">Answer: B</p>
       <p class="expl">According to Pascal&#39;s principle, pressure is transmitted equally throughout the fluid: F1/A1 = F2/A2. Solving for F2 gives F2 = F1 * (A2/A1) = 20 * (60/4) = 300 N.</p>
     </article>
-    <article class="q" id="q41">
+    <article class="q" id="q41" data-source-question-number="42">
+      <p class="qnum">Question 42</p>
       <p class="stem">Bernoulli&#39;s principle is based on (1)</p>
       <ol type="A"><li>conservation of momentum</li><li>conservation of mass</li><li style="font-weight:700;color:#14685c">conservation of energy <b>&larr; correct answer</b></li><li>mass-energy equivalence</li></ol>
       <p class="answer">Answer: C</p>
       <p class="expl">Bernoulli&#39;s principle states that for an inviscid, incompressible fluid, an increase in speed occurs simultaneously with a decrease in pressure or potential energy, which is a direct statement of the conservation of energy.</p>
     </article>
-    <article class="q" id="q42">
+    <article class="q" id="q42" data-source-question-number="43">
+      <p class="qnum">Question 43</p>
       <p class="stem">The speed of water flowing through a horizontal pipe is 10 m/s at a point where the cross-sectional area of the pipe is 0.1 cm². If there is a point in the pipe where its cross-sectional area is 1 cm², what is the pressure difference between these points? (1)</p>
       <ol type="A"><li style="font-weight:700;color:#14685c">4.95×10⁴ Pa <b>&larr; correct answer</b></li><li>5.95×10⁴ Pa</li><li>6.95×10⁴ Pa</li><li>7.95×10⁴ Pa</li></ol>
       <p class="answer">Answer: A</p>
       <p class="expl">Using the continuity equation, the speed v2 at the second point is v1 * (A1/A2) = 10 * (0.1/1) = 1 m/s. The pressure difference is then given by Bernoulli&#39;s equation: P2 - P1 = 0.5 * rho * (v1^2 - v2^2) = 0.5 * 1000 * (100 - 1) = 4.95 * 10^4 Pa.</p>
     </article>
-    <article class="q" id="q43">
+    <article class="q" id="q43" data-source-question-number="44">
+      <p class="qnum">Question 44</p>
       <p class="stem">The transfer of heat by the direct movement of molecules is called (1)</p>
       <ol type="A"><li>conduction</li><li style="font-weight:700;color:#14685c">convection <b>&larr; correct answer</b></li><li>radiation</li><li>induction</li></ol>
       <p class="answer">Answer: B</p>
       <p class="expl">Convection is the transfer of heat through a fluid (liquid or gas) caused by the actual movement of the heated molecules themselves, unlike conduction where energy is transferred without displacement of the molecules.</p>
     </article>
-    <article class="q" id="q44">
+    <article class="q" id="q44" data-source-question-number="45">
+      <p class="qnum">Question 45</p>
       <p class="stem">A window has a glass surface of 2000 cm² and thickness of 4 mm. The temperature inside and outside the glass are 21 °C and -3 °C, respectively. What is the rate of heat flow through the window? (K = 0.2 W/m°C) (1)</p>
       <ol type="A"><li>480 W</li><li>48 W</li><li>84 W</li><li style="font-weight:700;color:#14685c">240 W <b>&larr; correct answer</b></li></ol>
       <p class="answer">Answer: D</p>
       <p class="expl">The rate of heat flow is given by the formula H = KAΔT/d. Converting the area to m² (A = 0.2 m²) and thickness to meters (d = 0.004 m), we get H = (0.2 W/m°C * 0.2 m² * 24 °C) / 0.004 m = 240 W.</p>
     </article>
-    <article class="q" id="q45">
+    <article class="q" id="q45" data-source-question-number="46">
+      <p class="qnum">Question 46</p>
       <p class="stem">A piece of iron (specific heat = 450 J/kg°C) is dropped from a height of 900 m above the ground. Assuming all the energy is converted to heat the iron, what will be the rise in temperature of the iron in degree centigrade? (1)</p>
       <ol type="A"><li>zero</li><li>8</li><li style="font-weight:700;color:#14685c">20 <b>&larr; correct answer</b></li><li>24</li></ol>
       <p class="answer">Answer: C</p>
@@ -353,84 +410,84 @@ footer.site { border-top: 1px solid #dde4ec; margin-top: 34px; padding: 18px; te
     </article>
   </ol>
 
-  <h2>About this paper</h2>
-  <p>This set is taken from the published Physics paper for 2015 E.C. The questions and their original numbering are preserved exactly as printed, and each answer is the one given in the published answer key for that paper. Every question carries a short explanation of why the marked option is correct, so the page works as a revision sheet as well as a practice set.</p>
-  <p>If you are preparing for the Ethiopian Grade 12 university entrance exam, the <a href="../../">free practice app</a> lets you sit this paper on a clock, work through the questions one at a time, review the ones you missed, and track your accuracy, streaks and topic map across every subject. It works offline once loaded, needs no account, and costs nothing.</p>
+  <h2>About this numbered set</h2>
+  <p>These 46 items are taken from the published Physics paper for 2015 E.C. and keep their stored source question numbers, Q1–Q46. The stored run is contiguous, but a contiguous run does not by itself prove that the source paper ends at Q46: the official total question count has not been verified. This page is therefore a numbered set, not a verified complete paper. Answers shown are those given in the published answer key for each included item, and each included item carries a short explanation of why the marked option is correct.</p>
+  <p>If you are preparing for the Ethiopian Grade 12 university entrance exam, the <a href="../../">free practice app</a> lets you practise these questions on a clock, work through them one at a time, review the ones you missed, and track your accuracy, streaks and topic map across every subject. It works offline once loaded, needs no account, and costs nothing.</p>
 
-  <h2>Other Physics papers</h2>
+  <h2>Other Physics paper sets</h2>
   <ul class="grid">
-    <li><a href="../physics-2010/">Physics 2010 E.C.</a><div class="sub">28 questions</div></li>
-    <li><a href="../physics-2011/">Physics 2011 E.C.</a><div class="sub">31 questions</div></li>
-    <li><a href="../physics-2012/">Physics 2012 E.C.</a><div class="sub">36 questions</div></li>
-    <li><a href="../physics-2013/">Physics 2013 E.C.</a><div class="sub">45 questions</div></li>
-    <li><a href="../physics-2014/">Physics 2014 E.C.</a><div class="sub">29 questions</div></li>
-    <li><a href="../physics-2016/">Physics 2016 E.C.</a><div class="sub">44 questions</div></li>
-    <li><a href="../physics-2017/">Physics 2017 E.C.</a><div class="sub">47 questions</div></li>
-    <li><a href="../physics-2018/">Physics 2018 E.C.</a><div class="sub">45 questions</div></li>
+    <li><a href="../physics-2010/">Physics 2010 E.C.</a><div class="sub">28 questions &middot; Selected set (partial: 28 items; 13 absent through Q41)</div></li>
+    <li><a href="../physics-2011/">Physics 2011 E.C.</a><div class="sub">31 questions &middot; Selected set (partial: 31 items; 14 absent through Q45)</div></li>
+    <li><a href="../physics-2012/">Physics 2012 E.C.</a><div class="sub">36 questions &middot; Selected set (partial: 36 items; 5 absent through Q41)</div></li>
+    <li><a href="../physics-2013/">Physics 2013 E.C.</a><div class="sub">45 questions &middot; Selected set (partial: 45 items; 3 absent through Q48)</div></li>
+    <li><a href="../physics-2014/">Physics 2014 E.C.</a><div class="sub">29 questions &middot; Selected set (partial: 29 items; 1 absent through Q30)</div></li>
+    <li><a href="../physics-2016/">Physics 2016 E.C.</a><div class="sub">44 questions &middot; Selected set (partial: 44 items; 2 absent through Q46)</div></li>
+    <li><a href="../physics-2017/">Physics 2017 E.C.</a><div class="sub">47 questions &middot; Selected set (partial: 47 items; 12 absent through Q59)</div></li>
+    <li><a href="../physics-2018/">Physics 2018 E.C.</a><div class="sub">45 questions &middot; Selected set (partial: 45 items; 1 absent through Q46)</div></li>
   </ul>
 
-  <h2>All Grade 12 entrance exam papers</h2>
+  <h2>Other Grade 12 entrance exam paper sets</h2>
   <ul class="grid">
-    <li><a href="../biology-2010/">Biology 2010 E.C.</a><div class="sub">81 questions</div></li>
-    <li><a href="../biology-2011/">Biology 2011 E.C.</a><div class="sub">93 questions</div></li>
-    <li><a href="../biology-2012/">Biology 2012 E.C.</a><div class="sub">30 questions</div></li>
-    <li><a href="../biology-2013/">Biology 2013 E.C.</a><div class="sub">89 questions</div></li>
-    <li><a href="../biology-2014/">Biology 2014 E.C.</a><div class="sub">95 questions</div></li>
-    <li><a href="../biology-2015/">Biology 2015 E.C.</a><div class="sub">92 questions</div></li>
-    <li><a href="../biology-2016/">Biology 2016 E.C.</a><div class="sub">92 questions</div></li>
-    <li><a href="../biology-2017/">Biology 2017 E.C.</a><div class="sub">95 questions</div></li>
-    <li><a href="../biology-2018/">Biology 2018 E.C.</a><div class="sub">88 questions</div></li>
-    <li><a href="../chemistry-2010/">Chemistry 2010 E.C.</a><div class="sub">53 questions</div></li>
-    <li><a href="../chemistry-2011/">Chemistry 2011 E.C.</a><div class="sub">66 questions</div></li>
-    <li><a href="../chemistry-2012/">Chemistry 2012 E.C.</a><div class="sub">75 questions</div></li>
-    <li><a href="../chemistry-2013/">Chemistry 2013 E.C.</a><div class="sub">66 questions</div></li>
-    <li><a href="../chemistry-2014/">Chemistry 2014 E.C.</a><div class="sub">58 questions</div></li>
-    <li><a href="../chemistry-2015/">Chemistry 2015 E.C.</a><div class="sub">75 questions</div></li>
-    <li><a href="../chemistry-2016/">Chemistry 2016 E.C.</a><div class="sub">72 questions</div></li>
-    <li><a href="../chemistry-2017/">Chemistry 2017 E.C.</a><div class="sub">69 questions</div></li>
-    <li><a href="../chemistry-2018/">Chemistry 2018 E.C.</a><div class="sub">64 questions</div></li>
-    <li><a href="../economics-2011/">Economics 2011 E.C.</a><div class="sub">30 questions</div></li>
-    <li><a href="../economics-2012/">Economics 2012 E.C.</a><div class="sub">30 questions</div></li>
-    <li><a href="../economics-2016/">Economics 2016 E.C.</a><div class="sub">78 questions</div></li>
-    <li><a href="../economics-2017/">Economics 2017 E.C.</a><div class="sub">85 questions</div></li>
-    <li><a href="../economics-2018/">Economics 2018 E.C.</a><div class="sub">76 questions</div></li>
-    <li><a href="../english-2010/">English Language 2010 E.C.</a><div class="sub">98 questions</div></li>
-    <li><a href="../english-2011/">English Language 2011 E.C.</a><div class="sub">103 questions</div></li>
-    <li><a href="../english-2013/">English Language 2013 E.C.</a><div class="sub">104 questions</div></li>
-    <li><a href="../english-2014/">English Language 2014 E.C.</a><div class="sub">105 questions</div></li>
-    <li><a href="../english-2015/">English Language 2015 E.C.</a><div class="sub">105 questions</div></li>
-    <li><a href="../english-2016/">English Language 2016 E.C.</a><div class="sub">89 questions</div></li>
-    <li><a href="../english-2017/">English Language 2017 E.C.</a><div class="sub">114 questions</div></li>
-    <li><a href="../english-2018/">English Language 2018 E.C.</a><div class="sub">88 questions</div></li>
-    <li><a href="../geography-2012/">Geography 2012 E.C.</a><div class="sub">30 questions</div></li>
-    <li><a href="../geography-2013/">Geography 2013 E.C.</a><div class="sub">30 questions</div></li>
-    <li><a href="../geography-2014/">Geography 2014 E.C.</a><div class="sub">82 questions</div></li>
-    <li><a href="../geography-2015/">Geography 2015 E.C.</a><div class="sub">83 questions</div></li>
-    <li><a href="../geography-2016/">Geography 2016 E.C.</a><div class="sub">82 questions</div></li>
-    <li><a href="../geography-2017/">Geography 2017 E.C.</a><div class="sub">96 questions</div></li>
-    <li><a href="../geography-2018/">Geography 2018 E.C.</a><div class="sub">88 questions</div></li>
-    <li><a href="../history-2011/">History 2011 E.C.</a><div class="sub">30 questions</div></li>
-    <li><a href="../history-2012/">History 2012 E.C.</a><div class="sub">30 questions</div></li>
-    <li><a href="../history-2013/">History 2013 E.C.</a><div class="sub">31 questions</div></li>
-    <li><a href="../history-2014/">History 2014 E.C.</a><div class="sub">85 questions</div></li>
-    <li><a href="../history-2015/">History 2015 E.C.</a><div class="sub">100 questions</div></li>
-    <li><a href="../history-2016/">History 2016 E.C.</a><div class="sub">100 questions</div></li>
-    <li><a href="../history-2017/">History 2017 E.C.</a><div class="sub">99 questions</div></li>
-    <li><a href="../history-2018/">History 2018 E.C.</a><div class="sub">95 questions</div></li>
-    <li><a href="../mathematics-2011/">Mathematics 2011 E.C.</a><div class="sub">27 questions</div></li>
-    <li><a href="../mathematics-2013/">Mathematics 2013 E.C.</a><div class="sub">35 questions</div></li>
-    <li><a href="../mathematics-2014/">Mathematics 2014 E.C.</a><div class="sub">37 questions</div></li>
-    <li><a href="../mathematics-2015/">Mathematics 2015 E.C.</a><div class="sub">25 questions</div></li>
-    <li><a href="../mathematics-2016/">Mathematics 2016 E.C.</a><div class="sub">34 questions</div></li>
-    <li><a href="../mathematics-2017/">Mathematics 2017 E.C.</a><div class="sub">25 questions</div></li>
-    <li><a href="../mathematics-2018/">Mathematics 2018 E.C.</a><div class="sub">35 questions</div></li>
-    <li><a href="../aptitude-2012/">Scholastic Aptitude Test 2012 E.C.</a><div class="sub">36 questions</div></li>
-    <li><a href="../aptitude-2013/">Scholastic Aptitude Test 2013 E.C.</a><div class="sub">51 questions</div></li>
-    <li><a href="../aptitude-2014/">Scholastic Aptitude Test 2014 E.C.</a><div class="sub">35 questions</div></li>
-    <li><a href="../aptitude-2015/">Scholastic Aptitude Test 2015 E.C.</a><div class="sub">41 questions</div></li>
-    <li><a href="../aptitude-2016/">Scholastic Aptitude Test 2016 E.C.</a><div class="sub">35 questions</div></li>
-    <li><a href="../aptitude-2017/">Scholastic Aptitude Test 2017 E.C.</a><div class="sub">37 questions</div></li>
-    <li><a href="../aptitude-2018/">Scholastic Aptitude Test 2018 E.C.</a><div class="sub">57 questions</div></li>
+    <li><a href="../biology-2010/">Biology 2010 E.C.</a><div class="sub">81 questions &middot; Selected set (partial: 81 items; 1 absent through Q82)</div></li>
+    <li><a href="../biology-2011/">Biology 2011 E.C.</a><div class="sub">93 questions &middot; Selected set (partial: 93 items; 1 absent through Q94)</div></li>
+    <li><a href="../biology-2012/">Biology 2012 E.C.</a><div class="sub">30 questions &middot; Q1–Q30 contiguous; completeness not verified</div></li>
+    <li><a href="../biology-2013/">Biology 2013 E.C.</a><div class="sub">89 questions &middot; Selected set (partial: 89 items; 6 absent through Q95)</div></li>
+    <li><a href="../biology-2014/">Biology 2014 E.C.</a><div class="sub">95 questions &middot; Q1–Q95 contiguous; completeness not verified</div></li>
+    <li><a href="../biology-2015/">Biology 2015 E.C.</a><div class="sub">92 questions &middot; Q1–Q92 contiguous; completeness not verified</div></li>
+    <li><a href="../biology-2016/">Biology 2016 E.C.</a><div class="sub">92 questions &middot; Selected set (partial: 92 items; 1 absent through Q93)</div></li>
+    <li><a href="../biology-2017/">Biology 2017 E.C.</a><div class="sub">95 questions &middot; Selected set (partial: 95 items; 1 absent through Q96)</div></li>
+    <li><a href="../biology-2018/">Biology 2018 E.C.</a><div class="sub">88 questions &middot; Selected set (partial: 88 items; 6 absent through Q94)</div></li>
+    <li><a href="../chemistry-2010/">Chemistry 2010 E.C.</a><div class="sub">53 questions &middot; Selected set (partial: 53 items; 18 absent through Q71)</div></li>
+    <li><a href="../chemistry-2011/">Chemistry 2011 E.C.</a><div class="sub">66 questions &middot; Selected set (partial: 66 items; 11 absent through Q77)</div></li>
+    <li><a href="../chemistry-2012/">Chemistry 2012 E.C.</a><div class="sub">75 questions &middot; Selected set (partial: 75 items; 2 absent through Q77)</div></li>
+    <li><a href="../chemistry-2013/">Chemistry 2013 E.C.</a><div class="sub">66 questions &middot; Selected set (partial: 66 items; 3 absent through Q69)</div></li>
+    <li><a href="../chemistry-2014/">Chemistry 2014 E.C.</a><div class="sub">58 questions &middot; Q1–Q58 contiguous; completeness not verified</div></li>
+    <li><a href="../chemistry-2015/">Chemistry 2015 E.C.</a><div class="sub">75 questions &middot; Selected set (partial: 75 items; 1 absent through Q76)</div></li>
+    <li><a href="../chemistry-2016/">Chemistry 2016 E.C.</a><div class="sub">72 questions &middot; Q1–Q72 contiguous; completeness not verified</div></li>
+    <li><a href="../chemistry-2017/">Chemistry 2017 E.C.</a><div class="sub">69 questions &middot; Selected set (partial: 69 items; 1 absent through Q70)</div></li>
+    <li><a href="../chemistry-2018/">Chemistry 2018 E.C.</a><div class="sub">64 questions &middot; Selected set (partial: 64 items; 1 absent through Q65)</div></li>
+    <li><a href="../economics-2011/">Economics 2011 E.C.</a><div class="sub">30 questions &middot; Q1–Q30 contiguous; completeness not verified</div></li>
+    <li><a href="../economics-2012/">Economics 2012 E.C.</a><div class="sub">30 questions &middot; Q1–Q30 contiguous; completeness not verified</div></li>
+    <li><a href="../economics-2016/">Economics 2016 E.C.</a><div class="sub">78 questions &middot; Q1–Q78 contiguous; completeness not verified</div></li>
+    <li><a href="../economics-2017/">Economics 2017 E.C.</a><div class="sub">85 questions &middot; Q1–Q85 contiguous; completeness not verified</div></li>
+    <li><a href="../economics-2018/">Economics 2018 E.C.</a><div class="sub">76 questions &middot; Selected set (partial: 76 items; 1 absent through Q77)</div></li>
+    <li><a href="../english-2010/">English Language 2010 E.C.</a><div class="sub">98 questions &middot; Selected set (partial: 98 items; 2 absent through Q100)</div></li>
+    <li><a href="../english-2011/">English Language 2011 E.C.</a><div class="sub">103 questions &middot; Q1–Q103 contiguous; completeness not verified</div></li>
+    <li><a href="../english-2013/">English Language 2013 E.C.</a><div class="sub">104 questions &middot; Q1–Q104 contiguous; completeness not verified</div></li>
+    <li><a href="../english-2014/">English Language 2014 E.C.</a><div class="sub">105 questions &middot; Selected set (partial: 105 items; 1 absent through Q106)</div></li>
+    <li><a href="../english-2015/">English Language 2015 E.C.</a><div class="sub">105 questions &middot; Selected set (partial: 105 items; 1 absent through Q106)</div></li>
+    <li><a href="../english-2016/">English Language 2016 E.C.</a><div class="sub">89 questions &middot; Q1–Q89 contiguous; completeness not verified</div></li>
+    <li><a href="../english-2017/">English Language 2017 E.C.</a><div class="sub">114 questions &middot; Q1–Q114 contiguous; completeness not verified</div></li>
+    <li><a href="../english-2018/">English Language 2018 E.C.</a><div class="sub">88 questions &middot; Q1–Q88 contiguous; completeness not verified</div></li>
+    <li><a href="../geography-2012/">Geography 2012 E.C.</a><div class="sub">30 questions &middot; Q1–Q30 contiguous; completeness not verified</div></li>
+    <li><a href="../geography-2013/">Geography 2013 E.C.</a><div class="sub">30 questions &middot; Q1–Q30 contiguous; completeness not verified</div></li>
+    <li><a href="../geography-2014/">Geography 2014 E.C.</a><div class="sub">82 questions &middot; Q1–Q82 contiguous; completeness not verified</div></li>
+    <li><a href="../geography-2015/">Geography 2015 E.C.</a><div class="sub">83 questions &middot; Selected set (partial: 83 items; 7 absent through Q90)</div></li>
+    <li><a href="../geography-2016/">Geography 2016 E.C.</a><div class="sub">82 questions &middot; Q1–Q82 contiguous; completeness not verified</div></li>
+    <li><a href="../geography-2017/">Geography 2017 E.C.</a><div class="sub">96 questions &middot; Selected set (partial: 96 items; 2 absent through Q98)</div></li>
+    <li><a href="../geography-2018/">Geography 2018 E.C.</a><div class="sub">88 questions &middot; Q1–Q88 contiguous; completeness not verified</div></li>
+    <li><a href="../history-2011/">History 2011 E.C.</a><div class="sub">30 questions &middot; Q1–Q30 contiguous; completeness not verified</div></li>
+    <li><a href="../history-2012/">History 2012 E.C.</a><div class="sub">30 questions &middot; Q1–Q30 contiguous; completeness not verified</div></li>
+    <li><a href="../history-2013/">History 2013 E.C.</a><div class="sub">31 questions &middot; Q1–Q31 contiguous; completeness not verified</div></li>
+    <li><a href="../history-2014/">History 2014 E.C.</a><div class="sub">85 questions &middot; Q1–Q85 contiguous; completeness not verified</div></li>
+    <li><a href="../history-2015/">History 2015 E.C.</a><div class="sub">100 questions &middot; Q1–Q100 contiguous; completeness not verified</div></li>
+    <li><a href="../history-2016/">History 2016 E.C.</a><div class="sub">100 questions &middot; Q1–Q100 contiguous; completeness not verified</div></li>
+    <li><a href="../history-2017/">History 2017 E.C.</a><div class="sub">99 questions &middot; Q1–Q99 contiguous; completeness not verified</div></li>
+    <li><a href="../history-2018/">History 2018 E.C.</a><div class="sub">95 questions &middot; Selected set (partial: 95 items; 1 absent through Q96)</div></li>
+    <li><a href="../mathematics-2011/">Mathematics 2011 E.C.</a><div class="sub">27 questions &middot; Selected set (partial: 27 items; 37 absent through Q64)</div></li>
+    <li><a href="../mathematics-2013/">Mathematics 2013 E.C.</a><div class="sub">35 questions &middot; Selected set (partial: 35 items; 1 absent through Q36)</div></li>
+    <li><a href="../mathematics-2014/">Mathematics 2014 E.C.</a><div class="sub">37 questions &middot; Selected set (partial: 37 items; 13 absent through Q50)</div></li>
+    <li><a href="../mathematics-2015/">Mathematics 2015 E.C.</a><div class="sub">25 questions &middot; Selected set (partial: 25 items; 19 absent through Q44)</div></li>
+    <li><a href="../mathematics-2016/">Mathematics 2016 E.C.</a><div class="sub">34 questions &middot; Selected set (partial: 34 items; 17 absent through Q51)</div></li>
+    <li><a href="../mathematics-2017/">Mathematics 2017 E.C.</a><div class="sub">25 questions &middot; Selected set (partial: 25 items; 24 absent through Q49)</div></li>
+    <li><a href="../mathematics-2018/">Mathematics 2018 E.C.</a><div class="sub">35 questions &middot; Selected set (partial: 35 items; 23 absent through Q58)</div></li>
+    <li><a href="../aptitude-2012/">Scholastic Aptitude Test 2012 E.C.</a><div class="sub">36 questions &middot; Selected set (partial: 36 items; 8 absent through Q44)</div></li>
+    <li><a href="../aptitude-2013/">Scholastic Aptitude Test 2013 E.C.</a><div class="sub">51 questions &middot; Selected set (partial: 51 items; 5 absent through Q56)</div></li>
+    <li><a href="../aptitude-2014/">Scholastic Aptitude Test 2014 E.C.</a><div class="sub">35 questions &middot; Selected set (partial: 35 items; 9 absent through Q44)</div></li>
+    <li><a href="../aptitude-2015/">Scholastic Aptitude Test 2015 E.C.</a><div class="sub">41 questions &middot; Selected set (partial: 41 items; 11 absent through Q52)</div></li>
+    <li><a href="../aptitude-2016/">Scholastic Aptitude Test 2016 E.C.</a><div class="sub">35 questions &middot; Selected set (partial: 35 items; 10 absent through Q45)</div></li>
+    <li><a href="../aptitude-2017/">Scholastic Aptitude Test 2017 E.C.</a><div class="sub">37 questions &middot; Selected set (partial: 37 items; 11 absent through Q48)</div></li>
+    <li><a href="../aptitude-2018/">Scholastic Aptitude Test 2018 E.C.</a><div class="sub">57 questions &middot; Q1–Q57 contiguous; completeness not verified</div></li>
   </ul>
 </main>
 <footer class="site">

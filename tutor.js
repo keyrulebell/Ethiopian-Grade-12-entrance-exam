@@ -17,7 +17,7 @@
     return 'openai';
   }
 
-  function formatQuestionContext(currentQuestion, subject) {
+  function formatQuestionContext(currentQuestion, subject, options) {
     if (!currentQuestion) return 'No specific question is currently selected.';
 
     const q = currentQuestion.q ? currentQuestion.q : currentQuestion;
@@ -26,7 +26,7 @@
     const subj = subject || currentQuestion.subjectLabel || q.subjectLabel || q.subjectKey || 'General';
     const topic = q.topic || 'Unspecified topic';
     const difficulty = q.difficulty || 'Unspecified difficulty';
-    const options = Array.isArray(q.options)
+    const optionsText = Array.isArray(q.options)
       ? q.options.map((opt, idx) => `${LETTERS[idx] || idx}. ${opt}`).join('\n')
       : '';
 
@@ -41,21 +41,67 @@
       ? `${LETTERS[correctIdx]}. ${q.options[correctIdx]}`
       : 'Unavailable';
 
-    const revealed = currentQuestion.revealed !== undefined ? Boolean(currentQuestion.revealed) : hasAnswered;
+    const revealed = currentQuestion.revealed !== undefined ? Boolean(currentQuestion.revealed) : false;
+    const allowDisclosure = revealed ||
+      options === true ||
+      Boolean(options && (options.allowAnswerDisclosure || options.includeAnswer || options.revealAnswer));
 
     const lines = [
       `Subject: ${subj}`,
       `Topic: ${topic}`,
       `Difficulty: ${difficulty}`,
       `Question: ${q.q}`,
-      options ? `Options:\n${options}` : '',
+      optionsText ? `Options:\n${optionsText}` : '',
       `Student's selected answer: ${studentAnswerLine}`,
-      `Answer already revealed to student: ${revealed ? 'Yes' : 'No'}`,
-      `Official correct answer (DO NOT reveal unless student explicitly asks or answer is already revealed): ${correctAnswerLine}`,
-      q.explanation ? `Official explanation: ${q.explanation}` : ''
-    ].filter(Boolean);
+      `Answer already revealed to student: ${revealed ? 'Yes' : 'No'}`
+    ];
 
-    return lines.join('\n');
+    if (allowDisclosure) {
+      lines.push(
+        `Official correct answer (DO NOT reveal unless student explicitly asks or answer is already revealed): ${correctAnswerLine}`,
+        q.explanation ? `Official explanation: ${q.explanation}` : ''
+      );
+    } else {
+      // Never put answer or explanation text in the provider context while it
+      // is still hidden from the student; the prompt alone cannot enforce this.
+      lines.push('Answer key and explanation: withheld until the answer has been revealed to the student or the student explicitly asks for them.');
+    }
+
+    return lines.filter(Boolean).join('\n');
+  }
+
+  function explicitlyRequestsAnswerOrExplanation(userText) {
+    const text = String(userText || '').toLowerCase();
+    if (!text.trim()) return false;
+
+    // A request for a hint should not unlock the answer, even when it mentions
+    // the answer, unless the student explicitly rejects hints.
+    const mentionsHint = /\b(?:hint|clue|nudge)\b/.test(text);
+    const rejectsHint = /\b(?:not|never)\b[^.?!,;]{0,20}\b(?:hint|clue|nudge)\b/.test(text) ||
+      /\b(?:no|without)\s+(?:hint|clue|nudge)s?\b/.test(text) ||
+      /\b(?:do\s+not|don['’]?t|dont)\b[^.?!,;]{0,15}\b(?:hint|clue|nudge)\b/.test(text);
+    if (mentionsHint && !rejectsHint) return false;
+
+    // Respect explicit refusals such as "don't tell me the answer".
+    if (/\b(?:do\s+not|don['’]?t|dont|never)\b[^.?!,;]{0,30}\b(?:tell|give|show|reveal|say|share|spoil|want|need|ask\s+for|look\s+at)\b[^.?!,;]{0,40}\b(?:answer|explanation|solution|correct|option|choice|spoilers?)\b/.test(text)) return false;
+    if (/\b(?:without|not)\s+(?:telling|giving|showing|revealing|saying|sharing|spoiling)\b/.test(text)) return false;
+    if (/\bno\s+(?:spoilers?|answer|explanation|solution)\b/.test(text)) return false;
+    if (/\bnot\s+(?:the\s+)?(?:answer|explanation|solution)\b/.test(text)) return false;
+
+    if (/\b(?:explain|explanation|why|work\s+through|worked\s+solution|show\s+(?:me\s+)?(?:the\s+)?(?:steps|working|work|solution)|how\s+(?:do|would|can|should)\s+(?:you|i|we)\s+(?:solve|answer|work)|how\s+to\s+solve)\b/.test(text)) {
+      return true;
+    }
+
+    if (/\b(?:what(?:'s|\s+is|\s+are)?|which|tell(?:\s+me)?|give(?:\s+me)?|show(?:\s+me)?|reveal|state|provide|need|want|is|was)\b[^.?!]{0,60}\b(?:answer|solution|option|choice)\b/.test(text)) {
+      return true;
+    }
+    if (/\b(?:which|what)\b[^.?!]{0,30}\b(?:correct|right)\b/.test(text)) return true;
+    if (/\b(?:is|was)\s+(?:it|the\s+answer)\s+[abcd]\b/.test(text)) return true;
+    if (/\b(?:is|was)\s+(?:it|that|this|my\s+answer|option\s+[abcd]|[abcd])\s+(?:correct|right)\b/.test(text)) return true;
+    if (/^\s*(?:is|are|was|were|would|could|should)\b[^.?!]{0,40}\b(?:correct|right|answer|option|choice)\b/.test(text)) return true;
+    if (/\b(?:answer|option|choice)\b[^.?!]*\?/.test(text)) return true;
+
+    return false;
   }
 
   const STATS_STORAGE_KEY = 'g12_tutor_topic_stats_v1';
@@ -224,7 +270,9 @@
 
   function buildSystemPrompt(currentQuestion, subject, options) {
     const opts = options || {};
-    const context = formatQuestionContext(currentQuestion, subject);
+    const allowDisclosure = opts.allowAnswerDisclosure === true ||
+      explicitlyRequestsAnswerOrExplanation(opts.userText || opts.message || '');
+    const context = formatQuestionContext(currentQuestion, subject, { allowAnswerDisclosure: allowDisclosure });
     const weakList = opts.includeDiagnostics === false
       ? []
       : (Array.isArray(opts.weakTopics) ? opts.weakTopics : getWeakTopics(5));
@@ -233,7 +281,7 @@
     const sections = [
       'You are a patient, accurate Grade 12 entrance exam study tutor.',
       'Follow these strict rules in every response:',
-      '1. NEVER give away the correct answer (letter or option) to a practice question unless the answer has already been revealed to the student OR the student explicitly asks for the answer. If they have not answered yet and did not ask for the answer, guide them with hints, concepts, or step-by-step reasoning.',
+      '1. NEVER give away the correct answer (letter or option) to a practice question unless the answer has already been revealed to the student OR the student explicitly asks for the answer. If the answer or official explanation is marked as withheld in the context, do not guess or reveal it; guide them with hints, concepts, or step-by-step reasoning.',
       '2. Always cite the question\'s Topic and Difficulty when discussing a question (for example: "Topic: <topic> | Difficulty: <difficulty>").',
       '3. Always include the exact notice: "AI-generated, not from the official key."',
       '4. Never claim a question or explanation comes from an official past exam key unless quoting the provided official explanation.',
@@ -365,7 +413,7 @@
       }
     }
 
-    const systemPrompt = buildSystemPrompt(currentQuestion, subject, opts);
+    const systemPrompt = buildSystemPrompt(currentQuestion, subject, Object.assign({}, opts, { userText: text }));
     const history = Array.isArray(opts.history) ? opts.history : [];
     const conversation = history
       .filter(m => m && (m.role === 'user' || m.role === 'assistant') && typeof m.content === 'string')
@@ -456,6 +504,10 @@
   /**
    * Build a gentle offline hint for a question without revealing the answer.
    *
+   * The hint is derived only from public topic/difficulty metadata. Explanation
+   * prose is deliberately not used: even a first sentence that omits the option
+   * text or letter often walks straight through the working to the answer.
+   *
    * @param {object|null} currentQuestion
    * @param {string|null} subject
    * @returns {string}
@@ -463,23 +515,7 @@
   function buildHint(currentQuestion, subject) {
     const parts = resolveQuestionParts(currentQuestion, subject);
     if (!parts) return 'Open a question first so I can give you a targeted hint.';
-    const q = parts.q;
-    const rawExp = String(q.explanation || '').trim();
-    const firstSentence = rawExp ? rawExp.split(/(?<=[.!?])\s+/)[0] : '';
-    const answerText = (q.answer !== undefined && Array.isArray(q.options) && q.options[q.answer])
-      ? String(q.options[q.answer]).trim()
-      : '';
-    const answerLetter = LETTERS[q.answer] || '';
-
-    // Avoid leaking the exact option text or letter in the hint.
-    let clue = `Focus on the key rule or definition in **${parts.topic}** and eliminate options that clearly contradict the question.`;
-    if (firstSentence && firstSentence.length > 18) {
-      const leaksText = answerText && answerText.length >= 3 && firstSentence.toLowerCase().includes(answerText.toLowerCase());
-      const leaksLetter = answerLetter && new RegExp(`\\b(option|choice|answer)\\s+${answerLetter}\\b|\\b${answerLetter}\\s+is\\s+correct\\b`, 'i').test(firstSentence);
-      if (!leaksText && !leaksLetter) {
-        clue = firstSentence;
-      }
-    }
+    const clue = `Focus on the key rule or definition in **${parts.topic}** and eliminate options that clearly contradict the question.`;
     return `Topic: ${parts.topic} | Difficulty: ${parts.difficulty}\nHint: ${clue}`;
   }
 

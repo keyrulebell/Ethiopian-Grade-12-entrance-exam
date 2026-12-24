@@ -71,11 +71,13 @@ The app currently covers 10 subjects:
 
 | Question set | Count | Details |
 | --- | ---: | --- |
-| Original practice questions | 164 | Written for this app and modelled on the entrance-exam format. |
+| Original practice questions | 170 | Written for this app and modelled on the entrance-exam format. |
 | Sourced past-paper questions | 4,380 | Sourced from published papers and answer keys on Temari.et, covering 2010–2018 E.C. |
-| **Total** | **4,544** | Across the 10 subjects. |
+| **Total** | **4,550** | Across the 10 subjects. |
 
 The app labels original practice questions separately from sourced past-paper questions. Past-paper entries include their year, paper reference, question number, and source link. Difficulty labels for past-paper questions are estimates, not ratings from the original papers.
+
+Sourced past-paper coverage currently spans 9 of the 10 subjects. **Civics & Government has no sourced past-paper questions yet** and is covered by 21 original practice questions only. The subject picker labels practice-only subjects, the papers index carries a coverage note, and the bank metadata records per-subject practice and sourced-past counts so the gap stays visible. Original practice questions are answer-checked and their option positions are balanced across A–D in every subject.
 
 ### Accuracy of the question bank
 

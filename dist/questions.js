@@ -42,6 +42,12 @@ const BANK_GUIDE = {
   ],
   difficultyNote: 'Published past-paper difficulty labels are heuristic estimates based on question and explanation signals such as calculations, steps, constraints, and supplied data. They are not source-provided ratings and may be imperfect. Original practice labels are authored.',
   note: 'This bank has two clearly separated parts: original practice questions and past questions sourced with permission from published papers and answer keys on Temari.et from 2010 to 2018 E.C. Past items carry their paper, year, question number and source link. Practice items are never relabelled as past papers.',
+  practiceReview: {
+    status: 'answer-checked',
+    detail: 'Every original practice question is written for this app and answer-checked item by item. Its options are checked so the correct answer does not depend on option order or position. These items remain original practice questions and are never presented as sourced past papers.',
+    optionBalance: 'Practice answer positions are balanced across A–D within every subject; a letter position is never a clue to the correct answer.'
+  },
+  coverageNote: 'Sourced past-paper coverage is uneven: nine subjects include published past papers, while Civics & Government currently has no sourced past-paper questions and is covered by original practice questions only. QUESTION_BANK.coverage records each subject\'s practice and sourced-past counts, and the app shows the gap in the subject picker.',
   pastPapers: [
     { subject: "Biology 2018 E.C. (round 1)", paper: "88 sourced questions", count: 88, url: "https://temari.et/exam-prep/papers/grade-12-biology-2018-round-1" },
     { subject: "Chemistry 2018 E.C. (version 1)", paper: "64 sourced questions", count: 64, url: "https://temari.et/exam-prep/papers/grade-12-chemistry-2018-version-1" },
@@ -121,7 +127,7 @@ const BANK_GUIDE = {
     { subject: 'Biology', topics: ['Cell organelles and processes', 'Photosynthesis and respiration', 'Human organ systems', 'Genetics and inheritance', 'Hormones and reproduction', 'Nutrition and blood groups'] },
     { subject: 'Economics', topics: ['Scarcity and opportunity cost', 'Demand and supply', 'Market structures', 'National income (GDP)', 'Money, banking and inflation', 'Public finance and trade'] },
     { subject: 'Geography', topics: ['Map scale and coordinates', 'Plate tectonics and landforms', 'Rivers and lakes of Ethiopia', 'Weather versus climate', 'Natural resources and energy', 'Time and longitude'] },
-    { subject: 'Civics & Government', topics: ['The FDRE Constitution', 'Federalism and regional states', 'Separation of powers', 'Rights and suffrage', 'Democratic processes', 'International organisations'] },
+    { subject: 'Civics & Government', topics: ['The FDRE Constitution', 'Federalism and regional states', 'Separation of powers', 'Rights, responsibilities and suffrage', 'Democratic processes and integrity', 'International organisations and sustainable development'] },
     { subject: 'Scholastic Aptitude', topics: ['Number and letter series', 'Analogies', 'Odd one out', 'Word and number coding', 'Work and rate problems', 'Logical deduction and direction sense'] },
     { subject: 'History', topics: ['Aksum and Ge\'ez', 'Zagwe and Lalibela', 'Menelik II and Adwa', 'Italian occupation and resistance', 'The 1974 revolution and the Derg', 'The 1995 federal order'] }
   ]
@@ -206,8 +212,8 @@ const EXAM = {
       },
       {
         q: "The angles of a triangle are in the ratio 2 : 3 : 4. The largest angle is:",
-        options: ["60°", "80°", "90°", "100°"],
-        answer: 1,
+        options: ["60°", "90°", "80°", "100°"],
+        answer: 2,
         explanation: "The angles of any triangle sum to 180°. The ratio parts total 2 + 3 + 4 = 9, so one part is 180° ÷ 9 = 20°. The largest angle is four parts: 4 × 20° = 80°. Check: 40° + 60° + 80° = 180°.",
         topic: "Geometry — angles in a triangle",
         difficulty: "Intermediate",
@@ -215,8 +221,8 @@ const EXAM = {
       },
       {
         q: "The sum of the geometric series 1 + 2 + 4 + … + 64 is:",
-        options: ["63", "127", "128", "255"],
-        answer: 1,
+        options: ["63", "255", "128", "127"],
+        answer: 3,
         explanation: "The terms are 2⁰ through 2⁶, so there are seven terms. Using Sₙ = a(rⁿ − 1)/(r − 1): S₇ = 1(2⁷ − 1)/(2 − 1) = 128 − 1 = 127. The value 128 is the next power of two and is a tempting distractor; for this series the sum is always one less than the next power.",
         topic: "Sequences — geometric progression",
         difficulty: "Intermediate",
@@ -233,8 +239,8 @@ const EXAM = {
       },
       {
         q: "Birr 10,000 is invested at 10% per annum compounded annually. What is its value after 2 years?",
-        options: ["Birr 12,000", "Birr 12,100", "Birr 11,000", "Birr 10,200"],
-        answer: 1,
+        options: ["Birr 12,000", "Birr 10,200", "Birr 11,000", "Birr 12,100"],
+        answer: 3,
         explanation: "For annual compounding, A = P(1 + r)ⁿ = 10,000(1.10)² = Birr 12,100. Year by year: 11,000 after year one, then 10% of 11,000 (= 1,100) added gives 12,100. The extra 100 birr over simple interest is interest earned on the first year's interest.",
         topic: "Finance — compound interest",
         difficulty: "Intermediate",
@@ -260,8 +266,8 @@ const EXAM = {
       },
       {
         q: "Solve 2^(2x) − 6·2^x + 8 = 0.",
-        options: ["x = 1 or x = 2", "x = 0 or x = 3", "x = 2 or x = 4", "x = 1 or x = 3"],
-        answer: 0,
+        options: ["x = 1 or x = 3", "x = 0 or x = 3", "x = 2 or x = 4", "x = 1 or x = 2"],
+        answer: 3,
         explanation: "Let t = 2^x (so t > 0). Since 2^(2x) = (2^x)² = t², the equation becomes t² − 6t + 8 = 0 = (t − 2)(t − 4), giving t = 2 or t = 4. Back-substitute: 2^x = 2 gives x = 1 and 2^x = 4 gives x = 2. Both are valid because t is positive.",
         topic: "Algebra — exponential equations",
         difficulty: "Advanced",
@@ -269,8 +275,8 @@ const EXAM = {
       },
       {
         q: "A car travels from A to B at 60 km/h and returns along the same road at 40 km/h. Its average speed for the whole journey is:",
-        options: ["50 km/h", "48 km/h", "45 km/h", "55 km/h"],
-        answer: 1,
+        options: ["50 km/h", "55 km/h", "45 km/h", "48 km/h"],
+        answer: 3,
         explanation: "Average speed is total distance ÷ total time, not the arithmetic mean of the two speeds. Let one way be d km: total distance = 2d and total time = d/60 + d/40 = d(2 + 3)/120 = d/24. Hence average speed = 2d ÷ (d/24) = 48 km/h. Equal distances give the harmonic mean 2ab/(a + b) = 4800/100 = 48.",
         topic: "Rates — average speed",
         difficulty: "Advanced",
@@ -357,8 +363,8 @@ const EXAM = {
       },
       {
         q: "Choose the correct verb: 'Neither the teacher nor the students ___ present at the meeting.'",
-        options: ["was", "were", "is", "be"],
-        answer: 1,
+        options: ["was", "is", "were", "be"],
+        answer: 2,
         explanation: "With 'neither … nor', the verb agrees with the nearer subject. 'Students' is plural and is nearer, so 'were' is correct. If the order were reversed to 'Neither the students nor the teacher', the verb would be 'was'. This is a classic agreement trap.",
         topic: "Grammar — subject–verb agreement",
         difficulty: "Intermediate",
@@ -366,8 +372,8 @@ const EXAM = {
       },
       {
         q: "Choose the active voice form of: 'The report was written by her.'",
-        options: ["She writes the report.", "She wrote the report.", "She is writing the report.", "The report writes her."],
-        answer: 1,
+        options: ["She writes the report.", "She is writing the report.", "She wrote the report.", "The report writes her."],
+        answer: 2,
         explanation: "'Was written' is simple past passive, so the active version must keep that tense: 'She wrote the report.' Changing to 'writes' or 'is writing' changes the time frame, and 'The report writes her' wrongly reverses the roles.",
         topic: "Grammar — active/passive voice",
         difficulty: "Intermediate",
@@ -375,8 +381,8 @@ const EXAM = {
       },
       {
         q: "The idiom 'to break the ice' means:",
-        options: ["to cause an accident", "to start a conversation in a social setting", "to defeat an opponent", "to stop a vehicle"],
-        answer: 1,
+        options: ["to cause an accident", "to defeat an opponent", "to start a conversation in a social setting", "to stop a vehicle"],
+        answer: 2,
         explanation: "'Break the ice' means to ease tension and get people talking in an awkward or unfamiliar social situation. The literal image of ice is not meant — idiom items test the figurative sense, so ignore the concrete wording.",
         topic: "Vocabulary — idioms",
         difficulty: "Intermediate",
@@ -384,8 +390,8 @@ const EXAM = {
       },
       {
         q: "Choose the correct passive form: 'They will build a new school next year.'",
-        options: ["A new school will build by them next year.", "A new school will be built by them next year.", "A new school is built by them next year.", "A new school was built by them next year."],
-        answer: 1,
+        options: ["A new school will build by them next year.", "A new school was built by them next year.", "A new school is built by them next year.", "A new school will be built by them next year."],
+        answer: 3,
         explanation: "The future passive is 'will be + past participle': 'A new school will be built by them next year.' The auxiliary 'be' carries the future tense while 'built' remains a participle. Options with 'is built' or 'was built' change the time frame.",
         topic: "Grammar — passive voice",
         difficulty: "Intermediate",
@@ -402,8 +408,8 @@ const EXAM = {
       },
       {
         q: "Change to reported speech: He said, 'I am tired.'",
-        options: ["He said that he is tired.", "He said that he was tired.", "He says that he was tired.", "He said that he had been tired."],
-        answer: 1,
+        options: ["He said that he is tired.", "He said that he had been tired.", "He says that he was tired.", "He said that he was tired."],
+        answer: 3,
         explanation: "When the reporting verb is past ('said'), the tense in the reported clause usually moves one step back: present 'am' becomes past 'was', and the pronoun 'I' becomes 'he'. 'Had been tired' would only be needed if the original sentence were 'I have been tired'.",
         topic: "Grammar — reported speech",
         difficulty: "Intermediate",
@@ -419,10 +425,10 @@ const EXAM = {
         source: "practice"
       },
       {
-        q: "Choose the correct phrasal verb: 'The outdoor concert was ___ because of heavy rain.'",
-        options: ["put off", "called off", "taken off", "set off"],
-        answer: 1,
-        explanation: "'Call off' means to cancel an event, so 'was called off' fits a concert cancelled by rain. 'Put off' means to postpone, 'take off' refers to a plane departing (or removing clothing), and 'set off' means to begin a journey or trigger something. Phrasal verbs are tested through context, not literal meaning.",
+        q: "Choose the correct phrasal verb: 'The outdoor concert was ___ because of heavy rain, so it never took place.'",
+        options: ["put off", "set off", "taken off", "called off"],
+        answer: 3,
+        explanation: "'Call off' means to cancel an event, so 'was called off' fits a concert cancelled by rain that never took place. 'Put off' means to postpone, which would suggest a later date rather than cancellation. 'Take off' refers to a plane departing (or removing clothing), and 'set off' means to begin a journey or trigger something.",
         topic: "Vocabulary — phrasal verbs",
         difficulty: "Intermediate",
         source: "practice"
@@ -438,8 +444,8 @@ const EXAM = {
       },
       {
         q: "Choose the best word: 'The new tax was met with widespread ___ because farmers feared higher costs.'",
-        options: ["acclaim", "opposition", "approval", "enthusiasm"],
-        answer: 1,
+        options: ["acclaim", "enthusiasm", "approval", "opposition"],
+        answer: 3,
         explanation: "The clue 'feared higher costs' signals a negative reaction, so 'opposition' is the only logical choice. 'Acclaim', 'approval' and 'enthusiasm' are all positive and contradict the reason given. Use the surrounding context rather than a word's general tone in cloze items.",
         topic: "Vocabulary — context and cloze",
         difficulty: "Advanced",
@@ -526,8 +532,8 @@ const EXAM = {
       },
       {
         q: "A car starts from rest and accelerates uniformly at 2 m/s² for 5 seconds. Its final velocity is:",
-        options: ["7 m/s", "10 m/s", "12 m/s", "2.5 m/s"],
-        answer: 1,
+        options: ["10 m/s", "7 m/s", "12 m/s", "2.5 m/s"],
+        answer: 0,
         explanation: "Use v = u + at with u = 0 because it starts from rest: v = 0 + 2 × 5 = 10 m/s. Choosing the SUVAT equation that does not involve displacement avoids unnecessary work.",
         topic: "Mechanics — kinematics",
         difficulty: "Intermediate",
@@ -535,8 +541,8 @@ const EXAM = {
       },
       {
         q: "The kinetic energy of an object of mass 2 kg moving at 3 m/s is (KE = ½mv²):",
-        options: ["6 J", "9 J", "18 J", "12 J"],
-        answer: 1,
+        options: ["9 J", "6 J", "18 J", "12 J"],
+        answer: 0,
         explanation: "KE = ½ × 2 × 3² = 9 J. The velocity is squared but the mass is not, and the factor ½ must be included. The momentum of the same object is 6 kg·m/s — a different quantity, which is why 6 J is a distractor.",
         topic: "Mechanics — energy",
         difficulty: "Intermediate",
@@ -580,8 +586,8 @@ const EXAM = {
       },
       {
         q: "A stone is dropped from rest from a height of 20 m. Taking g = 10 m/s² and ignoring air resistance, the time to reach the ground is:",
-        options: ["1 s", "2 s", "4 s", "20 s"],
-        answer: 1,
+        options: ["2 s", "1 s", "4 s", "20 s"],
+        answer: 0,
         explanation: "For a drop from rest, s = ½gt². With s = 20 m and g = 10 m/s²: 20 = 5t², so t² = 4 and t = 2 s. In the absence of air resistance the mass does not affect the fall time — a point often tested.",
         topic: "Mechanics — free fall",
         difficulty: "Intermediate",
@@ -589,8 +595,8 @@ const EXAM = {
       },
       {
         q: "A 1000 kg car moving at 20 m/s is brought to rest in 5 s. The magnitude of the average braking force is:",
-        options: ["400 N", "4,000 N", "20,000 N", "100,000 N"],
-        answer: 1,
+        options: ["400 N", "100,000 N", "20,000 N", "4,000 N"],
+        answer: 3,
         explanation: "First find the acceleration: a = (v − u)/t = (0 − 20)/5 = −4 m/s², where the minus sign indicates deceleration. Then F = ma = 1,000 × (−4) = −4,000 N, so the magnitude of the braking force is 4,000 N.",
         topic: "Mechanics — Newton's second law",
         difficulty: "Intermediate",
@@ -598,8 +604,8 @@ const EXAM = {
       },
       {
         q: "A 2 kg body is projected vertically upward at 20 m/s. Taking g = 10 m/s², the maximum height reached is:",
-        options: ["10 m", "20 m", "40 m", "100 m"],
-        answer: 1,
+        options: ["10 m", "100 m", "40 m", "20 m"],
+        answer: 3,
         explanation: "At the highest point the velocity is zero. Taking upward as positive, use v² = u² − 2gh: 0 = 20² − 2(10)h, so 20h = 400 and h = 20 m. Treating g as negative while also subtracting is the usual cause of a wrong sign here.",
         topic: "Mechanics — vertical motion",
         difficulty: "Advanced",
@@ -607,8 +613,8 @@ const EXAM = {
       },
       {
         q: "A body covers 12 m in the third second and 20 m in the fifth second of its motion. Its uniform acceleration is:",
-        options: ["2 m/s²", "4 m/s²", "8 m/s²", "10 m/s²"],
-        answer: 1,
+        options: ["2 m/s²", "10 m/s²", "8 m/s²", "4 m/s²"],
+        answer: 3,
         explanation: "Distance in the nth second is sₙ = u + a(n − ½). So s₃ = u + 2.5a = 12 and s₅ = u + 4.5a = 20. Subtracting gives 2a = 8, hence a = 4 m/s² (and u = 2 m/s). The difference between distances in seconds three apart equals a × 3.",
         topic: "Mechanics — kinematics",
         difficulty: "Advanced",
@@ -616,8 +622,8 @@ const EXAM = {
       },
       {
         q: "A 6 Ω resistor and a 3 Ω resistor are connected in parallel. Their equivalent resistance is:",
-        options: ["9 Ω", "2 Ω", "4.5 Ω", "18 Ω"],
-        answer: 1,
+        options: ["9 Ω", "18 Ω", "4.5 Ω", "2 Ω"],
+        answer: 3,
         explanation: "For parallel resistors, 1/R = 1/6 + 1/3 = 1/6 + 2/6 = 3/6 = 1/2, so R = 2 Ω. The answer must be smaller than the smaller resistor (3 Ω), which is a useful sanity check; 9 Ω would be the series result.",
         topic: "Electricity — parallel circuits",
         difficulty: "Advanced",
@@ -634,7 +640,7 @@ const EXAM = {
         q: "The pH of a 0.001 M solution of hydrochloric acid (HCl) is:",
         options: ["1", "3", "11", "4"],
         answer: 1,
-        explanation: "HCl is a strong acid and dissociates completely, so [H⁺] = 0.001 M = 10⁻³ M. Then pH = −log[H⁺] = 3. Options 1 and 4 come from miscounting decimal places; write the concentration in standard form before taking the logarithm.",
+        explanation: "HCl is a strong acid and dissociates completely, so [H⁺] = 0.001 M = 10⁻³ M. Then pH = −log[H⁺] = 3. The values 1 and 4 come from miscounting decimal places; write the concentration in standard form before taking the logarithm.",
         topic: "Acids and bases — pH",
         difficulty: "Foundation",
         source: "practice"
@@ -695,8 +701,8 @@ const EXAM = {
       },
       {
         q: "The balanced equation for the complete combustion of methane is:",
-        options: ["CH₄ + O₂ → CO₂ + H₂O", "CH₄ + 2O₂ → CO₂ + 2H₂O", "CH₄ + O₂ → CO + H₂O", "2CH₄ + O₂ → 2CO₂ + H₂"],
-        answer: 1,
+        options: ["CH₄ + 2O₂ → CO₂ + 2H₂O", "CH₄ + O₂ → CO₂ + H₂O", "CH₄ + O₂ → CO + H₂O", "2CH₄ + O₂ → 2CO₂ + H₂"],
+        answer: 0,
         explanation: "Balance carbon first (one on each side), then hydrogen (four H atoms on the left require 2H₂O), then oxygen: 2 O in CO₂ plus 2 O in 2H₂O gives four O atoms, so 2O₂ is needed. The final CH₄ + 2O₂ → CO₂ + 2H₂O checks every atom.",
         topic: "Chemical equations",
         difficulty: "Intermediate",
@@ -704,8 +710,8 @@ const EXAM = {
       },
       {
         q: "The element with atomic number 11 is:",
-        options: ["Magnesium", "Sodium", "Aluminium", "Potassium"],
-        answer: 1,
+        options: ["Sodium", "Magnesium", "Aluminium", "Potassium"],
+        answer: 0,
         explanation: "Sodium (Na) has atomic number 11; magnesium is 12, aluminium 13 and potassium 19. Sodium is a Group 1 alkali metal, which explains why it forms Na⁺ ions so readily.",
         topic: "Atomic structure",
         difficulty: "Intermediate",
@@ -722,8 +728,8 @@ const EXAM = {
       },
       {
         q: "The only metal that is liquid at room temperature is:",
-        options: ["Iron", "Mercury", "Aluminium", "Copper"],
-        answer: 1,
+        options: ["Iron", "Aluminium", "Mercury", "Copper"],
+        answer: 2,
         explanation: "Mercury (Hg) melts at about −39 °C, so it is liquid at room temperature; that is why it was used in thermometers and barometers. Bromine, not a metal, is the only non-metal that is liquid at room temperature.",
         topic: "Elements and their properties",
         difficulty: "Intermediate",
@@ -731,8 +737,8 @@ const EXAM = {
       },
       {
         q: "The chemical bond in sodium chloride (NaCl) is:",
-        options: ["covalent", "ionic", "metallic", "hydrogen"],
-        answer: 1,
+        options: ["covalent", "metallic", "ionic", "hydrogen"],
+        answer: 2,
         explanation: "Sodium donates one electron to chlorine, forming Na⁺ and Cl⁻; the electrostatic attraction between these oppositely charged ions is an ionic bond. Covalent bonds involve shared electrons, as in water, while metallic bonding involves delocalised electrons.",
         topic: "Chemical bonding",
         difficulty: "Intermediate",
@@ -740,8 +746,8 @@ const EXAM = {
       },
       {
         q: "The oxidation state of sulfur in H₂SO₄ is:",
-        options: ["+4", "+6", "−2", "+2"],
-        answer: 1,
+        options: ["+4", "+2", "−2", "+6"],
+        answer: 3,
         explanation: "Let sulfur's oxidation state be x: 2(+1) + x + 4(−2) = 0, so 2 + x − 8 = 0 and x = +6. Hydrogen is usually +1 and oxygen −2 in compounds, and the states must sum to the overall charge, zero here.",
         topic: "Oxidation states",
         difficulty: "Intermediate",
@@ -749,8 +755,8 @@ const EXAM = {
       },
       {
         q: "The number of moles in 36 g of water (M = 18 g/mol) is:",
-        options: ["0.5 mol", "2 mol", "18 mol", "36 mol"],
-        answer: 1,
+        options: ["0.5 mol", "36 mol", "18 mol", "2 mol"],
+        answer: 3,
         explanation: "Number of moles = mass ÷ molar mass = 36 g ÷ 18 g/mol = 2 mol. Checking the units confirms the operation: g ÷ (g/mol) gives mol. Dividing the other way round would give the nonsensical unit mol/g.",
         topic: "The mole — calculations",
         difficulty: "Intermediate",
@@ -767,8 +773,8 @@ const EXAM = {
       },
       {
         q: "What volume of 2 M HCl must be diluted with water to prepare 500 mL of 0.1 M HCl?",
-        options: ["5 mL", "25 mL", "50 mL", "100 mL"],
-        answer: 1,
+        options: ["5 mL", "100 mL", "50 mL", "25 mL"],
+        answer: 3,
         explanation: "Dilution conserves moles of solute, so M₁V₁ = M₂V₂: (2 M)V₁ = (0.1 M)(500 mL), giving V₁ = 50/2 = 25 mL. Volumes can remain in millilitres because they appear on both sides of the equation; the only change is the added water.",
         topic: "Solutions — dilution",
         difficulty: "Advanced",
@@ -776,8 +782,8 @@ const EXAM = {
       },
       {
         q: "The IUPAC name of CH₃CH₂CH₂OH is:",
-        options: ["propan-2-ol", "propan-1-ol", "butan-1-ol", "ethanol"],
-        answer: 1,
+        options: ["propan-2-ol", "ethanol", "butan-1-ol", "propan-1-ol"],
+        answer: 3,
         explanation: "The chain has three carbon atoms, so the parent is propane, and the −OH group is attached to the first carbon, giving propan-1-ol. Propan-2-ol would be CH₃CH(OH)CH₃ with the hydroxyl on the middle carbon. Always number from the end nearest the functional group.",
         topic: "Organic chemistry — nomenclature",
         difficulty: "Advanced",
@@ -864,8 +870,8 @@ const EXAM = {
       },
       {
         q: "Photosynthesis in plant cells takes place mainly in the:",
-        options: ["mitochondria", "chloroplasts", "nucleus", "vacuoles"],
-        answer: 1,
+        options: ["chloroplasts", "mitochondria", "nucleus", "vacuoles"],
+        answer: 0,
         explanation: "Chloroplasts contain the green pigment chlorophyll, which absorbs the light energy used to build glucose. Mitochondria carry out respiration instead — mixing up these two organelles is one of the most common biology errors.",
         topic: "Cell organelles",
         difficulty: "Intermediate",
@@ -873,8 +879,8 @@ const EXAM = {
       },
       {
         q: "The largest organ of the human body is the:",
-        options: ["liver", "skin", "brain", "heart"],
-        answer: 1,
+        options: ["skin", "liver", "brain", "heart"],
+        answer: 0,
         explanation: "The skin is the largest organ by both surface area and mass, forming a barrier against pathogens and helping regulate body temperature. The liver is the largest internal organ, which is why it is a tempting distractor.",
         topic: "Human anatomy",
         difficulty: "Intermediate",
@@ -882,8 +888,8 @@ const EXAM = {
       },
       {
         q: "The molecule that carries genetic information in most living organisms is:",
-        options: ["protein", "DNA", "RNA only", "ATP"],
-        answer: 1,
+        options: ["protein", "RNA only", "DNA", "ATP"],
+        answer: 2,
         explanation: "DNA (deoxyribonucleic acid) stores hereditary instructions in genes. RNA transmits and helps express that information, proteins carry out most cell functions, and ATP is the immediate energy currency — none of them is the main long-term genetic store.",
         topic: "Genetics — genetic material",
         difficulty: "Intermediate",
@@ -891,8 +897,8 @@ const EXAM = {
       },
       {
         q: "The male sex hormone responsible for the development of male secondary sexual characteristics is:",
-        options: ["oestrogen", "testosterone", "insulin", "thyroxine"],
-        answer: 1,
+        options: ["oestrogen", "thyroxine", "insulin", "testosterone"],
+        answer: 3,
         explanation: "Testosterone is produced mainly by the testes and drives the changes of male puberty, such as deepening of the voice and growth of facial hair. Oestrogen is the principal female hormone, insulin regulates blood glucose, and thyroxine controls metabolic rate.",
         topic: "Hormones",
         difficulty: "Intermediate",
@@ -900,8 +906,8 @@ const EXAM = {
       },
       {
         q: "In humans, the process of breathing out is called:",
-        options: ["inhalation", "exhalation", "respiration only", "digestion"],
-        answer: 1,
+        options: ["inhalation", "digestion", "respiration only", "exhalation"],
+        answer: 3,
         explanation: "Exhalation is breathing out, expelling air rich in carbon dioxide; inhalation is breathing in. Respiration is the broader cellular process in which glucose is broken down to release energy, so it is not a synonym for breathing out.",
         topic: "Human physiology — breathing",
         difficulty: "Intermediate",
@@ -909,8 +915,8 @@ const EXAM = {
       },
       {
         q: "Which part of the brain co-ordinates balance and fine movement?",
-        options: ["cerebrum", "cerebellum", "medulla oblongata", "hypothalamus"],
-        answer: 1,
+        options: ["cerebrum", "hypothalamus", "medulla oblongata", "cerebellum"],
+        answer: 3,
         explanation: "The cerebellum fine-tunes posture, balance and co-ordinated movement. The cerebrum handles conscious thought and voluntary action, the medulla controls vital involuntary functions such as breathing and heart rate, and the hypothalamus regulates homeostasis such as temperature.",
         topic: "Human physiology — nervous system",
         difficulty: "Intermediate",
@@ -936,8 +942,8 @@ const EXAM = {
       },
       {
         q: "Which hormone lowers blood glucose by promoting its uptake into cells and its storage as glycogen?",
-        options: ["glucagon", "insulin", "adrenaline", "thyroxine"],
-        answer: 1,
+        options: ["glucagon", "thyroxine", "adrenaline", "insulin"],
+        answer: 3,
         explanation: "Insulin, secreted by the pancreas, lowers blood glucose by increasing uptake into cells and conversion of glucose to glycogen in the liver and muscles. Glucagon has the opposite effect, raising glucose by breaking down glycogen; adrenaline also raises glucose during 'fight or flight'.",
         topic: "Hormones — glucose regulation",
         difficulty: "Advanced",
@@ -1006,8 +1012,8 @@ const EXAM = {
       },
       {
         q: "'Demand' in economics refers to:",
-        options: ["the amount sellers want to sell", "the desire and ability to buy a good at various prices", "the total production of a country", "government spending plans"],
-        answer: 1,
+        options: ["the desire and ability to buy a good at various prices", "the amount sellers want to sell", "the total production of a country", "government spending plans"],
+        answer: 0,
         explanation: "Demand requires both willingness and the ability to pay, and it is expressed as a schedule of quantities at different prices. A mere want without purchasing power is not effective demand; the amount sellers wish to sell is supply.",
         topic: "Demand",
         difficulty: "Intermediate",
@@ -1015,8 +1021,8 @@ const EXAM = {
       },
       {
         q: "If a country's exports exceed its imports, its balance of trade is in:",
-        options: ["deficit", "surplus", "equilibrium", "recession"],
-        answer: 1,
+        options: ["deficit", "equilibrium", "surplus", "recession"],
+        answer: 2,
         explanation: "Exports greater than imports give a trade surplus, meaning the country earns more from trade than it spends abroad. Imports greater than exports give a deficit, and a recession is a general downturn in economic activity, not a trade balance.",
         topic: "International trade",
         difficulty: "Intermediate",
@@ -1042,8 +1048,8 @@ const EXAM = {
       },
       {
         q: "When the price of a substitute good rises, the demand for the original good will:",
-        options: ["decrease", "increase", "stay unchanged", "become zero"],
-        answer: 1,
+        options: ["decrease", "stay unchanged", "increase", "become zero"],
+        answer: 2,
         explanation: "Substitutes satisfy similar needs, so if the price of one rises, consumers switch towards the other and demand for it increases. This is a shift of the whole demand curve, unlike a change in the good's own price, which causes movement along the curve.",
         topic: "Demand — determinants",
         difficulty: "Intermediate",
@@ -1051,8 +1057,8 @@ const EXAM = {
       },
       {
         q: "If the price elasticity of demand for a good is greater than 1, demand is described as:",
-        options: ["inelastic", "elastic", "unitary", "perfectly inelastic"],
-        answer: 1,
+        options: ["inelastic", "unitary", "elastic", "perfectly inelastic"],
+        answer: 2,
         explanation: "Elasticity greater than 1 means the percentage change in quantity demanded exceeds the percentage change in price, so demand is elastic. Less than 1 is inelastic, exactly 1 is unitary elasticity, and zero would be perfectly inelastic.",
         topic: "Elasticity",
         difficulty: "Intermediate",
@@ -1060,8 +1066,8 @@ const EXAM = {
       },
       {
         q: "A firm's total cost at an output of 10 units is Birr 200, and its fixed cost is Birr 50. Its average variable cost is:",
-        options: ["Birr 5", "Birr 15", "Birr 20", "Birr 25"],
-        answer: 1,
+        options: ["Birr 5", "Birr 25", "Birr 20", "Birr 15"],
+        answer: 3,
         explanation: "Variable cost = total cost − fixed cost = 200 − 50 = Birr 150. Average variable cost = 150 ÷ 10 = Birr 15. Dividing total cost by output (20) would give average total cost, which includes the fixed cost per unit.",
         topic: "Costs of production",
         difficulty: "Advanced",
@@ -1069,8 +1075,8 @@ const EXAM = {
       },
       {
         q: "If a country's currency depreciates, its exports are likely to become:",
-        options: ["more expensive for foreign buyers", "cheaper for foreign buyers", "unchanged in foreign markets", "impossible to sell"],
-        answer: 1,
+        options: ["more expensive for foreign buyers", "impossible to sell", "unchanged in foreign markets", "cheaper for foreign buyers"],
+        answer: 3,
         explanation: "A depreciation reduces the foreign-currency price of a country's exports, making them more competitive abroad and likely increasing export demand. Imports become more expensive for domestic buyers, which is the other half of the effect.",
         topic: "Exchange rates",
         difficulty: "Advanced",
@@ -1078,8 +1084,8 @@ const EXAM = {
       },
       {
         q: "A good for which demand falls when consumers' income rises is called a:",
-        options: ["normal good", "inferior good", "luxury good", "public good"],
-        answer: 1,
+        options: ["normal good", "public good", "luxury good", "inferior good"],
+        answer: 3,
         explanation: "An inferior good has a negative income elasticity of demand: as income rises, buyers switch to better alternatives and demand falls. Normal goods see demand rise with income, and luxuries rise more than proportionally. 'Public good' is a category about non-excludability and non-rivalry, not income.",
         topic: "Elasticity — income",
         difficulty: "Advanced",
@@ -1087,8 +1093,8 @@ const EXAM = {
       },
       {
         q: "In a command (planned) economy, resource allocation is determined mainly by:",
-        options: ["consumer spending", "central government planning", "international markets", "random choice"],
-        answer: 1,
+        options: ["consumer spending", "random choice", "international markets", "central government planning"],
+        answer: 3,
         explanation: "In a command economy the government or central planning authority decides what, how and for whom to produce. In a market economy those decisions come from price signals generated by consumers and producers; most real economies are mixed.",
         topic: "Economic systems",
         difficulty: "Advanced",
@@ -1184,8 +1190,8 @@ const EXAM = {
       },
       {
         q: "Weather differs from climate in that weather describes:",
-        options: ["long-term average conditions", "short-term atmospheric conditions", "global temperature trends only", "seasonal rainfall only"],
-        answer: 1,
+        options: ["short-term atmospheric conditions", "long-term average conditions", "global temperature trends only", "seasonal rainfall only"],
+        answer: 0,
         explanation: "Weather is the day-to-day state of the atmosphere — today's rain or sunshine. Climate is the average of such conditions over a long period, conventionally about 30 years. The distinction is timescale, not location.",
         topic: "Weather and climate",
         difficulty: "Intermediate",
@@ -1220,8 +1226,8 @@ const EXAM = {
       },
       {
         q: "On a topographic map, contour lines that are very close together indicate:",
-        options: ["a gentle slope", "a steep slope", "a flat plain", "a permanent lake"],
-        answer: 1,
+        options: ["a gentle slope", "a permanent lake", "a flat plain", "a steep slope"],
+        answer: 3,
         explanation: "Contours join points of equal height. When they are close together, height changes rapidly over a short horizontal distance, which means a steep slope. Widely spaced contours indicate a gentle slope.",
         topic: "Map work — contours",
         difficulty: "Advanced",
@@ -1229,8 +1235,8 @@ const EXAM = {
       },
       {
         q: "The deepest ocean trenches are formed at which type of plate boundary?",
-        options: ["divergent", "transform", "convergent (subduction)", "passive margin"],
-        answer: 2,
+        options: ["divergent", "transform", "passive margin", "convergent (subduction)"],
+        answer: 3,
         explanation: "At a convergent boundary where a dense oceanic plate subducts beneath another plate, the sinking slab creates a deep trench, often with a volcanic arc nearby. Divergent boundaries create ridges, and transform boundaries create faults rather than trenches.",
         topic: "Plate tectonics",
         difficulty: "Advanced",
@@ -1238,8 +1244,8 @@ const EXAM = {
       },
       {
         q: "The greenhouse effect is mainly caused by:",
-        options: ["oxygen reflecting sunlight", "greenhouse gases absorbing outgoing long-wave radiation", "clouds blocking all sunlight", "the Earth's magnetic field"],
-        answer: 1,
+        options: ["oxygen reflecting sunlight", "the Earth's magnetic field", "clouds blocking all sunlight", "greenhouse gases absorbing outgoing long-wave radiation"],
+        answer: 3,
         explanation: "Gases such as carbon dioxide, methane and water vapour allow short-wave solar radiation in but absorb the longer-wave radiation emitted by the Earth's surface, re-radiating some of it downwards. This natural process warms the surface; adding more of these gases intensifies it.",
         topic: "Atmosphere and climate change",
         difficulty: "Advanced",
@@ -1262,10 +1268,10 @@ const EXAM = {
         source: "practice"
       },
       {
-        q: "Ethiopia's current constitution was adopted in:",
+        q: "Ethiopia's current constitution came into force in:",
         options: ["1974", "1991", "1995", "2005"],
         answer: 2,
-        explanation: "The Constitution of the Federal Democratic Republic of Ethiopia was adopted in 1995 and came into force that year, establishing a federal parliamentary republic. 1974 marks the Derg takeover and 1991 the end of Derg rule.",
+        explanation: "The Constitution of the Federal Democratic Republic of Ethiopia was adopted on 8 December 1994 and came into force on 21 August 1995, establishing a federal parliamentary republic. 1974 marks the Derg takeover and 1991 the end of Derg rule.",
         topic: "The Constitution",
         difficulty: "Foundation",
         source: "practice"
@@ -1290,8 +1296,8 @@ const EXAM = {
       },
       {
         q: "The United Nations (UN) was founded in:",
-        options: ["1919", "1945", "1950", "1960"],
-        answer: 1,
+        options: ["1919", "1960", "1950", "1945"],
+        answer: 3,
         explanation: "The UN was established in 1945 after the Second World War to promote peace, security and co-operation. Its predecessor, the League of Nations, was created in 1919 after the First World War and proved ineffective.",
         topic: "International organisations",
         difficulty: "Foundation",
@@ -1335,18 +1341,18 @@ const EXAM = {
       },
       {
         q: "A constitution primarily serves to:",
-        options: ["raise taxes", "limit government power and protect citizens' rights", "appoint regional presidents", "control the exchange rate"],
-        answer: 1,
+        options: ["raise taxes", "control the exchange rate", "appoint regional presidents", "limit government power and protect citizens' rights"],
+        answer: 3,
         explanation: "A constitution sets the framework of government, defines the powers of its institutions and protects individual rights. In doing so it places limits on rulers; taxation and exchange-rate policy are ordinary government functions, not the purpose of a constitution.",
         topic: "The Constitution",
         difficulty: "Intermediate",
         source: "practice"
       },
       {
-        q: "Ethiopia is divided into how many regional states?",
-        options: ["5", "7", "9", "12"],
-        answer: 2,
-        explanation: "Ethiopia has nine regional states — Tigray, Afar, Amhara, Oromia, Somali, Benishangul-Gumuz, Southern Nations, Gambela and Harari — plus two chartered cities, Addis Ababa and Dire Dawa, which are administratively separate.",
+        q: "Ethiopia is currently divided into how many regional states?",
+        options: ["9", "10", "11", "12"],
+        answer: 3,
+        explanation: "Ethiopia currently has 12 regional states: Tigray, Afar, Amhara, Oromia, Somali, Benishangul-Gumuz, Gambela, Harari, Sidama, South West Ethiopia Peoples' Region, South Ethiopia and Central Ethiopia. There are also two chartered cities, Addis Ababa and Dire Dawa. Older answer keys often say nine because Sidama, South West Ethiopia, South Ethiopia and Central Ethiopia were created after 2019.",
         topic: "Federalism",
         difficulty: "Intermediate",
         source: "practice"
@@ -1362,8 +1368,8 @@ const EXAM = {
       },
       {
         q: "The principle of the rule of law means that:",
-        options: ["the president may rule by decree", "government and citizens are accountable to laws that are fairly applied", "only judges must obey the law", "laws apply only to ordinary citizens"],
-        answer: 1,
+        options: ["the president may rule by decree", "only judges must obey the law", "government and citizens are accountable to laws that are fairly applied", "laws apply only to ordinary citizens"],
+        answer: 2,
         explanation: "Under the rule of law, no person or institution is above the law: power is exercised according to published rules that are applied impartially, including to those who govern. It is the opposite of arbitrary rule by decree.",
         topic: "Constitutional principles",
         difficulty: "Advanced",
@@ -1380,11 +1386,65 @@ const EXAM = {
       },
       {
         q: "Judicial independence means that:",
-        options: ["courts decide cases without improper interference from other branches", "judges are elected by parliament each year", "courts report to the executive", "there is only one court in the country"],
-        answer: 0,
+        options: ["there is only one court in the country", "judges are elected by parliament each year", "courts report to the executive", "courts decide cases without improper interference from other branches"],
+        answer: 3,
         explanation: "Judicial independence requires that courts decide cases on the law and evidence without pressure from the executive or legislature. It protects fair trials and the enforcement of constitutional limits on government power.",
         topic: "Judiciary",
         difficulty: "Advanced",
+        source: "practice"
+      },
+      {
+        q: "Which federal body represents the nations, nationalities and peoples of Ethiopia and has the power to interpret the Constitution?",
+        options: ["House of Peoples' Representatives", "House of Federation", "Council of Ministers", "Federal Supreme Court"],
+        answer: 1,
+        explanation: "The House of Federation is the upper house of Ethiopia's federal parliament. It represents the nations, nationalities and peoples through representatives of the regional states and is empowered by the Constitution to interpret it. The House of Peoples' Representatives is the lower house that passes federal legislation, the Council of Ministers forms the executive, and the Federal Supreme Court is the highest court of appeal.",
+        topic: "Legislature",
+        difficulty: "Intermediate",
+        source: "practice"
+      },
+      {
+        q: "The African Union (AU), which replaced the Organisation of African Unity in 2002, has its headquarters in:",
+        options: ["Addis Ababa, Ethiopia", "Nairobi, Kenya", "Cairo, Egypt", "Abuja, Nigeria"],
+        answer: 0,
+        explanation: "The African Union is headquartered in Addis Ababa, Ethiopia. It was launched in 2002 in Durban, South Africa, to replace the Organisation of African Unity (founded in 1963 in Addis Ababa), with the aim of promoting unity, peace, security and economic integration across the continent.",
+        topic: "International organisations",
+        difficulty: "Foundation",
+        source: "practice"
+      },
+      {
+        q: "The Universal Declaration of Human Rights (UDHR) was adopted by the United Nations in:",
+        options: ["1945", "1989", "1948", "1966"],
+        answer: 2,
+        explanation: "The UN General Assembly adopted the Universal Declaration of Human Rights on 10 December 1948. It sets out basic civil, political, economic, social and cultural rights and is the foundation of modern human-rights law. The UN itself was founded in 1945, and the two main human-rights covenants followed in 1966.",
+        topic: "Rights and freedoms",
+        difficulty: "Foundation",
+        source: "practice"
+      },
+      {
+        q: "Sustainable development is best defined as development that:",
+        options: ["halts all industrial production to conserve natural resources", "maximises economic growth regardless of environmental damage", "protects national parks while ignoring the needs of local communities", "meets present needs without compromising the ability of future generations to meet their own needs"],
+        answer: 3,
+        explanation: "The widely used definition comes from the 1987 Brundtland Report, Our Common Future: sustainable development meets the needs of the present without compromising the ability of future generations to meet their own needs. It balances economic, social and environmental goals; it does not mean zero growth or protecting nature while ignoring people.",
+        topic: "Sustainable development",
+        difficulty: "Intermediate",
+        source: "practice"
+      },
+      {
+        q: "Which of the following is an example of a civic responsibility that accompanies citizens' rights?",
+        options: ["avoiding community meetings and public debate", "obeying the law and paying taxes", "leaving all public decisions to government officials", "choosing a career only to become wealthy"],
+        answer: 1,
+        explanation: "In a democracy, rights and responsibilities are linked. Citizens have rights such as voting, expression and education, and they also have responsibilities such as obeying the law, paying taxes, respecting the rights of others and taking part in community affairs. Democratic participation does not end at election day or belong only to officials.",
+        topic: "Rights and responsibilities",
+        difficulty: "Foundation",
+        source: "practice"
+      },
+      {
+        q: "A public official who demands a bribe to provide a service that is his or her duty is committing:",
+        options: ["civic participation", "accountability", "transparency", "corruption"],
+        answer: 3,
+        explanation: "Corruption is the abuse of entrusted public power or office for private gain, including bribery, embezzlement and nepotism. Asking for a bribe breaks the rule of law and undermines trust in public institutions. Accountability, transparency and civic participation are principles and practices that help prevent corruption.",
+        topic: "Accountability and integrity",
+        difficulty: "Foundation",
         source: "practice"
       }
     ]
@@ -1468,8 +1528,8 @@ const EXAM = {
       },
       {
         q: "Complete the analogy: Doctor : Hospital :: Teacher : ?",
-        options: ["Student", "School", "Classroom", "Book"],
-        answer: 1,
+        options: ["School", "Student", "Classroom", "Book"],
+        answer: 0,
         explanation: "A doctor typically works in a hospital; a teacher typically works in a school. The relationship is person to usual place of work. A classroom is a room within the workplace and is too narrow an analogue for 'hospital'.",
         topic: "Analogies",
         difficulty: "Intermediate",
@@ -1477,8 +1537,8 @@ const EXAM = {
       },
       {
         q: "If CAT is coded as DBU by shifting each letter one step forward, how is DOG coded?",
-        options: ["ENH", "DPI", "EPH", "FOH"],
-        answer: 2,
+        options: ["EPH", "DPI", "ENH", "FOH"],
+        answer: 0,
         explanation: "Shift each letter one place forward in the alphabet: D → E, O → P, G → H, giving EPH. Write the letters out and transform them one at a time rather than trying to do the whole word mentally.",
         topic: "Coding and decoding",
         difficulty: "Intermediate",
@@ -1495,8 +1555,8 @@ const EXAM = {
       },
       {
         q: "Complete the series: 3, 6, 12, 24, …",
-        options: ["30", "36", "48", "42"],
-        answer: 2,
+        options: ["30", "36", "42", "48"],
+        answer: 3,
         explanation: "Each term is double the previous one, so the next term is 24 × 2 = 48. A geometric sequence multiplies by a constant ratio, whereas an arithmetic sequence adds a constant difference.",
         topic: "Number series",
         difficulty: "Intermediate",
@@ -1504,8 +1564,8 @@ const EXAM = {
       },
       {
         q: "Which number is the odd one out: 11, 13, 15, 17?",
-        options: ["11", "13", "15", "17"],
-        answer: 2,
+        options: ["11", "13", "17", "15"],
+        answer: 3,
         explanation: "15 is not prime because 15 = 3 × 5, while 11, 13 and 17 each have exactly two factors, 1 and themselves. Testing divisibility by small primes is the quickest route in number-based odd-one-out items.",
         topic: "Odd one out",
         difficulty: "Intermediate",
@@ -1513,8 +1573,8 @@ const EXAM = {
       },
       {
         q: "If 5 machines make 10 widgets in 2 hours, how many widgets will 8 machines make in 3 hours at the same rate?",
-        options: ["12", "18", "24", "30"],
-        answer: 2,
+        options: ["12", "18", "30", "24"],
+        answer: 3,
         explanation: "Five machines make 10 widgets in 2 hours, so their combined rate is 5 widgets per hour and one machine makes 1 widget per hour. Eight machines then produce 8 × 1 × 3 = 24 widgets in 3 hours. Find the per-unit rate first.",
         topic: "Work and rate problems",
         difficulty: "Advanced",
@@ -1619,8 +1679,8 @@ const EXAM = {
       },
       {
         q: "During the Italian occupation of 1936–1941, Ethiopian resistance was led by:",
-        options: ["the Derg", "Patriots (Arbegnoch) and Haile Selassie in exile", "Menelik II", "the Zagwe kings"],
-        answer: 1,
+        options: ["Patriots (Arbegnoch) and Haile Selassie in exile", "the Derg", "Menelik II", "the Zagwe kings"],
+        answer: 0,
         explanation: "After Italy's invasion, Haile Selassie went into exile and appealed to the League of Nations, while Ethiopian Patriots, known as Arbegnoch, waged a guerrilla campaign. British and Allied forces helped liberate the country in 1941.",
         topic: "Italian occupation",
         difficulty: "Intermediate",
@@ -1628,8 +1688,8 @@ const EXAM = {
       },
       {
         q: "The Ethiopian Student Movement of the 1960s and 1970s was significant because it:",
-        options: ["brought Haile Selassie to power", "challenged the feudal order and helped create the conditions for the 1974 revolution", "ended the Italian occupation", "drafted the 1995 constitution"],
-        answer: 1,
+        options: ["brought Haile Selassie to power", "ended the Italian occupation", "challenged the feudal order and helped create the conditions for the 1974 revolution", "drafted the 1995 constitution"],
+        answer: 2,
         explanation: "Student protests exposed the inequalities of the feudal system, radicalised a generation and contributed to the crisis that brought the Derg to power in 1974. The 1995 constitution came much later, after the Derg's fall.",
         topic: "The 1974 revolution",
         difficulty: "Intermediate",
@@ -1646,8 +1706,8 @@ const EXAM = {
       },
       {
         q: "Emperor Tewodros II died at:",
-        options: ["Adwa", "Magdala", "Axum", "Lalibela"],
-        answer: 1,
+        options: ["Adwa", "Axum", "Magdala", "Lalibela"],
+        answer: 2,
         explanation: "Tewodros II, who worked to reunify the Ethiopian highlands, died at Magdala in 1868 after a British expedition was sent to free hostages he had detained. Adwa is linked to Menelik II in 1896, not to Tewodros.",
         topic: "Pre-Menelik empire",
         difficulty: "Intermediate",
@@ -1655,8 +1715,8 @@ const EXAM = {
       },
       {
         q: "The victory at Adwa is important in African history mainly because it:",
-        options: ["opened Ethiopia to Italian settlement", "was a decisive defeat of a European colonial power that preserved African sovereignty", "created the modern Ethiopian army", "ended the slave trade in Africa"],
-        answer: 1,
+        options: ["opened Ethiopia to Italian settlement", "ended the slave trade in Africa", "created the modern Ethiopian army", "was a decisive defeat of a European colonial power that preserved African sovereignty"],
+        answer: 3,
         explanation: "At Adwa an African state decisively defeated a European imperial army at a time when much of the continent was being partitioned. It preserved Ethiopia's independence and became a symbol of anti-colonial resistance throughout Africa.",
         topic: "Menelik II and Adwa",
         difficulty: "Advanced",
@@ -1664,8 +1724,8 @@ const EXAM = {
       },
       {
         q: "The 1995 constitution established Ethiopia as a federal republic chiefly in order to:",
-        options: ["restore the monarchy", "accommodate the country's ethnic and regional diversity through self-government", "join the Italian colonial system", "abolish all regional boundaries"],
-        answer: 1,
+        options: ["restore the monarchy", "abolish all regional boundaries", "join the Italian colonial system", "accommodate the country's ethnic and regional diversity through self-government"],
+        answer: 3,
         explanation: "After the Derg's centralised rule, the 1995 constitution reorganised Ethiopia as a federation of regional states, giving them a measure of self-government and representation in the House of Federation. It did not restore the monarchy or retain colonial structures.",
         topic: "The 1995 federal order",
         difficulty: "Advanced",
@@ -6079,11 +6139,42 @@ const VERIFIED_PAST = {
     { q: "If y > 2. Compare the following two quantities X and Y whose information are given below. Quantity X: (3y − 2)/5 Quantity Y: y (1)", options: ["The relation cannot be determined with the information provided.", "The two quantities are equal.", "Quantity Y is greater than quantity X.", "Quantity X is greater than quantity Y."], answer: 2, explanation: "Comparing the two quantities, we test whether (3y − 2)/5 < y, which simplifies to 3y − 2 < 5y, that is −2 < 2y, or y > −1. Since y > 2, this inequality is always true, meaning Quantity Y is always greater.", topic: "Past paper 2012 — Aptitude", difficulty: "Advanced", difficultyEstimated: true, source: "verified-past", examYear: 2012, examRef: "Aptitude, 2012 E.C. — published paper · Q44", id: "past-2012-aptitude-44", questionNumber: 44, sourceUrl: "https://temari.et/exam-prep/papers/grade-12-aptitude-2012" },
   ],
 };
-// Registry metadata used by the app's technical-status panel.
-const QUESTION_BANK = {
-  version: 1,
-  subjects: Object.keys(EXAM),
-  totalQuestions: Object.values(EXAM).reduce((n, s) => n + s.questions.length, 0),
-  verifiedPastQuestions: Object.values(VERIFIED_PAST)
-    .reduce((n, list) => n + (list ? list.length : 0), 0)
-};
+// Registry metadata used by the app's technical-status panel and coverage notices.
+// coverage records practice and sourced-past availability per subject so gaps are
+// visible rather than hidden; a subject with 0 sourced past papers is marked
+// practice-only and still offers its original practice questions.
+const QUESTION_BANK = (() => {
+  const subjects = Object.keys(EXAM);
+  const practiceQuestions = subjects.reduce((n, key) => n + EXAM[key].questions.length, 0);
+  const verifiedPastQuestions = Object.values(VERIFIED_PAST)
+    .reduce((n, list) => n + (list ? list.length : 0), 0);
+  const coverage = {};
+  subjects.forEach(key => {
+    const practice = EXAM[key].questions.length;
+    const pastList = VERIFIED_PAST[key] || [];
+    const verifiedPast = pastList.length;
+    const sourcedPastYears = Array.from(new Set(
+      pastList.map(q => q.examYear).filter(Number.isInteger)
+    )).sort((a, b) => a - b);
+    const yearsLabel = sourcedPastYears.length > 1
+      ? sourcedPastYears[0] + '\u2013' + sourcedPastYears[sourcedPastYears.length - 1]
+      : String(sourcedPastYears[0]);
+    coverage[key] = {
+      practice,
+      verifiedPast,
+      sourcedPastYears,
+      coverageStatus: verifiedPast > 0 ? 'practice-and-sourced-past' : 'practice-only',
+      disclosure: verifiedPast > 0
+        ? 'Includes ' + verifiedPast + ' sourced past-paper questions (' + yearsLabel + ' E.C.) plus ' + practice + ' original practice questions.'
+        : 'No sourced past-paper questions yet. This subject is covered by ' + practice + ' original practice questions only.'
+    };
+  });
+  return {
+    version: 1,
+    subjects,
+    totalQuestions: practiceQuestions,
+    practiceQuestions,
+    verifiedPastQuestions,
+    coverage
+  };
+})();

@@ -6,11 +6,11 @@ Updated on 2026-12-20 from `questions.js` and the published answer keys on temar
 
 | | Count |
 | --- | ---: |
-| Original practice questions (written for this app) | 164 |
+| Original practice questions (written for this app) | 170 |
 | Past-paper questions sourced from published papers | 4380 |
-| **Total** | **4544** |
+| **Total** | **4550** |
 
-Past papers cover 9 subjects across 2010-2018 E.C.
+Past papers cover 9 subjects across 2010-2018 E.C. Civics & Government has no sourced past-paper questions yet; it is covered by original practice questions only, and that gap is exposed in `QUESTION_BANK.coverage`, the subject picker and the papers index.
 Every past-paper question carries its original paper number, the paper it came from and a link to that paper.
 
 ## Answer verification
@@ -53,7 +53,7 @@ every changed line was matched one-to-one against its repair record:
 | Duplicate ID / question number | 8 |
 
 An entry can have more than one field repaired, so the field counts add up to more than the 2417 entries.
-No answer index or option order was changed, and none of the 164 original practice questions were touched.
+That repair pass did not change any past-paper answer index or option order. The original practice questions were audited separately afterwards, as described under "Practice-bank review" below.
 
 - **Missing formulas and dropped glyphs.** Formulas and symbols lost by the original scrape were restored
   from the published PDF text layer and, where the text layer dropped or distorted a glyph, verified against
@@ -92,8 +92,27 @@ No answer index or option order was changed, and none of the 164 original practi
   `answer-verification.csv`.
 - Difficulty labels on past-paper questions are estimates made from the question and its
   explanation, not ratings taken from the papers.
-- The original 164 practice questions are written for this app. They are labelled
+- The original practice questions are written for this app. They are labelled
   separately from past-paper questions and are never presented as authentic exam questions.
+
+## Practice-bank review
+
+- All 164 original practice questions were audited answer by answer. Six further original
+  Civics & Government questions were added, covering the House of Federation, the African
+  Union, the Universal Declaration of Human Rights, sustainable development, civic
+  responsibilities and corruption, bringing the practice bank to 170 questions.
+- Two Civics items were corrected during the audit: the constitution question now asks when
+  the 1995 constitution came into force (adopted 8 December 1994, in force 21 August 1995),
+  and the regional-states question now reflects the current 12 regional states plus two
+  chartered cities. The English phrasal-verb item was tightened so "called off" (cancelled)
+  is unambiguous.
+- Practice option positions were rebalanced across A-D within every subject. Each subject
+  now differs by at most one question between the four letters, and every subject includes
+  at least three questions keyed to each letter. The correct option content was moved with
+  its key and verified item by item, so no explanation points at a letter position.
+- `QUESTION_BANK.coverage` records practice and sourced-past counts per subject.
+  Civics & Government is marked `practice-only` with 0 sourced past-paper questions, and
+  the app shows that disclosure in the subject picker and wizard instead of hiding it.
 
 ## Sources
 
@@ -103,10 +122,11 @@ variant of a paper (a booklet, round or stream), the link points at that variant
 
 ## Checks that run over the bank
 
-- `questions.js` is the canonical bank. The repaired bank parses cleanly and contains 4544 questions
-  (4380 past-paper + 164 practice); every past-paper ID is unique, every question has four non-empty options
-  and a valid answer index, and no answer index changed during the repairs. No private-use glyphs, replacement
-  characters or watermark tokens remain in the bank or generated pages.
+- `questions.js` is the canonical bank. The repaired bank parses cleanly and contains 4550 questions
+  (4380 past-paper + 170 practice); every past-paper ID is unique, every question has four non-empty options
+  and a valid answer index. Practice option positions are balanced within every subject and coverage metadata
+  marks Civics & Government as practice-only. No private-use glyphs, replacement characters or watermark tokens
+  remain in the bank or generated pages.
 - The staged repair payload was verified one-to-one: 2417 repair records matched 2417 changed bank lines,
   all 93 gap-audit IDs are present in the bank, and the four IDs with no repair record are unchanged from
   their previously verified state.

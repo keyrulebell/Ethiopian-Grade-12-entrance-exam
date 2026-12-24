@@ -113,9 +113,21 @@
       return h + ' h' + (rest ? ' ' + rest + ' min' : '');
     }
 
+    function safeGet(key, fallback) {
+      // Reading localStorage can itself throw when storage is blocked (private
+      // mode, embedded previews or restrictive browser policies).
+      try {
+        const value = localStorage.getItem(key);
+        return value === null || value === undefined ? (fallback === undefined ? null : fallback) : value;
+      } catch (e) {
+        return fallback === undefined ? null : fallback;
+      }
+    }
     function loadJSON(key, fallback) {
       try {
-        const v = JSON.parse(localStorage.getItem(key));
+        const raw = safeGet(key, null);
+        if (raw === null) return fallback;
+        const v = JSON.parse(raw);
         return v && typeof v === 'object' ? v : fallback;
       } catch (e) { return fallback; }
     }
@@ -125,20 +137,22 @@
       try { localStorage.setItem(key, value); } catch (e) { /* session-only */ }
     }
     function loadMode() {
-      const m = localStorage.getItem(MODE_KEY);
+      const m = safeGet(MODE_KEY);
       return MODES[m] ? m : 'practice';
     }
 
     let examMode = loadMode();
     let history = loadJSON(HISTORY_KEY, {});
+    normalizeHistory();
     let bestScores = loadJSON(SCORES_KEY, {});
     let trend = loadJSON(TREND_KEY, []);
     let resultHistory = loadJSON(RESULTS_KEY, []);
-    let feedbackCfg = ['mode', 'immediate', 'deferred'].includes(localStorage.getItem(FEEDBACK_KEY))
-      ? localStorage.getItem(FEEDBACK_KEY) : 'mode';
+    const savedFeedback = safeGet(FEEDBACK_KEY);
+    let feedbackCfg = ['mode', 'immediate', 'deferred'].includes(savedFeedback)
+      ? savedFeedback : 'mode';
     let storagePersistent = false;
-    let selectedStream = localStorage.getItem(STREAM_KEY) === 'social' ? 'social' : 'natural';
-    const storedYear = Number(localStorage.getItem(PRACTICE_YEAR_KEY));
+    let selectedStream = safeGet(STREAM_KEY) === 'social' ? 'social' : 'natural';
+    const storedYear = Number(safeGet(PRACTICE_YEAR_KEY, ''));
     let practiceYear = PRACTICE_YEARS.includes(storedYear) ? storedYear : FIRST_PRACTICE_YEAR;
     let formatCfg = loadJSON(CFG_KEY, { perSubject: 10, minutes: 1 });
     if (![5, 10, 'all'].includes(formatCfg.perSubject)) formatCfg.perSubject = 10;
@@ -153,34 +167,97 @@
       mode: 'practice', scope: 'full', questions: [], current: 0,
       score: 0, answered: new Set(), correctSet: new Set(), userAnswers: {},
       flagged: new Set(), timeLeft: 0, deadline: 0, timerId: null,
-      adaptive: null, submitted: false, reason: '', practiceYear: FIRST_PRACTICE_YEAR
+      adaptive: null, adaptiveStart: null, submitted: false, reason: '',
+      practiceYear: FIRST_PRACTICE_YEAR, warmup: false,
+      minutesPerQuestion: formatCfg.minutes || 1, feedback: feedbackCfg
     };
 
     function escHtml(s) {
       return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
     }
 
-    // ---------- Answer history (powers Revision mode) ----------
+    // ---------- Answer history (powers Revision mode and learning analytics) ----------
+    // Only actual selected answers feed attempts/correct/wrong. A blank question
+    // is recorded as an omission so it still counts in exam scoring without
+    // lowering learning accuracy or weak-topic recommendations.
     function saveHistory() { safeSet(HISTORY_KEY, JSON.stringify(history)); }
+    function normalizeHistory() {
+      let changed = false;
+      Object.keys(history || {}).forEach(id => {
+        const h = history[id];
+        if (!h || typeof h !== 'object') {
+          delete history[id];
+          changed = true;
+          return;
+        }
+        // Older builds saved an unanswered submission as a wrong attempt
+        // (lastAnswer: null, attempts+1, wrong+1). Move that legacy event to
+        // the omission fields so existing records stop dragging down accuracy.
+        if (h.lastAnswer !== null || h.omissions != null) return;
+        h.omissions = 1;
+        h.lastOmitted = true;
+        h.lastOmittedAt = h.lastAt || Date.now();
+        if ((h.attempts || 0) <= 1 && !h.correct) {
+          h.attempts = 0;
+          h.correct = 0;
+          h.wrong = 0;
+          h.streak = 0;
+          h.lastCorrect = null;
+        } else {
+          h.attempts = Math.max(0, (h.attempts || 0) - 1);
+          h.wrong = Math.max(0, (h.wrong || 0) - 1);
+          if (!h.attempts) {
+            h.correct = 0;
+            h.lastCorrect = null;
+          } else {
+            h.lastCorrect = (h.wrong || 0) > 0 ? false : true;
+          }
+        }
+        h.lastAnswer = null;
+        changed = true;
+      });
+      if (changed) saveHistory();
+      return changed;
+    }
     function incorrectIds() {
       return Object.keys(history).filter(id => history[id].lastCorrect === false && ALL_QUESTIONS[id]);
     }
+    function recordOmission(q) {
+      const h = history[q.id] || { attempts: 0, correct: 0, wrong: 0, streak: 0 };
+      h.omissions = (h.omissions || 0) + 1;
+      h.lastOmitted = true;
+      h.lastOmittedAt = Date.now();
+      if (!h.attempts) {
+        h.attempts = 0;
+        h.correct = 0;
+        h.wrong = 0;
+        h.streak = 0;
+        h.lastAnswer = null;
+        h.lastCorrect = null;
+      }
+      history[q.id] = h;
+      saveHistory();
+    }
     function recordAnswer(q, choice) {
+      if (choice === undefined || choice === null) {
+        recordOmission(q);
+        return;
+      }
       const h = history[q.id] || { attempts: 0, wrong: 0, streak: 0 };
       const firstAttempt = !h.attempts;
       h.attempts = (h.attempts || 0) + 1;
-      h.lastAnswer = choice === undefined ? null : choice;
+      h.lastAnswer = choice;
       const ok = choice === q.answer;
       h.lastCorrect = ok;
       h.lastAt = Date.now();
+      h.lastOmitted = false;
       h.correct = (h.correct || 0) + (ok ? 1 : 0);
       if (ok) h.streak = (h.streak || 0) + 1;
       else { h.wrong = (h.wrong || 0) + 1; h.streak = 0; }
       history[q.id] = h;
       saveHistory();
-      // Points pay out once per question: a re-pick on the same question and the
-      // unanswered placeholders filled in at submission never score twice.
-      if (choice === undefined || choice === null) return;
+      // Points pay out once per question: a re-pick on the same question does
+      // not score twice, and omitted questions never earn activity credit.
       pdRegisterAnswer(q, ok, firstAttempt);
     }
 
@@ -221,7 +298,9 @@
     // Feedback policy is configurable; 'mode' follows the selected mode
     // (immediate in practice/adaptive/revision, deferred in a mock exam).
     function effectiveFeedback() {
-      if (feedbackCfg === 'immediate' || feedbackCfg === 'deferred') return feedbackCfg;
+      const policy = ['immediate', 'deferred'].includes(state.feedback)
+        ? state.feedback : feedbackCfg;
+      if (policy === 'immediate' || policy === 'deferred') return policy;
       return state.mode === 'mock' ? 'deferred' : 'immediate';
     }
     function changeFeedback() {
@@ -355,6 +434,7 @@
 
     function saveTrendSnapshot() {
       const a = analytics();
+      if (!a.totalAttempts) return;
       trend.push({
         ts: Date.now(), overall: a.overall,
         subjects: a.subjects.map(s => ({ key: s.key, pct: s.pct, attempts: s.attempts }))
@@ -364,15 +444,30 @@
     }
 
     // ---------- Progress persistence ----------
+    // The deadline is absolute wall-clock time, so time away from the exam is
+    // never granted back on resume. Session settings are saved with the exact
+    // question IDs so resume and retry reproduce the same exam.
     function saveProgress() {
       if (state.submitted || !state.questions.length) return;
-      if (document.getElementById('examScreen').style.display !== 'block') return;
+      if (Number.isFinite(state.deadline) && state.deadline > 0) {
+        state.timeLeft = Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000));
+      }
+      const minutesRaw = Number(state.minutesPerQuestion);
+      const minutesPerQuestion = [0.5, 1, 2].includes(minutesRaw)
+        ? minutesRaw : (Number(formatCfg.minutes) || 1);
       safeSet(SAVE_KEY, JSON.stringify({
-        mode: state.mode, scope: state.scope, topicFocus: state.topicFocus,
-        adaptive: state.adaptive,
+        version: 2,
+        mode: state.mode, scope: state.scope, topicFocus: state.topicFocus || null,
+        adaptive: state.adaptive || null, adaptiveStart: state.adaptiveStart || null,
+        practiceYear: state.practiceYear || practiceYear,
+        warmup: Boolean(state.warmup),
+        minutesPerQuestion,
+        feedback: state.feedback || feedbackCfg,
         questionIds: state.questions.map(q => q.id),
         current: state.current, userAnswers: state.userAnswers,
-        flagged: [...state.flagged], timeLeft: state.timeLeft
+        flagged: [...state.flagged],
+        timeLeft: state.timeLeft,
+        deadline: Number.isFinite(state.deadline) ? state.deadline : 0
       }));
     }
     function safeRemove(key) { try { localStorage.removeItem(key); } catch (e) { /* session-only */ } }
@@ -556,6 +651,7 @@
         Object.keys(data).forEach(k => {
           safeSet(k, rawStringKeys.has(k) ? String(data[k]) : JSON.stringify(data[k]));
         });
+        normalizeHistory();
         applyActiveTheme();
         updateBookmarkBadge();
         renderHome();
@@ -579,6 +675,10 @@
       const valid = bookmarkedIds.filter(id => Boolean(ALL_QUESTIONS[id])).length;
       pill.textContent = String(valid);
       pill.style.display = valid > 0 ? 'inline-flex' : 'none';
+      const btn = document.getElementById('bookmarksBtn');
+      if (btn && btn.setAttribute) {
+        btn.setAttribute('aria-label', valid > 0 ? `Bookmarks (${valid})` : 'Bookmarks');
+      }
     }
     function toggleBookmark(id) {
       if (!id || !ALL_QUESTIONS[id]) return false;
@@ -609,12 +709,10 @@
     }
     function openBookmarksModal() {
       renderBookmarksModal();
-      const el = document.getElementById('bookmarksModal');
-      if (el) el.style.display = 'flex';
+      openDialog('bookmarksModal');
     }
     function closeBookmarksModal() {
-      const el = document.getElementById('bookmarksModal');
-      if (el) el.style.display = 'none';
+      closeDialog('bookmarksModal');
     }
     function renderBookmarksModal() {
       const body = document.getElementById('bookmarksModalBody');
@@ -663,16 +761,191 @@
       clearProgress();
       state = {
         mode: 'practice', scope: 'bookmarks',
-        topicFocus: null, adaptive: null,
+        topicFocus: null, adaptive: null, adaptiveStart: null,
         questions: qs, current: 0,
         score: 0, answered: new Set(), correctSet: new Set(), userAnswers: {},
         flagged: new Set(), timeLeft: qs.length * (formatCfg.minutes || 1) * 60,
         deadline: 0, timerId: null, submitted: false, reason: '',
-        practiceYear, warmup: false
+        practiceYear, warmup: false,
+        minutesPerQuestion: Number(formatCfg.minutes) || 1,
+        feedback: feedbackCfg
       };
-      saveProgress();
-      showExamScreen();
-      startTimer();
+      launchSession();
+    }
+
+    // ---------- Dialog / modal focus management ----------
+    // Every modal lives in an overlay with role="dialog". This stack keeps
+    // track of the topmost dialog, traps Tab inside it, marks any nested
+    // background dialog inert, and returns focus to the trigger on close.
+    const dialogStack = [];
+    const DIALOG_CLOSERS = {
+      submitModal: () => closeSubmitModal(),
+      resetModal: () => closeResetModal(),
+      tutorModal: () => closeTutor(),
+      aiSettingsModal: () => closeAiSettingsModal(),
+      badgesModal: () => closeBadgesModal(),
+      themesModal: () => closeThemesModal(),
+      bookmarksModal: () => closeBookmarksModal()
+    };
+
+    function dialogParts(id) {
+      const overlay = document.getElementById(id);
+      if (!overlay) return null;
+      let dialog = null;
+      try { dialog = overlay.querySelector('[role="dialog"]'); } catch (e) { /* keep overlay */ }
+      return { overlay, dialog: dialog || overlay };
+    }
+
+    function focusDialogElement(el) {
+      if (!el || typeof el.focus !== 'function') return;
+      try { el.focus({ preventScroll: false }); } catch (e) {
+        try { el.focus(); } catch (e2) { /* ignore */ }
+      }
+    }
+
+    function getFocusable(container) {
+      if (!container || typeof container.querySelectorAll !== 'function') return [];
+      const selector = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), ' +
+        'select:not([disabled]), textarea:not([disabled]), summary, [tabindex]:not([tabindex="-1"])';
+      let nodes = [];
+      try { nodes = Array.from(container.querySelectorAll(selector)); } catch (e) { return []; }
+      return nodes.filter(el => {
+        if (!el || el.disabled) return false;
+        if (el.getAttribute && el.getAttribute('aria-hidden') === 'true') return false;
+        // Controls inside a collapsed <details> stay in the DOM but cannot be
+        // focused or reached with Tab; only its <summary> is interactive.
+        const closedDetails = typeof el.closest === 'function' ? el.closest('details:not([open])') : null;
+        if (closedDetails && !(el.tagName === 'SUMMARY' && el.parentElement === closedDetails)) return false;
+        if (typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+          try {
+            const style = window.getComputedStyle(el);
+            if (style && (style.display === 'none' || style.visibility === 'hidden')) return false;
+          } catch (e) { /* ignore */ }
+        }
+        if (typeof el.checkVisibility === 'function') {
+          try {
+            if (!el.checkVisibility({ checkVisibilityCSS: true, contentVisibilityAuto: true })) return false;
+          } catch (e) { /* ignore */ }
+        }
+        if (typeof el.getClientRects === 'function') {
+          try { if (el.getClientRects().length === 0) return false; } catch (e) { /* ignore */ }
+        }
+        return true;
+      });
+    }
+
+    function setDialogInert(overlay, inert) {
+      if (!overlay) return;
+      if (inert) {
+        if (overlay.setAttribute) {
+          overlay.setAttribute('inert', '');
+          overlay.setAttribute('aria-hidden', 'true');
+        }
+      } else if (overlay.removeAttribute) {
+        overlay.removeAttribute('inert');
+        overlay.removeAttribute('aria-hidden');
+      }
+    }
+
+    function syncDialogInert() {
+      const top = dialogStack.length - 1;
+      dialogStack.forEach((entry, index) => {
+        setDialogInert(entry.overlay, index !== top);
+      });
+    }
+
+    function openDialog(id, options) {
+      const parts = dialogParts(id);
+      if (!parts) return;
+      const alreadyOpen = Boolean(parts.overlay.style && parts.overlay.style.display &&
+        parts.overlay.style.display !== 'none');
+      if (!alreadyOpen) {
+        const active = document.activeElement;
+        const trigger = active && active !== document.body && active !== document.documentElement ? active : null;
+        dialogStack.push({ id, overlay: parts.overlay, dialog: parts.dialog, trigger });
+      }
+      if (parts.overlay.style) parts.overlay.style.display = 'flex';
+      if (typeof parts.overlay.addEventListener === 'function' && !parts.overlay.__g12BackdropBound) {
+        parts.overlay.__g12BackdropBound = true;
+        parts.overlay.addEventListener('click', (event) => {
+          if (!event || event.target !== parts.overlay) return;
+          const top = dialogStack[dialogStack.length - 1];
+          if (top && top.overlay === parts.overlay) closeTopDialog();
+        });
+      }
+      syncDialogInert();
+      let target = null;
+      const initialFocus = options && options.initialFocus;
+      if (initialFocus && typeof parts.overlay.querySelector === 'function') {
+        try { target = parts.overlay.querySelector(initialFocus); } catch (e) { target = null; }
+      }
+      if (!target && typeof parts.dialog.querySelector === 'function') {
+        try { target = parts.dialog.querySelector('[autofocus]'); } catch (e) { target = null; }
+      }
+      if (!target) {
+        const focusables = getFocusable(parts.dialog);
+        target = focusables[0] || parts.dialog;
+      }
+      focusDialogElement(target);
+    }
+
+    function closeDialog(id) {
+      const parts = dialogParts(id);
+      if (!parts) return;
+      const index = dialogStack.findIndex(entry => entry.id === id);
+      const entry = index >= 0 ? dialogStack[index] : null;
+      const wasTop = index >= 0 && index === dialogStack.length - 1;
+      if (index >= 0) dialogStack.splice(index, 1);
+      if (parts.overlay.style) parts.overlay.style.display = 'none';
+      setDialogInert(parts.overlay, false);
+      syncDialogInert();
+      if (entry && wasTop && entry.trigger && typeof entry.trigger.focus === 'function') {
+        const active = document.activeElement;
+        let shouldRestore = !active || active === document.body || active === document.documentElement;
+        if (!shouldRestore && parts.overlay.contains) {
+          try { shouldRestore = parts.overlay.contains(active); } catch (e) { /* ignore */ }
+        }
+        const connected = typeof entry.trigger.isConnected === 'boolean' ? entry.trigger.isConnected : true;
+        if (shouldRestore && connected) focusDialogElement(entry.trigger);
+      }
+    }
+
+    function closeTopDialog() {
+      if (!dialogStack.length) return false;
+      const top = dialogStack[dialogStack.length - 1];
+      const close = DIALOG_CLOSERS[top.id];
+      if (typeof close === 'function') close();
+      else closeDialog(top.id);
+      return true;
+    }
+
+    function closeAllDialogs() {
+      while (dialogStack.length) closeTopDialog();
+    }
+
+    function trapDialogFocus(event) {
+      if (!dialogStack.length) return;
+      const top = dialogStack[dialogStack.length - 1];
+      const focusables = getFocusable(top.dialog);
+      if (!focusables.length) {
+        event.preventDefault();
+        focusDialogElement(top.dialog);
+        return;
+      }
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      const inside = Boolean(active && active !== top.dialog &&
+        top.dialog.contains && top.dialog.contains(active));
+      if (event.shiftKey) {
+        if (!inside || active === first) {
+          event.preventDefault();
+          focusDialogElement(last);
+        }
+      } else if (!inside || active === last) {
+        event.preventDefault();
+        focusDialogElement(first);
+      }
     }
 
     // ---------- Downloadable Study Report (CSV) ----------
@@ -726,58 +999,175 @@
       if (a.totalAttempts) bits.push(a.totalAttempts + ' recorded answer' + (a.totalAttempts === 1 ? '' : 's'));
       if (gamify.xp) bits.push(gamify.xp + ' XP and ' + Object.keys(gamify.badges).length + ' badge(s)');
       if (resultHistory.length) bits.push(resultHistory.length + ' saved exam result' + (resultHistory.length === 1 ? '' : 's'));
+      if (bookmarkedIds.length) bits.push(bookmarkedIds.length + ' bookmark' + (bookmarkedIds.length === 1 ? '' : 's'));
       if (getSavedProgress()) bits.push('one unfinished exam');
       document.getElementById('resetSummary').textContent =
-        'This deletes ' + (bits.length ? bits.join(', ') : 'everything') +
-        ' from this browser: your answers, XP, level, badges, streak and saved exams. ' +
+        'This deletes ' + (bits.length ? bits.join(', ') : 'all saved progress') +
+        ' from this device: your answers, bookmarks, tutor stats, XP, level, badges, streak, unlocked themes and saved exams. ' +
         'The question bank itself is not affected.';
-      document.getElementById('resetModal').style.display = 'flex';
+      openDialog('resetModal');
     }
-    function closeResetModal() { document.getElementById('resetModal').style.display = 'none'; }
+    function closeResetModal() { closeDialog('resetModal'); }
     function doResetAll() {
       closeResetModal();
       [HISTORY_KEY, SCORES_KEY, TREND_KEY, RESULTS_KEY, MODE_KEY, STREAM_KEY,
-        CFG_KEY, FEEDBACK_KEY, PRACTICE_YEAR_KEY, GAMIFY_KEY, BOOKMARKS_KEY, SAVE_KEY].forEach(k => safeRemove(k));
+        CFG_KEY, FEEDBACK_KEY, PRACTICE_YEAR_KEY, GAMIFY_KEY, BOOKMARKS_KEY, SAVE_KEY,
+        'g12_tutor_topic_stats_v1', 'g12_tutor_recorded_questions_v1'].forEach(k => safeRemove(k));
+      examMode = 'practice';
+      selectedStream = 'natural';
+      practiceYear = FIRST_PRACTICE_YEAR;
+      formatCfg = { perSubject: 10, minutes: 1 };
+      feedbackCfg = 'mode';
+      reviewFilter = 'all';
+      topicMapFilter = 'all';
+      topicMapQuery = '';
       history = {};
       bestScores = {};
       trend = [];
       resultHistory = [];
       bookmarkedIds = [];
       updateBookmarkBadge();
-      gamify = Object.assign({}, GAMIFY_DEFAULT);
-      gamify.badges = {}; gamify.announced = {}; gamify.dayLog = {};
+      gamify = Object.assign({}, GAMIFY_DEFAULT, {
+        badges: {},
+        announced: {},
+        dayLog: {},
+        unlockedThemes: ['navy'],
+        activeTheme: 'navy'
+      });
+      applyActiveTheme();
       clearInterval(state.timerId);
       state = {
         mode: 'practice', scope: 'full', questions: [], current: 0,
         score: 0, answered: new Set(), correctSet: new Set(), userAnswers: {},
         flagged: new Set(), timeLeft: 0, deadline: 0, timerId: null,
-        adaptive: null, submitted: false, reason: '', practiceYear: FIRST_PRACTICE_YEAR
+        adaptive: null, adaptiveStart: null, submitted: false, reason: '',
+        practiceYear: FIRST_PRACTICE_YEAR, warmup: false,
+        minutesPerQuestion: 1, feedback: 'mode'
       };
+      document.body.classList.remove('exam-active');
       document.getElementById('examScreen').style.display = 'none';
       document.getElementById('resultScreen').style.display = 'none';
       const homeEl = document.getElementById('homeScreen');
       homeEl.style.display = 'block';
+      window.scrollTo(0, 0);
       wipeScreen(homeEl);
       renderHome();
-      const st = document.getElementById('recordStatus');
-      if (st) st.textContent = 'All progress cleared — you are starting fresh.';
-      pdToast('🧹', 'Progress cleared', 'Everything recorded in this browser has been reset.');
+      pdToast('🧹', 'Progress cleared', 'All saved progress on this device has been reset.');
     }
     function getSavedProgress() {
-      try { return JSON.parse(localStorage.getItem(SAVE_KEY)); } catch (e) { return null; }
+      const p = loadJSON(SAVE_KEY, null);
+      if (!p || typeof p !== 'object' || !Array.isArray(p.questionIds) || !p.questionIds.length) return null;
+      return p;
+    }
+    function progressTimeLeft(p) {
+      const deadline = Number(p && p.deadline);
+      if (Number.isFinite(deadline) && deadline > 0) {
+        return Math.max(0, Math.ceil((deadline - Date.now()) / 1000));
+      }
+      const left = Number(p && p.timeLeft);
+      return Number.isFinite(left) && left > 0 ? left : 0;
+    }
+    function questionsFromIds(ids) {
+      const questions = [];
+      const indexMap = {};
+      (Array.isArray(ids) ? ids : []).forEach((id, oldIndex) => {
+        const q = ALL_QUESTIONS[id];
+        if (!q) return;
+        indexMap[oldIndex] = questions.length;
+        questions.push(q);
+      });
+      return { questions, indexMap };
+    }
+    function cloneAdaptiveForRetry(ctx) {
+      if (!ctx || typeof ctx !== 'object') return null;
+      const clone = Object.assign({}, ctx);
+      ['asked', 'reviewQueue', 'wrongThisSession', 'subjectPool'].forEach(k => {
+        if (Array.isArray(ctx[k])) {
+          clone[k] = ctx[k].map(item =>
+            item && typeof item === 'object' ? Object.assign({}, item) : item);
+        }
+      });
+      if (ctx.topicWeights && typeof ctx.topicWeights === 'object') {
+        clone.topicWeights = Object.assign({}, ctx.topicWeights);
+      }
+      return clone;
+    }
+    function restoreSavedSession(p) {
+      const { questions, indexMap } = questionsFromIds(p.questionIds);
+      if (!questions.length) return null;
+      const userAnswers = {};
+      Object.keys(p.userAnswers || {}).forEach(rawIdx => {
+        const newIdx = indexMap[Number(rawIdx)];
+        const choice = Number(p.userAnswers[rawIdx]);
+        if (newIdx === undefined || !questions[newIdx]) return;
+        if (![0, 1, 2, 3].includes(choice)) return;
+        userAnswers[newIdx] = choice;
+      });
+      const flagged = new Set();
+      (Array.isArray(p.flagged) ? p.flagged : []).forEach(rawIdx => {
+        const newIdx = indexMap[Number(rawIdx)];
+        if (newIdx !== undefined && questions[newIdx]) flagged.add(newIdx);
+      });
+      const mappedCurrent = indexMap[Number(p.current)];
+      const current = Number.isFinite(mappedCurrent)
+        ? Math.max(0, Math.min(questions.length - 1, mappedCurrent)) : 0;
+      const minutesRaw = Number(p.minutesPerQuestion);
+      const minutesPerQuestion = [0.5, 1, 2].includes(minutesRaw)
+        ? minutesRaw : (Number(formatCfg.minutes) || 1);
+      const yearRaw = Number(p.practiceYear);
+      const sessionYear = PRACTICE_YEARS.includes(yearRaw) ? yearRaw : practiceYear;
+      const feedback = ['mode', 'immediate', 'deferred'].includes(p.feedback)
+        ? p.feedback : feedbackCfg;
+      const deadlineRaw = Number(p.deadline);
+      const hasDeadline = Number.isFinite(deadlineRaw) && deadlineRaw > 0;
+      const savedLeft = Number(p.timeLeft);
+      const timeLeft = hasDeadline
+        ? Math.max(0, Math.ceil((deadlineRaw - Date.now()) / 1000))
+        : (p.timeLeft != null && Number.isFinite(savedLeft)
+          ? Math.max(0, savedLeft)
+          : questions.length * minutesPerQuestion * 60);
+      const restored = {
+        mode: MODES[p.mode] ? p.mode : 'practice',
+        scope: typeof p.scope === 'string' && p.scope ? p.scope : 'full',
+        topicFocus: p.topicFocus || null,
+        adaptive: p.adaptive || null,
+        adaptiveStart: p.adaptiveStart || null,
+        questions, current,
+        score: 0, answered: new Set(), correctSet: new Set(),
+        userAnswers, flagged,
+        timeLeft,
+        deadline: hasDeadline ? deadlineRaw : 0,
+        timerId: null, submitted: false, reason: '',
+        practiceYear: sessionYear,
+        warmup: Boolean(p.warmup),
+        minutesPerQuestion,
+        feedback
+      };
+      Object.keys(userAnswers).forEach(rawIdx => {
+        const i = Number(rawIdx);
+        restored.answered.add(i);
+        if (userAnswers[i] === questions[i].answer) {
+          restored.score++;
+          restored.correctSet.add(i);
+        }
+      });
+      return restored;
     }
     function describeProgress(p) {
       const prefix = MODES[p.mode] ? MODES[p.mode].label + ' \u2014 ' : '';
       const answered = Object.keys(p.userAnswers || {}).length;
       const total = (p.questionIds || []).length;
-      const mins = Math.floor((p.timeLeft || 0) / 60);
+      const secs = progressTimeLeft(p);
+      const mins = Math.floor(secs / 60);
+      const timeText = Number(p.deadline) > 0 && secs <= 0
+        ? 'time expired' : `${mins} min left`;
       const topic = p.topicFocus ? ` [${p.topicFocus}]` : '';
-      return `${prefix}${scopeLabel(p.scope)}${topic} \u2014 question ${(p.current || 0) + 1} of ${total}, ${answered} answered, ${mins} min left`;
+      return `${prefix}${scopeLabel(p.scope)}${topic} \u2014 question ${(p.current || 0) + 1} of ${total}, ${answered} answered, ${timeText}`;
     }
     function checkResumeBanner() {
       const p = getSavedProgress();
       const banner = document.getElementById('resumeBanner');
-      if (p && p.questionIds && p.questionIds.length) {
+      if (p) {
         banner.style.display = 'flex';
         document.getElementById('resumeText').textContent =
           'You have an unfinished exam: ' + describeProgress(p);
@@ -787,27 +1177,22 @@
     }
     function resumeExam() {
       const p = getSavedProgress();
-      if (!p || !p.questionIds || !p.questionIds.length) return;
-      const questions = p.questionIds.map(id => ALL_QUESTIONS[id]).filter(Boolean);
-      if (!questions.length) { clearProgress(); checkResumeBanner(); return; }
-      state = {
-        mode: MODES[p.mode] ? p.mode : 'practice', scope: p.scope || 'full',
-        topicFocus: p.topicFocus || null,
-        adaptive: p.adaptive || null,
-        questions, current: p.current || 0,
-        score: 0, answered: new Set(), correctSet: new Set(),
-        userAnswers: p.userAnswers || {}, flagged: new Set(p.flagged || []),
-        timeLeft: p.timeLeft != null ? p.timeLeft : questions.length * 60,
-        deadline: 0, timerId: null, submitted: false, reason: ''
-      };
-      for (const [idx, choice] of Object.entries(state.userAnswers)) {
-        const i = Number(idx);
-        if (!questions[i]) continue;
-        state.answered.add(i);
-        if (choice === questions[i].answer) { state.score++; state.correctSet.add(i); }
+      if (!p) { checkResumeBanner(); return; }
+      const restored = restoreSavedSession(p);
+      if (!restored) { clearProgress(); checkResumeBanner(); return; }
+      state = restored;
+      // The clock kept running while the student was away. If the deadline has
+      // passed, finalise the exact saved attempt as a timed-out exam rather
+      // than silently handing back time.
+      if (restored.deadline && restored.deadline <= Date.now()) {
+        const homeEl = document.getElementById('homeScreen');
+        if (homeEl) homeEl.style.display = 'none';
+        finishExam('Time expired');
+        return;
       }
       showExamScreen();
       startTimer();
+      saveProgress();
     }
     function discardProgress() { clearProgress(); checkResumeBanner(); }
 
@@ -907,12 +1292,22 @@
 
     function technicalStatusHtml() {
       const bank = typeof QUESTION_BANK !== 'undefined' ? QUESTION_BANK
-        : { totalQuestions: 0, subjects: [], verifiedPastQuestions: 0 };
+        : { totalQuestions: 0, subjects: [], verifiedPastQuestions: 0, coverage: {} };
+      const coverage = bank.coverage || {};
+      const practiceOnly = Object.keys(coverage).filter(k => coverage[k].verifiedPast === 0);
+      const gapLine = practiceOnly.length
+        ? `<li>Coverage gap: ${practiceOnly.map(k => {
+            const label = (typeof EXAM !== 'undefined' && EXAM[k]) ? EXAM[k].label : k;
+            return `${escHtml(label)} has 0 sourced past-paper questions (${coverage[k].practice} original practice only)`;
+          }).join('; ')}</li>`
+        : '';
       return `<ul class="dash-topics">
     <li>Timer: absolute wall-clock deadline \u2014 switching tabs cannot add time</li>
     <li>Feedback: ${escHtml(feedbackCfg === 'mode' ? 'follows selected mode' : feedbackCfg)}</li>
     <li>Exam years: ${PRACTICE_YEARS.join(', ')} E.C., starting at 2018. Past questions are sourced from published papers down to 2010 E.C.</li>
     <li>Question bank: central registry \u2014 ${bank.totalQuestions} original practice questions, ${bank.verifiedPastQuestions} past questions from published papers (2010\u20132018 E.C.)</li>
+    <li>Practice option positions: balanced across A\u2013D in every subject</li>
+    ${gapLine}
     <li>Records: ${storagePersistent ? 'persisted in this browser' : 'not surviving reloads here \u2014 export records to keep them'} \u00b7 ${resultHistory.length} saved exam result${resultHistory.length === 1 ? '' : 's'}</li>
   </ul>`;
     }
@@ -1536,10 +1931,10 @@
 
     function openBadgesModal() {
       document.getElementById('badgesModalBody').innerHTML = pdBadgesHtml(analytics());
-      document.getElementById('badgesModal').style.display = 'flex';
+      openDialog('badgesModal');
     }
     function closeBadgesModal() {
-      document.getElementById('badgesModal').style.display = 'none';
+      closeDialog('badgesModal');
     }
 
     const THEMES = [
@@ -1573,10 +1968,10 @@
 
     function openThemesModal() {
       renderThemesModal();
-      document.getElementById('themesModal').style.display = 'flex';
+      openDialog('themesModal');
     }
     function closeThemesModal() {
-      document.getElementById('themesModal').style.display = 'none';
+      closeDialog('themesModal');
     }
 
     function unlockOrSelectTheme(id) {
@@ -1705,13 +2100,16 @@
     function pdTilesHtml(a, todayLog, goalPct) {
       const goals = [10, 20, 30, 50].map(n =>
         '<option value="' + n + '"' + (gamify.goalPerDay === n ? ' selected' : '') + '>' + n + '</option>').join('');
-      // Questions left blank are still recorded (they belong in Revision), so the
-      // dashboard says plainly how many were actually answered.
+      // Questions left blank are tracked as omissions, so the dashboard reports
+      // actual answers and skipped questions without mixing them together.
       const answered = Object.keys(history).filter(id => {
         const h = history[id];
-        return h && h.attempts && h.lastAnswer !== null && h.lastAnswer !== undefined;
+        return h && h.attempts && !h.lastOmitted;
       }).length;
-      const skipped = Math.max(0, a.uniqueQuestions - answered);
+      const skipped = Object.keys(history).filter(id => {
+        const h = history[id];
+        return h && h.lastOmitted;
+      }).length;
       return '<div class="pd-tiles">' +
         '<div class="pd-tile">' +
         pdRingSvg(a.overall, { size: 48, stroke: 5, color: '#10B981', bare: true }) +
@@ -2000,11 +2398,11 @@
       const status = document.getElementById('aiTestStatus');
       status.className = 'ai-test-status';
       status.textContent = '';
-      document.getElementById('aiSettingsModal').style.display = 'flex';
+      openDialog('aiSettingsModal', { initialFocus: '#modalAiEndpoint' });
     }
 
     function closeAiSettingsModal() {
-      document.getElementById('aiSettingsModal').style.display = 'none';
+      closeDialog('aiSettingsModal');
     }
 
     function applyAiPreset(preset) {
@@ -2096,10 +2494,9 @@
       document.getElementById('aiKey').value = aiSettings.key;
       const toggle = document.getElementById('aiUseForAsk');
       if (toggle) toggle.checked = aiSettings.enabled;
-      document.getElementById('tutorModal').style.display = 'flex';
-      document.getElementById('tutorInput').focus();
+      openDialog('tutorModal', { initialFocus: '#tutorInput' });
     }
-    function closeTutor() { document.getElementById('tutorModal').style.display = 'none'; }
+    function closeTutor() { closeDialog('tutorModal'); }
     function tutorForQuestion(i) {
       const q = state.questions[i];
       openTutor({ q, userAnswerIndex: state.userAnswers[i], subjectLabel: q.subjectLabel, revealed: true });
@@ -2518,20 +2915,24 @@
         if (!sub) return;
         const allSubQs = buildQuestions(key);
         const count = allSubQs.length;
+        const practiceCount = allSubQs.filter(q => q.source === 'practice').length;
         const pastCount = allSubQs.filter(q => q.source === 'verified-past').length;
+        const coverage = (typeof QUESTION_BANK !== 'undefined' && QUESTION_BANK.coverage && QUESTION_BANK.coverage[key]) || null;
         const best = bestScores[key + ':' + examMode];
         const isCore = CORE_SUBJECTS.includes(key);
         const subStats = analytics().subjects.find(s => s.key === key);
         const mCls = subStats ? (subStats.pct >= 80 ? 'good' : (subStats.pct >= 60 ? 'mid' : 'low')) : '';
         const card = document.createElement('button');
         card.type = 'button';
-        card.className = 'pick-card subject-pick-card';
+        card.className = 'pick-card subject-pick-card' + (pastCount ? '' : ' practice-only');
+        card.dataset.coverage = pastCount ? 'practice-and-sourced-past' : 'practice-only';
         card.innerHTML = `
       <div class="pick-card-top">
         <h3>${escHtml(sub.label)}</h3>
         <span class="pick-tag ${isCore ? 'core' : 'stream'}">${isCore ? 'Core' : 'Stream'}</span>
       </div>
-      <p>${count} questions${pastCount ? ` &middot; ${pastCount} past-paper` : ''}</p>
+      <p>${count} questions &middot; ${practiceCount} original practice &middot; ${pastCount ? `${pastCount} sourced past-paper` : '0 sourced past-paper'}</p>
+      ${pastCount ? '' : `<p class="coverage-gap">${escHtml(coverage ? coverage.disclosure : 'No sourced past-paper questions yet. This subject is covered by original practice questions only.')}</p>`}
       ${subStats ? `<div class="pick-mastery"><div class="pick-mastery-head"><span>Mastery</span><b>${subStats.pct}%</b></div><div class="pd-bar"><i class="${mCls}" style="width:${subStats.pct}%"></i></div></div>` : ''}
       ${best ? `<p style="margin-top:4px;font-weight:600;font-size:.76rem;">Best: ${best.score}/${best.total} (${best.pct}%)</p>` : ''}
       <span class="badge">Select \u2192</span>`;
@@ -2555,7 +2956,9 @@
       const grid = document.getElementById('yearPickGrid');
       const crumb = document.getElementById('crumbYear');
       const subLabel = EXAM[wizardSubject] ? EXAM[wizardSubject].label : wizardSubject;
-      crumb.innerHTML = `Stream: <span>${escHtml(STREAMS[selectedStream].label)}</span> \u00b7 Subject: <span>${escHtml(subLabel)}</span>`;
+      const hasSourcedPast = (VERIFIED_PAST[wizardSubject] || []).length > 0;
+      crumb.innerHTML = `Stream: <span>${escHtml(STREAMS[selectedStream].label)}</span> \u00b7 Subject: <span>${escHtml(subLabel)}</span>` +
+        (hasSourcedPast ? '' : ' <span class="coverage-gap-inline">No sourced past papers yet \u2014 practice sets only</span>');
       grid.innerHTML = '';
       const pastByYear = {};
       (VERIFIED_PAST[wizardSubject] || []).forEach(q => {
@@ -2569,7 +2972,7 @@
         card.innerHTML = `
       <div class="year-num">${y}</div>
       <div class="year-label">E.C.${idx === 0 ? ' \u00b7 Latest' : ''}</div>
-      ${pastCnt ? `<span class="year-past-pill">Past paper &middot; ${pastCnt} Qs</span>` : '<span class="year-practice-pill">Practice set</span>'}
+      ${pastCnt ? `<span class="year-past-pill">Past paper &middot; ${pastCnt} Qs</span>` : `<span class="year-practice-pill">${hasSourcedPast ? 'Practice set' : 'Practice set only'}</span>`}
       <span class="badge">View papers \u2192</span>`;
         card.onclick = () => {
           wizardYear = y;
@@ -2591,8 +2994,10 @@
       const subLabel = sub ? sub.label : wizardSubject;
       const allQs = buildQuestions(wizardSubject);
       const total = allQs.filter(q => q.source === 'practice').length;
+      const hasSourcedPast = allQs.some(q => q.source === 'verified-past');
       const half = Math.max(5, Math.ceil(total / 2));
-      crumb.innerHTML = `Stream: <span>${escHtml(STREAMS[selectedStream].label)}</span> \u00b7 Subject: <span>${escHtml(subLabel)}</span> \u00b7 Year: <span>${wizardYear} E.C.</span>`;
+      crumb.innerHTML = `Stream: <span>${escHtml(STREAMS[selectedStream].label)}</span> \u00b7 Subject: <span>${escHtml(subLabel)}</span> \u00b7 Year: <span>${wizardYear} E.C.</span>` +
+        (hasSourcedPast ? '' : ' <span class="coverage-gap-inline">No sourced past papers yet \u2014 practice sets only</span>');
       grid.innerHTML = '';
 
       const papers = [];
@@ -2744,17 +3149,23 @@
           metaText = fmt.all ? 'Extra practice across all subjects' : 'Immediate answers & explanations';
           ctaText = 'Start practice \u2192';
         }
-        const card = document.createElement('div');
+        const card = document.createElement('button');
+        card.type = 'button';
         card.className = 'format-card' + (isSel ? ' selected' : '') + (isDisabled ? ' disabled' : '');
         card.innerHTML = `
-      <div class="format-card-head">
-        <h4>${escHtml(fmt.label)}</h4>
+      <span class="format-card-head">
+        <span class="format-card-title">${escHtml(fmt.label)}</span>
         ${isSel ? '<span class="format-stream-tag">Your stream</span>' : ''}
-      </div>
-      <div class="format-stats">${statsText}</div>
-      <div class="meta">${metaText}</div>
+      </span>
+      <span class="format-stats">${statsText}</span>
+      <span class="meta">${metaText}</span>
       <span class="format-cta">${ctaText}</span>`;
-        if (!isDisabled) card.onclick = () => startExam(key);
+        if (isDisabled) {
+          card.disabled = true;
+          card.setAttribute('aria-disabled', 'true');
+        } else {
+          card.onclick = () => startExam(key);
+        }
         grid.appendChild(card);
       });
       const ps = document.getElementById('cfgPerSubject');
@@ -2827,6 +3238,13 @@
       const setupHost = document.getElementById('dashSetup');
       if (setupHost) setupHost.style.display = showSetup ? '' : 'none';
       if (showSetup) renderFormats();
+
+      // Hide the progress dashboard while the student is stepping through
+      // exam selection (Subject / Year / Paper) or picking a Revision /
+      // Adaptive set so nothing distracts them from starting the exam.
+      const showDashboard = !isSpecialMode && wizardStep === 1;
+      const dashHost = document.getElementById('dashTop');
+      if (dashHost) dashHost.style.display = showDashboard ? '' : 'none';
     }
 
     function renderHome() {
@@ -2870,12 +3288,13 @@
       const mode = MODES[opts.mode] ? opts.mode : examMode;
       examMode = mode;
       safeSet(MODE_KEY, mode);
-      let questions, ctx = null;
+      let questions, ctx = null, adaptiveStart = null;
       if (mode === 'adaptive') {
         ctx = createAdaptiveContext(scope, opts.target || 15);
         const first = pickAdaptiveQuestion(ctx);
         if (!first) return;
         questions = [first]; // the set grows one question at a time as you answer
+        adaptiveStart = cloneAdaptiveForRetry(ctx);
       } else {
         const set = getExamSet(scope, mode, opts.topic);
         if (!set.questions.length) return;
@@ -2883,26 +3302,38 @@
       }
       // A caller may ask for a shorter run (the dashboard quick start does).
       if (opts.limit && questions.length > opts.limit) questions = questions.slice(0, opts.limit);
+      const minutesPerQuestion = Number(formatCfg.minutes) || 1;
       state = {
         mode, scope: scope === 'full' ? 'full' : scope,
-        topicFocus: opts.topic || null, adaptive: ctx,
+        topicFocus: opts.topic || null, adaptive: ctx, adaptiveStart,
         questions, current: 0,
         score: 0, answered: new Set(), correctSet: new Set(), userAnswers: {},
-        flagged: new Set(), timeLeft: (ctx ? ctx.target : questions.length) * (formatCfg.minutes || 1) * 60,
+        flagged: new Set(),
+        timeLeft: (ctx ? ctx.target : questions.length) * minutesPerQuestion * 60,
         deadline: 0, timerId: null, submitted: false, reason: '',
         practiceYear: opts.practiceYear || practiceYear,
-        warmup: Boolean(opts.warmup)
+        warmup: Boolean(opts.warmup),
+        minutesPerQuestion,
+        feedback: feedbackCfg
       };
-      saveProgress();
+      launchSession();
+    }
+
+    function launchSession() {
       showExamScreen();
       startTimer();
+      saveProgress();
     }
 
     // Wall-clock deadline keeps the countdown accurate even if the browser throttles
     // timers or the tab is hidden -- an exam should not hand out extra time.
     function startTimer() {
       clearInterval(state.timerId);
-      state.deadline = Date.now() + state.timeLeft * 1000;
+      if (!Number.isFinite(state.deadline) || state.deadline <= 0) {
+        state.deadline = Date.now() + state.timeLeft * 1000;
+      } else {
+        state.timeLeft = Math.max(0, Math.ceil((state.deadline - Date.now()) / 1000));
+      }
       state.timerId = setInterval(tick, 250);
       tick();
     }
@@ -3022,11 +3453,12 @@
       <div class="verdict">${ok ? '\u2713 Correct!' : '\u2717 Incorrect.'}</div>
       <div class="answer-line"><b>Correct answer: ${LETTERS[q.answer]}. ${escHtml(q.options[q.answer])}</b></div>
       <div class="explain"><b>Explanation:</b> ${escHtml(q.explanation)}</div>`;
+      } else if (!revealNow && state.answered.has(state.current)) {
+        fb.className = 'feedback show deferred';
+        fb.innerHTML = '<div class="mock-note">Answer recorded. Feedback is shown after submission.</div>';
       } else {
         fb.className = 'feedback';
-        fb.innerHTML = !revealNow && state.answered.has(state.current)
-          ? '<div class="mock-note">Answer recorded. Feedback is shown after submission.</div>'
-          : '';
+        fb.innerHTML = '';
       }
 
       document.getElementById('prevBtn').style.visibility =
@@ -3131,9 +3563,9 @@
       document.getElementById('submitNote').textContent =
         flagged ? `${flagged} question${flagged === 1 ? '' : 's'} flagged for review. You can still go back before submitting.`
           : (unanswered ? 'You can go back and answer them, or submit anyway.' : 'Ready to finish.');
-      document.getElementById('submitModal').style.display = 'flex';
+      openDialog('submitModal');
     }
-    function closeSubmitModal() { document.getElementById('submitModal').style.display = 'none'; }
+    function closeSubmitModal() { closeDialog('submitModal'); }
     function doSubmit() { closeSubmitModal(); finishExam('Submitted'); }
 
     function finishExam(reason) {
@@ -3145,7 +3577,7 @@
       state.correctSet = new Set();
       state.questions.forEach((q, i) => {
         if (state.userAnswers[i] === q.answer) { state.score++; state.correctSet.add(i); }
-        else if (state.userAnswers[i] === undefined) recordAnswer(q, null);
+        else if (state.userAnswers[i] === undefined) recordOmission(q);
       });
       const key = state.scope + ':' + state.mode;
       const pct = Math.round((state.score / state.questions.length) * 100);
@@ -3348,9 +3780,45 @@
     }
 
     function retryExam() {
-      examMode = state.mode;
-      safeSet(MODE_KEY, examMode);
-      startExam(state.scope);
+      const prev = state;
+      if (!prev || !Array.isArray(prev.questions) || !prev.questions.length) return;
+      const ids = prev.questions.map(q => q && q.id);
+      const { questions } = questionsFromIds(ids);
+      if (!questions.length) return;
+      const mode = MODES[prev.mode] ? prev.mode : 'practice';
+      examMode = mode;
+      safeSet(MODE_KEY, mode);
+      const minutesRaw = Number(prev.minutesPerQuestion);
+      const minutesPerQuestion = [0.5, 1, 2].includes(minutesRaw)
+        ? minutesRaw : (Number(formatCfg.minutes) || 1);
+      let adaptive = null, adaptiveStart = null;
+      if (prev.adaptive) {
+        adaptiveStart = cloneAdaptiveForRetry(prev.adaptiveStart || prev.adaptive);
+        adaptive = cloneAdaptiveForRetry(prev.adaptiveStart || prev.adaptive);
+        if (adaptiveStart) adaptiveStart.target = questions.length;
+        if (adaptive) adaptive.target = questions.length;
+      }
+      const yearRaw = Number(prev.practiceYear);
+      const sessionYear = PRACTICE_YEARS.includes(yearRaw) ? yearRaw : practiceYear;
+      const feedback = ['mode', 'immediate', 'deferred'].includes(prev.feedback)
+        ? prev.feedback : feedbackCfg;
+      clearProgress();
+      state = {
+        mode,
+        scope: prev.scope || 'full',
+        topicFocus: prev.topicFocus || null,
+        adaptive, adaptiveStart,
+        questions, current: 0,
+        score: 0, answered: new Set(), correctSet: new Set(), userAnswers: {},
+        flagged: new Set(),
+        timeLeft: questions.length * minutesPerQuestion * 60,
+        deadline: 0, timerId: null, submitted: false, reason: '',
+        practiceYear: sessionYear,
+        warmup: Boolean(prev.warmup),
+        minutesPerQuestion,
+        feedback
+      };
+      launchSession();
     }
     function reviseWrong() {
       examMode = 'revision';
@@ -3381,7 +3849,8 @@
       }
       if (event && typeof event.preventDefault === 'function') event.preventDefault();
 
-      document.querySelectorAll('.modal-backdrop, .modal-overlay, [role="dialog"]').forEach(el => {
+      closeAllDialogs();
+      document.querySelectorAll('.modal-backdrop, .modal-overlay').forEach(el => {
         if (el && el.style && el.style.display && el.style.display !== 'none') {
           el.style.display = 'none';
         }
@@ -3399,7 +3868,14 @@
         clearInterval(state.timerId);
       }
 
+      if (!inExam) {
+        wizardStep = 1;
+        wizardSubject = null;
+        wizardYear = null;
+      }
+
       if (homeEl && homeEl.style.display !== 'none' && !inExam && (!resultEl || resultEl.style.display === 'none')) {
+        renderHome();
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return false;
       }
@@ -3606,8 +4082,7 @@
     // ---------- Init ----------
     (function init() {
       checkStoragePersistence();
-      var savedUiTheme = null;
-      try { savedUiTheme = localStorage.getItem(UI_THEME_KEY); } catch (e) { }
+      var savedUiTheme = safeGet(UI_THEME_KEY);
       var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
       applyUiTheme(savedUiTheme || (prefersDark ? 'dark' : 'light'), false);
       applyActiveTheme();
@@ -3616,18 +4091,20 @@
       document.addEventListener('keydown', function (e) {
         const tag = (e.target && e.target.tagName) ? e.target.tagName.toLowerCase() : '';
         if (e.key === 'Escape') {
-          ['submitModal', 'resetModal', 'tutorModal', 'aiSettingsModal', 'badgesModal', 'themesModal', 'bookmarksModal'].forEach(id => {
-            const m = document.getElementById(id);
-            if (m && m.style.display !== 'none') m.style.display = 'none';
-          });
+          if (dialogStack.length) {
+            if (typeof e.preventDefault === 'function') e.preventDefault();
+            closeTopDialog();
+          }
           return;
         }
+        if (e.key === 'Tab' && dialogStack.length) {
+          trapDialogFocus(e);
+          return;
+        }
+        if (dialogStack.length) return;
         if (tag === 'input' || tag === 'textarea' || tag === 'select' || e.ctrlKey || e.metaKey || e.altKey) return;
         const examEl = document.getElementById('examScreen');
         if (!examEl || examEl.style.display !== 'block' || state.submitted) return;
-        const anyModal = ['submitModal', 'resetModal', 'tutorModal', 'aiSettingsModal', 'badgesModal', 'themesModal', 'bookmarksModal']
-          .some(id => { const m = document.getElementById(id); return m && m.style.display !== 'none'; });
-        if (anyModal) return;
         const k = e.key.toLowerCase();
         if (k === '1' || k === 'a') { answer(0); }
         else if (k === '2' || k === 'b') { answer(1); }

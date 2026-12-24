@@ -5,8 +5,9 @@
 //   * BANK_CACHE_NAME covers only the question bank (questions.js).
 // Keeping the bank in its own cache means an app-only change does not make
 // returning visitors re-download the 4 MB question bank.
-const SHELL_CACHE_NAME = 'g12-entrance-shell-1f7809ea7b31';
-const BANK_CACHE_NAME = 'g12-entrance-bank-b42226e51505';
+const APP_CACHE_PREFIX = 'g12-entrance-';
+const SHELL_CACHE_NAME = 'g12-entrance-shell-b16bc7cf4764';
+const BANK_CACHE_NAME = 'g12-entrance-bank-11a25241a989';
 const SHELL_ASSETS = [
   './',
   './index.html',
@@ -16,7 +17,13 @@ const SHELL_ASSETS = [
   './manifest.json',
   './icon.svg',
   './assets/hidden-sa-monogram.png',
-  './assets/ic_launcher.png'
+  './assets/ic_launcher.png',
+  './assets/favicon-32.png',
+  './assets/apple-touch-icon.png',
+  './assets/icon-192.png',
+  './assets/icon-512.png',
+  './assets/icon-maskable-192.png',
+  './assets/icon-maskable-512.png'
 ];
 const BANK_ASSETS = [
   './questions.js'
@@ -52,7 +59,9 @@ self.addEventListener('activate', (event) => {
   event.waitUntil(
     caches.keys().then((keys) => {
       const keep = new Set([SHELL_CACHE_NAME, BANK_CACHE_NAME]);
-      return Promise.all(keys.filter((key) => !keep.has(key)).map((key) => caches.delete(key)));
+      return Promise.all(keys
+        .filter((key) => key.startsWith(APP_CACHE_PREFIX) && !keep.has(key))
+        .map((key) => caches.delete(key)));
     }).then(() => self.clients.claim())
   );
 });
@@ -92,8 +101,15 @@ self.addEventListener('fetch', (event) => {
       await cache.put(event.request, copy);
       return response;
     } catch (_) {
-      return (await caches.match('./index.html', { cacheName: SHELL_CACHE_NAME })) ||
-             (await caches.match('./index.html'));
+      // Only navigation requests may fall back to the app shell. A failed
+      // script, stylesheet or image must stay a network error instead of
+      // being silently replaced with HTML.
+      if (event.request.mode === 'navigate') {
+        const fallback = (await caches.match('./index.html', { cacheName: SHELL_CACHE_NAME })) ||
+          (await caches.match('./index.html'));
+        if (fallback) return fallback;
+      }
+      return Response.error();
     }
   })());
 });
