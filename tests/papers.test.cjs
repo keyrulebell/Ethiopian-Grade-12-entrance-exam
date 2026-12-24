@@ -11,8 +11,13 @@ const root = path.resolve(__dirname, '..');
 const {
   SITE_BASE, EXAM, VERIFIED_PAST, groups, analyzeQuestionNumbering,
   cleanExplanation, renderQuestion, paperPage, papersIndexPage,
+  paperNoticePage, papersNoticeIndexPage, sourcePermission,
   contentCacheNames, precacheInputs
 } = build;
+
+// While no written permission is on file, the published paper pages carry a
+// notice instead of the sourced question text.
+const granted = sourcePermission.granted;
 
 function syntheticNumbers(...numbers) {
   return numbers.map(n => ({ questionNumber: n }));
@@ -153,6 +158,17 @@ test('generated paper pages match the current bank and never overstate completen
     const file = path.join(papersDir, g.slug, 'index.html');
     assert.ok(fs.existsSync(file), `missing generated page for ${g.slug}`);
     const html = fs.readFileSync(file, 'utf8');
+    if (!granted) {
+      assert.equal(html, paperNoticePage(g), `papers/${g.slug}/index.html is stale; run node build.js`);
+      assert.match(html, /<meta name="robots" content="noindex, follow">/);
+      assert.match(html, /Withheld pending permission/);
+      assert.match(html, /withheld from this site while written permission to redistribute them from temari\.et is pending/);
+      assert.equal((html.match(/<article class="q"/g) || []).length, 0,
+        `${g.slug} must not render questions while no written permission is on file`);
+      assert.doesNotMatch(html, /correct answer/);
+      assert.ok(html.includes(`href="${g.sourceUrl}"`), `${g.slug} must still link to the source paper`);
+      continue;
+    }
     assert.equal(html, paperPage(g), `papers/${g.slug}/index.html is stale; run node build.js`);
 
     const canonical = `${SITE_BASE}/papers/${g.slug}/`;
@@ -203,11 +219,23 @@ test('generated paper pages match the current bank and never overstate completen
 
 test('papers index, sitemap and robots reflect the generated sets and partial labels', () => {
   const indexHtml = fs.readFileSync(path.join(root, 'papers', 'index.html'), 'utf8');
-  assert.equal(indexHtml, papersIndexPage(), 'papers/index.html is stale; run node build.js');
+  if (!granted) {
+    const pastCount = Object.values(VERIFIED_PAST).flat().length;
+    assert.equal(indexHtml, papersNoticeIndexPage(), 'papers/index.html is stale; run node build.js');
+    const parkedMain = /<main class="wrap">([\s\S]*?)<\/main>/.exec(indexHtml);
+    assert.ok(parkedMain, 'papers index has no main content');
+    assert.match(parkedMain[1], /Withheld pending written permission/);
+    assert.match(parkedMain[1], new RegExp(`${groups.length} paper sets and ${pastCount} sourced questions are not published here`));
+    assert.ok(parkedMain[1].includes('href="https://temari.et/exam-prep/grade-12"'));
+    assert.equal((parkedMain[1].match(/<article class="q"/g) || []).length, 0);
+  } else {
+    assert.equal(indexHtml, papersIndexPage(), 'papers/index.html is stale; run node build.js');
+  }
 
   const indexMain = /<main class="wrap">([\s\S]*?)<\/main>/.exec(indexHtml);
   assert.ok(indexMain, 'papers index has no main content');
   const indexMainHtml = indexMain[1];
+  if (granted) {
   assert.match(indexMainHtml, /4380 sourced questions across 69 sets and 9 subjects/);
   assert.match(indexMainHtml, /41 selected\/partial sets with absent positions and 28 contiguous numbered sets whose completeness is not verified/);
   assert.match(indexMainHtml, /no set is labelled complete because no verified official total question count is recorded/);
@@ -238,13 +266,20 @@ test('papers index, sitemap and robots reflect the generated sets and partial la
   assert.match(jsonLd.description, /Sourced past-paper coverage spans 9 of 10 subjects/);
   assert.match(jsonLd.description, /Civics & Government has no sourced past-paper questions yet/);
   assert.match(jsonLd.description, /covered by original practice questions only/);
+  }
 
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
-  assert.equal(locs.length, groups.length + 2);
-  assert.ok(locs.includes(`${SITE_BASE}/`));
-  assert.ok(locs.includes(`${SITE_BASE}/papers/`));
-  for (const g of groups) assert.ok(locs.includes(`${SITE_BASE}/papers/${g.slug}/`));
+  if (granted) {
+    assert.equal(locs.length, groups.length + 2);
+    assert.ok(locs.includes(`${SITE_BASE}/`));
+    assert.ok(locs.includes(`${SITE_BASE}/papers/`));
+    for (const g of groups) assert.ok(locs.includes(`${SITE_BASE}/papers/${g.slug}/`));
+  } else {
+    assert.equal(locs.length, 1, 'the withheld paper pages must leave the sitemap');
+    assert.ok(locs.includes(`${SITE_BASE}/`));
+    assert.ok(!locs.some(loc => loc.includes('/papers/')));
+  }
   assert.doesNotMatch(sitemap, /<lastmod>/);
   assert.match(sitemap, /<urlset xmlns="http:\/\/www\.sitemaps\.org\/schemas\/sitemap\/0\.9">/);
 
@@ -252,6 +287,11 @@ test('papers index, sitemap and robots reflect the generated sets and partial la
   assert.match(robots, /User-agent: \*/);
   assert.match(robots, /Allow: \//);
   assert.ok(robots.includes(`Sitemap: ${SITE_BASE}/sitemap.xml`));
+  if (granted) {
+    assert.doesNotMatch(robots, /Disallow: \/papers\//);
+  } else {
+    assert.match(robots, /Disallow: \/papers\//);
+  }
 });
 
 test('renderQuestion labels source numbers, falls back honestly, and trims scraper tails', () => {

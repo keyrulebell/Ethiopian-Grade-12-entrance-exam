@@ -84,6 +84,20 @@
     const PRACTICE_YEARS = ethiopianYears(9);
     const FIRST_PRACTICE_YEAR = PRACTICE_YEARS[0];
 
+    // The published bank carries the source-permission state with it. While the
+    // temari.et redistribution permission is not on file, the app serves only the
+    // original practice questions and says so plainly wherever it would
+    // otherwise claim to carry past papers.
+    const SOURCE_PERMISSION = (typeof QUESTION_BANK !== 'undefined' && QUESTION_BANK.sourcePermission) || null;
+    function sourceWithheld() {
+      return Boolean(SOURCE_PERMISSION && SOURCE_PERMISSION.withheld);
+    }
+    function sourceGapLabel() {
+      return sourceWithheld()
+        ? 'Past papers withheld pending permission'
+        : 'No sourced past papers yet \u2014 practice sets only';
+    }
+
     // Streams follow the app's own grouping. This is a study aid, not a verified
     // description of an official examination paper.
     const CORE_SUBJECTS = ['english', 'mathematics', 'aptitude', 'civics'];
@@ -623,17 +637,45 @@
         const parsed = JSON.parse(await file.text());
         const data = parsed && parsed.data;
         if (!data || typeof data !== 'object') throw new Error('not a records file');
-        if (data[HISTORY_KEY]) history = data[HISTORY_KEY];
-        if (data[SCORES_KEY]) bestScores = data[SCORES_KEY];
-        if (data[TREND_KEY]) trend = data[TREND_KEY];
-        if (data[RESULTS_KEY]) resultHistory = data[RESULTS_KEY];
-        if (data[MODE_KEY] && MODES[data[MODE_KEY]]) examMode = data[MODE_KEY];
-        if (data[STREAM_KEY]) selectedStream = data[STREAM_KEY];
-        if (data[CFG_KEY]) formatCfg = data[CFG_KEY];
-        if (data[FEEDBACK_KEY]) feedbackCfg = data[FEEDBACK_KEY];
-        if (PRACTICE_YEARS.includes(Number(data[PRACTICE_YEAR_KEY]))) practiceYear = Number(data[PRACTICE_YEAR_KEY]);
-        if (data[GAMIFY_KEY] && typeof data[GAMIFY_KEY] === 'object') {
-          gamify = Object.assign({}, GAMIFY_DEFAULT, data[GAMIFY_KEY]);
+        const isRecord = v => v && typeof v === 'object' && !Array.isArray(v);
+        const isCount = v => Number.isInteger(v) && v >= 0;
+        const validHistory = v => isRecord(v) && Object.entries(v).every(([id, h]) =>
+          ALL_QUESTIONS[id] && isRecord(h) && ['attempts', 'correct', 'wrong', 'streak', 'omissions'].every(k => h[k] == null || isCount(h[k])) &&
+          (h.lastAnswer == null || (Number.isInteger(h.lastAnswer) && h.lastAnswer >= 0 && h.lastAnswer < LETTERS.length)) &&
+          (h.lastCorrect == null || typeof h.lastCorrect === 'boolean') &&
+          (h.lastOmitted == null || typeof h.lastOmitted === 'boolean') &&
+          ['lastAt', 'lastOmittedAt'].every(k => h[k] == null || (Number.isFinite(h[k]) && h[k] >= 0)));
+        const validScores = v => isRecord(v) && Object.values(v).every(x => isRecord(x) && isCount(x.score) && Number.isInteger(x.total) && x.total > 0 && Number.isFinite(x.pct) && x.pct >= 0 && x.pct <= 100);
+        const validTrend = v => Array.isArray(v) && v.length <= 1000 && v.every(x => isRecord(x) && Number.isFinite(x.ts) && Number.isFinite(x.overall) && Array.isArray(x.subjects) && x.subjects.every(s => isRecord(s) && typeof s.key === 'string' && Number.isFinite(s.pct) && isCount(s.attempts)));
+        const validResults = v => Array.isArray(v) && v.length <= 1000 && v.every(x => isRecord(x) && Number.isFinite(x.ts) && typeof x.mode === 'string' && MODES[x.mode] && isCount(x.score) && Number.isInteger(x.total) && x.total > 0 && x.score <= x.total && Number.isFinite(x.pct) && x.pct >= 0 && x.pct <= 100 && isRecord(x.breakdown));
+        const validGamify = v => isRecord(v) && ['xp', 'streak', 'longest', 'goalPerDay'].every(k => v[k] == null || (Number.isFinite(v[k]) && v[k] >= 0)) && ['badges', 'announced', 'dayLog'].every(k => v[k] == null || isRecord(v[k])) && (v.unlockedThemes == null || (Array.isArray(v.unlockedThemes) && v.unlockedThemes.every(x => typeof x === 'string')));
+        const validators = {
+          [HISTORY_KEY]: validHistory, [SCORES_KEY]: validScores, [TREND_KEY]: validTrend,
+          [RESULTS_KEY]: validResults,
+          [MODE_KEY]: v => typeof v === 'string' && Boolean(MODES[v]),
+          [STREAM_KEY]: v => v === 'natural' || v === 'social',
+          [CFG_KEY]: v => isRecord(v) && [5, 10, 'all'].includes(v.perSubject) && [0.5, 1, 2].includes(v.minutes),
+          [FEEDBACK_KEY]: v => ['mode', 'immediate', 'deferred'].includes(v),
+          [PRACTICE_YEAR_KEY]: v => PRACTICE_YEARS.includes(Number(v)),
+          [GAMIFY_KEY]: validGamify,
+          [BOOKMARKS_KEY]: v => Array.isArray(v) && v.every(id => typeof id === 'string' && Boolean(ALL_QUESTIONS[id]))
+        };
+        const accepted = {};
+        Object.keys(validators).forEach(k => {
+          if (Object.prototype.hasOwnProperty.call(data, k) && validators[k](data[k])) accepted[k] = data[k];
+        });
+        if (!Object.keys(accepted).length) throw new Error('no valid records found');
+        if (accepted[HISTORY_KEY]) history = accepted[HISTORY_KEY];
+        if (accepted[SCORES_KEY]) bestScores = accepted[SCORES_KEY];
+        if (accepted[TREND_KEY]) trend = accepted[TREND_KEY];
+        if (accepted[RESULTS_KEY]) resultHistory = accepted[RESULTS_KEY];
+        if (accepted[MODE_KEY]) examMode = accepted[MODE_KEY];
+        if (accepted[STREAM_KEY]) selectedStream = accepted[STREAM_KEY];
+        if (accepted[CFG_KEY]) formatCfg = accepted[CFG_KEY];
+        if (accepted[FEEDBACK_KEY]) feedbackCfg = accepted[FEEDBACK_KEY];
+        if (accepted[PRACTICE_YEAR_KEY]) practiceYear = Number(accepted[PRACTICE_YEAR_KEY]);
+        if (accepted[GAMIFY_KEY]) {
+          gamify = Object.assign({}, GAMIFY_DEFAULT, accepted[GAMIFY_KEY]);
           gamify.badges = Object.assign({}, gamify.badges || {});
           gamify.announced = Object.assign({}, gamify.announced || {});
           gamify.dayLog = Object.assign({}, gamify.dayLog || {});
@@ -644,12 +686,12 @@
           gamify.longest = Number(gamify.longest) || 0;
           gamify.goalPerDay = Number(gamify.goalPerDay) || 20;
         }
-        if (Array.isArray(data[BOOKMARKS_KEY])) {
-          bookmarkedIds = data[BOOKMARKS_KEY].filter(id => typeof id === 'string');
+        if (accepted[BOOKMARKS_KEY]) {
+          bookmarkedIds = accepted[BOOKMARKS_KEY].slice();
         }
         const rawStringKeys = new Set([MODE_KEY, STREAM_KEY, FEEDBACK_KEY, PRACTICE_YEAR_KEY]);
-        Object.keys(data).forEach(k => {
-          safeSet(k, rawStringKeys.has(k) ? String(data[k]) : JSON.stringify(data[k]));
+        Object.keys(accepted).forEach(k => {
+          safeSet(k, rawStringKeys.has(k) ? String(accepted[k]) : JSON.stringify(accepted[k]));
         });
         normalizeHistory();
         applyActiveTheme();
@@ -1296,16 +1338,17 @@
       const coverage = bank.coverage || {};
       const practiceOnly = Object.keys(coverage).filter(k => coverage[k].verifiedPast === 0);
       const gapLine = practiceOnly.length
-        ? `<li>Coverage gap: ${practiceOnly.map(k => {
+        ? `<li>${sourceWithheld() ? 'Coverage note' : 'Coverage gap'}: ${practiceOnly.map(k => {
             const label = (typeof EXAM !== 'undefined' && EXAM[k]) ? EXAM[k].label : k;
             return `${escHtml(label)} has 0 sourced past-paper questions (${coverage[k].practice} original practice only)`;
-          }).join('; ')}</li>`
+          }).join('; ')}${sourceWithheld() ? ' — the sourced papers are withheld from this build, not missing' : ''}</li>`
         : '';
       return `<ul class="dash-topics">
     <li>Timer: absolute wall-clock deadline \u2014 switching tabs cannot add time</li>
     <li>Feedback: ${escHtml(feedbackCfg === 'mode' ? 'follows selected mode' : feedbackCfg)}</li>
-    <li>Exam years: ${PRACTICE_YEARS.join(', ')} E.C., starting at 2018. Past questions are sourced from published papers down to 2010 E.C.</li>
-    <li>Question bank: central registry \u2014 ${bank.totalQuestions} original practice questions, ${bank.verifiedPastQuestions} past questions from published papers (2010\u20132018 E.C.)</li>
+    <li>Exam years: ${PRACTICE_YEARS.join(', ')} E.C., starting at 2018.${sourceWithheld() ? ' These are practice labels only: the sourced past papers are withheld from this build.' : ' Past questions are sourced from published papers down to 2010 E.C.'}</li>
+    <li>Question bank: central registry \u2014 ${bank.totalQuestions} original practice questions${bank.verifiedPastQuestions ? `, ${bank.verifiedPastQuestions} past questions from published papers (2010\u20132018 E.C.)` : ''}</li>
+    ${sourceWithheld() ? '<li>Past papers: withheld from this build \u2014 the temari.et questions and the answers published with them are not published here until written permission is on file</li>' : ''}
     <li>Practice option positions: balanced across A\u2013D in every subject</li>
     ${gapLine}
     <li>Records: ${storagePersistent ? 'persisted in this browser' : 'not surviving reloads here \u2014 export records to keep them'} \u00b7 ${resultHistory.length} saved exam result${resultHistory.length === 1 ? '' : 's'}</li>
@@ -2958,7 +3001,7 @@
       const subLabel = EXAM[wizardSubject] ? EXAM[wizardSubject].label : wizardSubject;
       const hasSourcedPast = (VERIFIED_PAST[wizardSubject] || []).length > 0;
       crumb.innerHTML = `Stream: <span>${escHtml(STREAMS[selectedStream].label)}</span> \u00b7 Subject: <span>${escHtml(subLabel)}</span>` +
-        (hasSourcedPast ? '' : ' <span class="coverage-gap-inline">No sourced past papers yet \u2014 practice sets only</span>');
+        (hasSourcedPast ? '' : ' <span class="coverage-gap-inline">' + escHtml(sourceGapLabel()) + '</span>');
       grid.innerHTML = '';
       const pastByYear = {};
       (VERIFIED_PAST[wizardSubject] || []).forEach(q => {
@@ -2997,7 +3040,7 @@
       const hasSourcedPast = allQs.some(q => q.source === 'verified-past');
       const half = Math.max(5, Math.ceil(total / 2));
       crumb.innerHTML = `Stream: <span>${escHtml(STREAMS[selectedStream].label)}</span> \u00b7 Subject: <span>${escHtml(subLabel)}</span> \u00b7 Year: <span>${wizardYear} E.C.</span>` +
-        (hasSourcedPast ? '' : ' <span class="coverage-gap-inline">No sourced past papers yet \u2014 practice sets only</span>');
+        (hasSourcedPast ? '' : ' <span class="coverage-gap-inline">' + escHtml(sourceGapLabel()) + '</span>');
       grid.innerHTML = '';
 
       const papers = [];
@@ -3247,7 +3290,50 @@
       if (dashHost) dashHost.style.display = showDashboard ? '' : 'none';
     }
 
+    // The hero statistics describe what this build actually serves, so they
+    // are read from the published bank rather than hard-coded in the markup.
+    function renderHeroStats() {
+      const host = document.getElementById('heroStats');
+      if (!host || typeof host.querySelectorAll !== 'function') return;
+      const bank = typeof QUESTION_BANK !== 'undefined' ? QUESTION_BANK : null;
+      const total = bank && Number.isInteger(bank.totalQuestions) ? bank.totalQuestions : 0;
+      const subjects = bank && Array.isArray(bank.subjects) ? bank.subjects.length : 0;
+      const past = bank && Number.isInteger(bank.verifiedPastQuestions) ? bank.verifiedPastQuestions : 0;
+      const values = {
+        questions: String(total),
+        'past-papers': String(past),
+        subjects: String(subjects)
+      };
+      host.querySelectorAll('[data-stat]').forEach(node => {
+        const key = node.getAttribute('data-stat');
+        if (values[key] !== undefined) node.textContent = values[key];
+      });
+    }
+
+    // When the sourced past papers are withheld, the home screen says so and
+    // points at the source instead of pretending the papers are here.
+    function renderSourcePermissionNotice() {
+      const host = document.getElementById('sourcePermissionNotice');
+      if (!host) return;
+      if (!sourceWithheld()) {
+        host.style.display = 'none';
+        host.innerHTML = '';
+        return;
+      }
+      const source = SOURCE_PERMISSION.sourceHome || 'https://temari.et/exam-prep/grade-12';
+      const withheld = Number.isInteger(SOURCE_PERMISSION.withheldQuestions)
+        ? SOURCE_PERMISSION.withheldQuestions : 0;
+      host.innerHTML = '<b>Past papers are held back for now.</b> ' +
+        'The questions and the answers published with them come from temari.et, and no written permission to redistribute them is on file here, so they are not published on this site' +
+        (withheld ? ' (' + withheld + ' sourced questions)' : '') +
+        '. The papers themselves stay free to read and download at their source. ' +
+        '<a href="' + escHtml(source) + '" rel="nofollow noopener" target="_blank">Open the Grade 12 papers on temari.et &rarr;</a>';
+      host.style.display = '';
+    }
+
     function renderHome() {
+      renderHeroStats();
+      renderSourcePermissionNotice();
       checkResumeBanner();
       renderDashboard();
       renderWizard();
@@ -3414,7 +3500,7 @@
         `<span class="chip topic">${escHtml(q.topic)}</span>` +
         `<span class="chip ${diffClass}">${escHtml(questionLevelLabel(q))}</span>` +
         `<span class="chip source">${escHtml(q.sourceLabel)}</span>`;
-      document.getElementById('qText').textContent = q.q;
+      document.getElementById('qText').innerHTML = renderStemHtml(q.q);
       document.getElementById('progressBar').style.width =
         `${((state.current + 1) / (state.adaptive ? state.adaptive.target : total)) * 100}%`;
       const shownTotal = state.adaptive ? state.adaptive.target : total;
@@ -3746,6 +3832,55 @@
       updateReviewButtons();
       renderReviewList();
     }
+    function renderStemHtml(text) {
+      const raw = String(text || '');
+      if (!raw.includes('\n|') && !raw.startsWith('|')) return escHtml(raw);
+      const parseRow = (line) => {
+        const t = line.trim();
+        if (!t.startsWith('|') || !t.endsWith('|')) return null;
+        return t.slice(1, -1).split('|').map(c => c.trim());
+      };
+      const isSep = (line) => {
+        const cells = parseRow(line);
+        return Boolean(cells && cells.length > 0 && cells.every(c => /^:?-{2,}:?$/.test(c)));
+      };
+      const lines = raw.split(/\r?\n/);
+      const parts = [];
+      let para = [];
+      const flushPara = () => {
+        const joined = para.join(' ').trim();
+        if (joined) parts.push(`<p class="stem-p">${escHtml(joined)}</p>`);
+        para = [];
+      };
+      let i = 0;
+      while (i < lines.length) {
+        const line = lines[i];
+        if (!line.trim()) { flushPara(); i++; continue; }
+        const header = parseRow(line);
+        if (header && i + 1 < lines.length && isSep(lines[i + 1])) {
+          flushPara();
+          const cols = header.length;
+          const rows = [];
+          i += 2;
+          while (i < lines.length) {
+            const r = parseRow(lines[i]);
+            if (!r) break;
+            while (r.length < cols) r.push('');
+            rows.push(r.slice(0, cols));
+            i++;
+          }
+          const thead = `<thead><tr>${header.map(h => `<th scope="col">${escHtml(h)}</th>`).join('')}</tr></thead>`;
+          const tbody = `<tbody>${rows.map(r => `<tr>${r.map(c => `<td>${escHtml(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+          parts.push(`<div class="q-table-wrap" role="region" aria-label="Question data table" tabindex="0"><table class="q-table">${thead}${tbody}</table></div>`);
+          continue;
+        }
+        para.push(line.trim());
+        i++;
+      }
+      flushPara();
+      return parts.join('');
+    }
+
     function renderReviewList() {
       const list = document.getElementById('reviewList');
       list.innerHTML = '';
@@ -3762,7 +3897,7 @@
         item.className = 'review-item' + (state.flagged.has(i) ? ' flagged-review' : '');
         item.innerHTML = `
       ${state.scope === 'full' ? `<div class="rs">${escHtml(q.subjectLabel)}</div>` : ''}
-      <div class="rq">Q${i + 1}. ${escHtml(q.q)}</div>
+      <div class="rq">Q${i + 1}. ${renderStemHtml(q.q)}</div>
       <div class="review-meta">${escHtml(q.topic)} &nbsp;\u2022&nbsp; ${escHtml(questionLevelLabel(q))} &nbsp;\u2022&nbsp; ${escHtml(q.sourceLabel)}${state.flagged.has(i) ? ' &nbsp;\u2022&nbsp; \u2691 Flagged' : ''}</div>
       <div class="ra">Your answer: ${escHtml(yourAns)} &nbsp;\u2022&nbsp; <b>Correct: ${LETTERS[q.answer]}. ${escHtml(q.options[q.answer])}</b></div>
       <div class="ra" style="margin-top:4px;">${escHtml(q.explanation)}</div>

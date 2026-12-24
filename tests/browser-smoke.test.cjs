@@ -11,6 +11,12 @@ const {
 const root = path.resolve(__dirname, '..');
 const browserPath = findBrowser();
 
+// The served bank carries only the temari.et questions while no written
+// permission is on file, so coverage assertions follow the permission record.
+const permissionRecord = JSON.parse(
+  fs.readFileSync(path.join(root, 'docs', 'source-permission.json'), 'utf8'));
+const pastPapersPublished = permissionRecord.status === 'granted';
+
 function readConstant(source, name) {
   const match = new RegExp(`const ${name} = '([^']+)';`).exec(source);
   assert.ok(match, `service-worker.js must declare ${name}`);
@@ -192,6 +198,7 @@ test('browser smoke: blocked storage startup, mobile layout, keyboard controls, 
         year: practiceYear,
         format: { perSubject: formatCfg.perSubject, minutes: formatCfg.minutes },
         bankSize: Object.keys(ALL_QUESTIONS).length,
+        bankTotal: QUESTION_BANK.totalQuestions,
         bannerDisplay: getComputedStyle(document.getElementById('resumeBanner')).display
       };
     })()`);
@@ -204,7 +211,11 @@ test('browser smoke: blocked storage startup, mobile layout, keyboard controls, 
     assert.equal(blocked.feedback, 'mode');
     assert.equal(blocked.year, 2018);
     assert.deepEqual(blocked.format, { perSubject: 10, minutes: 1 });
-    assert.ok(blocked.bankSize >= 4500, `question bank should load offline-ready, got ${blocked.bankSize}`);
+    // The served bank is whatever the source-permission record allows: the full
+    // bank once permission is on file, the original practice questions only while
+    // it is withheld. It must load offline-ready and match what the page reports.
+    assert.ok(blocked.bankSize > 0, `question bank should load offline-ready, got ${blocked.bankSize}`);
+    assert.equal(blocked.bankSize, blocked.bankTotal);
     assert.equal(blocked.bannerDisplay, 'none');
 
     const blockedExam = await cdp.evaluate(`(() => {
@@ -291,12 +302,23 @@ test('browser smoke: blocked storage startup, mobile layout, keyboard controls, 
     assert.match(subjectCoverage.civics.text, /21 questions/);
     assert.match(subjectCoverage.civics.text, /21 original practice/);
     assert.match(subjectCoverage.civics.text, /0 sourced past-paper/);
-    assert.match(subjectCoverage.civics.text, /No sourced past-paper questions yet\./);
     assert.match(subjectCoverage.civics.text, /21 original practice questions only\./);
-    assert.equal(subjectCoverage.practiceOnly, 1, 'only Civics should be marked practice-only');
+    if (pastPapersPublished) {
+      assert.match(subjectCoverage.civics.text, /No sourced past-paper questions yet\./);
+      assert.equal(subjectCoverage.practiceOnly, 1, 'only Civics should be marked practice-only');
+    } else {
+      assert.match(subjectCoverage.civics.text,
+        /Past-paper questions from temari\.et are withheld from this build pending written redistribution permission\./);
+      assert.equal(subjectCoverage.practiceOnly, subjectCoverage.count,
+        'every subject on show is practice-only while the sourced papers are withheld');
+    }
     assert.ok(subjectCoverage.biology, 'the Biology subject card should be visible');
-    assert.equal(subjectCoverage.biology.coverage, 'practice-and-sourced-past');
-    assert.match(subjectCoverage.biology.text, /sourced past-paper/);
+    if (pastPapersPublished) {
+      assert.equal(subjectCoverage.biology.coverage, 'practice-and-sourced-past');
+      assert.match(subjectCoverage.biology.text, /sourced past-paper/);
+    } else {
+      assert.equal(subjectCoverage.biology.coverage, 'practice-only');
+    }
 
     const civicsWizard = await cdp.evaluate(`(() => {
       const card = [...document.querySelectorAll('#subjectPickGrid .pick-card')]
@@ -321,8 +343,12 @@ test('browser smoke: blocked storage startup, mobile layout, keyboard controls, 
     })()`);
     assert.equal(civicsWizard.clicked, true);
     assert.equal(civicsWizard.stepId, 'stepYear');
-    assert.match(civicsWizard.crumb, /No sourced past papers yet/);
-    assert.match(civicsWizard.crumb, /practice sets only/i);
+    if (pastPapersPublished) {
+      assert.match(civicsWizard.crumb, /No sourced past papers yet/);
+      assert.match(civicsWizard.crumb, /practice sets only/i);
+    } else {
+      assert.match(civicsWizard.crumb, /Past papers withheld pending permission/);
+    }
     assert.ok(civicsWizard.yearCount >= 5);
     assert.ok(civicsWizard.pillCount > 0);
     assert.equal(civicsWizard.practiceOnlyLabels, civicsWizard.pillCount,
@@ -362,11 +388,13 @@ test('browser smoke: blocked storage startup, mobile layout, keyboard controls, 
     assert.equal(stepYear.clicked, true);
     assert.equal(stepYear.activeId, 'stepPaper');
     assert.equal(stepYear.hasQuickSet, true);
-    assert.equal(stepYear.hasPastPaper, true);
+    // A past-paper card only exists while the sourced papers are published.
+    assert.equal(stepYear.hasPastPaper, pastPapersPublished);
     const paperLayout = await layoutReport(cdp);
     assertNoHorizontalOverflow(paperLayout, 'paper step');
     assertBoxesFit(paperLayout, ['activePanel', 'activeCards', 'wizardShell'], 'paper step');
-    assert.ok(paperLayout.boxes.activeCards && paperLayout.boxes.activeCards.count >= 4);
+    assert.ok(paperLayout.boxes.activeCards &&
+      paperLayout.boxes.activeCards.count >= (pastPapersPublished ? 4 : 3));
 
     const started = await cdp.evaluate(`(() => {
       const card = [...document.querySelectorAll('#paperPickGrid .paper-card')]
@@ -704,6 +732,7 @@ test('browser smoke: offline service-worker start, scoped caches, and a live wor
           controller: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
           title: document.title,
           bankSize: Object.keys(ALL_QUESTIONS).length,
+          bankTotal: QUESTION_BANK.totalQuestions,
           homeDisplay: getComputedStyle(document.getElementById('homeScreen')).display,
           examVisible: getComputedStyle(document.getElementById('examScreen')).display !== 'none',
           total,
@@ -719,7 +748,11 @@ test('browser smoke: offline service-worker start, scoped caches, and a live wor
     assert.equal(offlineStart.thrown, null, `offline exam start threw: ${offlineStart.thrown}`);
     assert.equal(offlineStart.controller, true);
     assert.match(offlineStart.title, /Ethiopian Grade 12/);
-    assert.ok(offlineStart.bankSize >= 4500);
+    // The served bank is whatever the source-permission record allows: the
+    // full bank once permission is on file, the original practice questions
+    // only while it is withheld. Either way the page must serve what it says.
+    assert.ok(offlineStart.bankSize > 0);
+    assert.equal(offlineStart.bankSize, offlineStart.bankTotal);
     assert.equal(offlineStart.homeDisplay, 'none');
     assert.equal(offlineStart.examVisible, true);
     assert.equal(offlineStart.total, 3);
@@ -831,13 +864,15 @@ self.addEventListener('message', function (event) {
       controller: !!(navigator.serviceWorker && navigator.serviceWorker.controller),
       title: document.title,
       bankSize: Object.keys(ALL_QUESTIONS).length,
+      bankTotal: QUESTION_BANK.totalQuestions,
       homeVisible: getComputedStyle(document.getElementById('homeScreen')).display !== 'none',
       examVisible: getComputedStyle(document.getElementById('examScreen')).display !== 'none'
     }))()`);
     assert.deepEqual(afterUpdate.keys, [NEW_BANK_CACHE, NEW_SHELL_CACHE].sort());
     assert.equal(afterUpdate.controller, true);
     assert.match(afterUpdate.title, /Ethiopian Grade 12/);
-    assert.ok(afterUpdate.bankSize >= 4500);
+    assert.ok(afterUpdate.bankSize > 0);
+    assert.equal(afterUpdate.bankSize, afterUpdate.bankTotal);
     assert.equal(afterUpdate.homeVisible, true);
     assert.equal(afterUpdate.examVisible, false);
   } finally {

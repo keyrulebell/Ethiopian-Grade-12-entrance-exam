@@ -2,7 +2,15 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
 const { createAppHarness } = require('./helpers/app-harness.cjs');
+
+// The published bank carries only the temari.et questions while no written
+// permission is on file, so the past-paper flows have nothing to exercise.
+const sourcePermission = JSON.parse(
+  fs.readFileSync(path.join(__dirname, '..', 'docs', 'source-permission.json'), 'utf8'));
+const pastPapersPublished = sourcePermission.status === 'granted';
 
 function readJSON(harness, expression) {
   return JSON.parse(harness.run(`JSON.stringify(${expression})`));
@@ -378,7 +386,9 @@ test('retry preserves topic focus, practice year, and the session minutes snapsh
   h.run('clearInterval(state.timerId)');
 });
 
-test('retry reproduces a wizard past-paper subset without falling back to practice questions', () => {
+test('retry reproduces a wizard past-paper subset without falling back to practice questions', {
+  skip: pastPapersPublished ? false : 'the sourced past papers are withheld from the published bank'
+}, () => {
   const h = createAppHarness();
   const available = readJSON(h, `(() => {
     const all = buildQuestions('biology');
@@ -661,18 +671,33 @@ test('the boot persistence marker survives a reload when storage is available', 
   assert.equal(second.store.ee_boot_v1, 'seen');
 });
 
-test('coverage metadata exposes the Civics past-paper gap in technical status', () => {
+test('coverage metadata exposes the coverage state in technical status', () => {
   const h = createAppHarness();
   const coverage = readJSON(h, 'QUESTION_BANK.coverage');
+  const permission = readJSON(h, 'QUESTION_BANK.sourcePermission');
   assert.equal(coverage.civics.verifiedPast, 0);
   assert.equal(coverage.civics.coverageStatus, 'practice-only');
   assert.equal(coverage.civics.practice, 21);
-  assert.equal(coverage.mathematics.coverageStatus, 'practice-and-sourced-past');
 
   const status = h.run('technicalStatusHtml()');
-  assert.match(status, /Coverage gap:/);
+  if (permission && permission.withheld) {
+    assert.match(status, /Coverage note:/);
+    assert.match(status, /the sourced papers are withheld from this build, not missing/);
+  } else {
+    assert.match(status, /Coverage gap:/);
+  }
   assert.match(status,
     /Civics &amp; Government has 0 sourced past-paper questions \(21 original practice only\)/);
   assert.match(status, /Practice option positions: balanced across A–D in every subject/);
-  assert.match(status, /170 original practice questions, 4380 past questions/);
+  if (permission && permission.withheld) {
+    // No written permission on file: the sourced questions are withheld, so the
+    // app must say that instead of counting them.
+    assert.equal(coverage.mathematics.coverageStatus, 'practice-only');
+    assert.match(status, /170 original practice questions/);
+    assert.match(status, /Past papers: withheld from this build/);
+    assert.doesNotMatch(status, /4380 past questions/);
+  } else {
+    assert.equal(coverage.mathematics.coverageStatus, 'practice-and-sourced-past');
+    assert.match(status, /170 original practice questions, 4380 past questions/);
+  }
 });

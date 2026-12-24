@@ -7,7 +7,9 @@ const path = require('path');
 const vm = require('vm');
 
 function loadBank() {
-  const source = fs.readFileSync(path.join(__dirname, '..', 'questions.js'), 'utf8');
+  // The canonical bank is the source of truth. The published copy at the site
+  // root is generated from it by build.js and is checked by the gate test below.
+  const source = fs.readFileSync(path.join(__dirname, '..', 'bank', 'questions.js'), 'utf8');
   const ctx = { console };
   vm.createContext(ctx);
   vm.runInContext(source + `
@@ -240,4 +242,42 @@ test('audited practice fixes and ordering-sensitive options stay intact', () => 
 
   const humanRights = findOne('civics', /Universal Declaration of Human Rights/i);
   assert.equal(humanRights.options[humanRights.answer], '1948');
+});
+
+test('the published bank honours the source-permission gate', () => {
+  const record = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'docs', 'source-permission.json'), 'utf8'));
+  const publishedSource = fs.readFileSync(path.join(__dirname, '..', 'questions.js'), 'utf8');
+  const ctx = { console };
+  vm.createContext(ctx);
+  vm.runInContext(publishedSource + `
+    ;globalThis.__published = { EXAM, VERIFIED_PAST, BANK_GUIDE, QUESTION_BANK };
+  `, ctx);
+  const published = ctx.__published;
+
+  assert.ok(Array.isArray(published.BANK_GUIDE.provenance));
+  assert.doesNotMatch(JSON.stringify(published.BANK_GUIDE), /sourced with permission/i,
+    'the bank must never claim a permission that is not on file');
+  assert.ok(published.QUESTION_BANK.sourcePermission, 'the published bank must record the permission state');
+
+  const publishedPractice = Object.values(published.EXAM).flatMap(section => section.questions);
+  const publishedPast = Object.values(published.VERIFIED_PAST).flat();
+
+  if (record.status === 'granted') {
+    assert.ok(Array.isArray(record.evidence) && record.evidence.length,
+      'a granted permission must record the written evidence it rests on');
+    assert.equal(published.QUESTION_BANK.verifiedPastQuestions, publishedPast.length);
+    assert.equal(published.QUESTION_BANK.sourcePermission.granted, true);
+  } else {
+    assert.equal(published.QUESTION_BANK.verifiedPastQuestions, 0);
+    assert.equal(publishedPast.length, 0);
+    assert.equal(published.QUESTION_BANK.totalQuestions, publishedPractice.length);
+    assert.equal(published.QUESTION_BANK.sourcePermission.withheld, true);
+    assert.doesNotMatch(publishedSource, /sourceUrl/,
+      'the published bank must not carry the sourced questions while no written permission is on file');
+    assert.doesNotMatch(publishedSource, /temari\.et\/exam-prep\/papers/,
+      'the published bank must not carry the source links while no written permission is on file');
+    for (const [subject, list] of Object.entries(published.VERIFIED_PAST)) {
+      assert.equal(list.length, 0, subject + ': no sourced question may be published');
+    }
+  }
 });

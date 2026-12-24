@@ -1,0 +1,19 @@
+{
+  "source": "temari.et",
+  "sourceHome": "https://temari.et/exam-prep/grade-12",
+  "material": "Grade 12 university entrance exam (EUEE / matric) question papers and the published answer keys, 2010-2018 E.C.",
+  "status": "not-granted",
+  "decidedOn": "2026-12-25",
+  "decidedBy": "keyrulebell",
+  "scopeRequested": "Reuse of the question text and the published answers, with attribution and a link back to each source paper.",
+  "evidence": [],
+  "evidenceNote": "No written permission from temari.et is on file. The repository holds no licence, no permission notice and no correspondence. The wording that described the questions as sourced with permission was added in the initial commit and never had a recorded basis.",
+  "withheldReason": "Written redistribution permission from temari.et has not been obtained, so the sourced question text and the published answers are withheld from the published site.",
+  "withheldSince": "2026-12-25",
+  "grantedOn": null,
+  "grantedBy": null,
+  "grantReference": null,
+  "requestDraft": "docs/permission-request.md",
+  "record": "docs/source-permission.md",
+  "releaseConditions": "To lift the hold: record the written grant in evidence (email, message or document, with its date and who gave it), set status to granted, and fill in grantedOn, grantedBy and grantReference. The next build republishes the sourced questions, the paper pages and the sitemap. The build refuses to publish the sourced questions while status is granted but evidence is empty."
+}

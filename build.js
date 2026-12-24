@@ -3,14 +3,22 @@
 /**
  * Build for the Ethiopian Grade 12 Entrance Exam PWA.
  *
- *  1. Generates the crawlable static pages (one per subject+year past paper),
+ *  1. Publishes the canonical bank to questions.js at the site root, which is
+ *     the file index.html loads.
+ *  2. Generates the crawlable static pages (one per subject+year past paper),
  *     a papers index, sitemap.xml and robots.txt from the canonical bank.
- *  2. Mirrors the deployable subset of the repository into dist/.
+ *  3. Mirrors the deployable subset of the repository into dist/.
  *
- * The canonical question bank is questions.js. It is loaded by index.html as a
- * separate file so the HTML page itself stays small and the bank can be cached
- * on its own. The app's stylesheet (styles.css) and logic (app.js) live in
- * their own files too, and are mirrored with the rest of the deployable subset.
+ * The canonical question bank is bank/questions.js. It is the only place
+ * questions are edited. It is published to questions.js at the site root so the
+ * HTML page itself stays small and the bank can be cached on its own. The app's
+ * stylesheet (styles.css) and logic (app.js) live in their own files too, and
+ * are mirrored with the rest of the deployable subset.
+ *
+ * The build also reads docs/source-permission.json. While that record shows no
+ * written redistribution permission from temari.et, the published bank carries
+ * only the original practice questions, the paper pages carry a notice instead
+ * of question text, and the paper pages leave the sitemap.
  */
 
 const fs = require('fs');
@@ -27,7 +35,11 @@ const SITE_ORIGIN = 'https://keyrulebell.github.io';
 const SITE_PATH = '/Ethiopian-Grade-12-entrance-exam';
 const SITE_BASE = SITE_ORIGIN + SITE_PATH;
 
-const bankPath = path.join(root, 'questions.js');
+const canonicalBankPath = path.join(root, 'bank', 'questions.js');
+const publishedBankPath = path.join(root, 'questions.js');
+const permissionPath = path.join(root, 'docs', 'source-permission.json');
+const canonicalAnswersPath = path.join(root, 'bank', 'answer-verification.csv');
+const publishedAnswersPath = path.join(root, 'docs', 'answer-verification.csv');
 const indexPath = path.join(root, 'index.html');
 const swPath = path.join(root, 'service-worker.js');
 const distDir = path.join(root, 'dist');
@@ -71,15 +83,173 @@ function cleanExplanation(text) {
 
 // ---------------------------------------------------------------- load bank
 function loadBank() {
-  const src = fs.readFileSync(bankPath, 'utf8');
+  const src = fs.readFileSync(canonicalBankPath, 'utf8');
   const ctx = { console, module: {}, exports: {} };
   vm.createContext(ctx);
-  vm.runInContext(src + '\n;globalThis.__EXAM = EXAM; globalThis.__VP = VERIFIED_PAST; globalThis.__BG = BANK_GUIDE;', ctx);
-  if (!ctx.__EXAM || !ctx.__VP || !ctx.__BG) throw new Error('questions.js did not define EXAM, VERIFIED_PAST and BANK_GUIDE');
-  return { EXAM: ctx.__EXAM, VERIFIED_PAST: ctx.__VP, BANK_GUIDE: ctx.__BG };
+  vm.runInContext(src + '\n;globalThis.__EXAM = EXAM; globalThis.__VP = VERIFIED_PAST; globalThis.__BG = BANK_GUIDE; globalThis.__QB = QUESTION_BANK;', ctx);
+  if (!ctx.__EXAM || !ctx.__VP || !ctx.__BG) throw new Error('bank/questions.js did not define EXAM, VERIFIED_PAST and BANK_GUIDE');
+  return { EXAM: ctx.__EXAM, VERIFIED_PAST: ctx.__VP, BANK_GUIDE: ctx.__BG, QUESTION_BANK: ctx.__QB };
 }
 
-const { EXAM, VERIFIED_PAST } = loadBank();
+const { EXAM, VERIFIED_PAST, BANK_GUIDE, QUESTION_BANK } = loadBank();
+
+// ------------------------------------------------------- source permission
+// The rule this build enforces: the temari.et-sourced questions may only be
+// published while a written permission is on file. The record lives in
+// docs/source-permission.json. The build reads it on every run and fails
+// loudly if it claims a permission it cannot point to.
+function readSourcePermission() {
+  if (!fs.existsSync(permissionPath)) {
+    throw new Error('docs/source-permission.json is missing. The build cannot decide whether the sourced questions may be published.');
+  }
+  let record;
+  try {
+    record = JSON.parse(fs.readFileSync(permissionPath, 'utf8'));
+  } catch (err) {
+    throw new Error(`docs/source-permission.json is not valid JSON: ${err.message}`);
+  }
+  if (!record || typeof record !== 'object') {
+    throw new Error('docs/source-permission.json must hold a JSON object.');
+  }
+  const status = record.status;
+  if (status !== 'granted' && status !== 'not-granted') {
+    throw new Error(`docs/source-permission.json has status "${status}". Use "granted" or "not-granted".`);
+  }
+  const evidence = Array.isArray(record.evidence) ? record.evidence.filter(Boolean) : [];
+  if (status === 'granted' && !evidence.length) {
+    throw new Error('docs/source-permission.json says the permission is granted but records no written evidence. Add the email, message or document that grants it, then rebuild.');
+  }
+  return Object.assign({}, record, { evidence, granted: status === 'granted' });
+}
+
+const sourcePermission = readSourcePermission();
+
+// --------------------------------------------------------- published bank
+// questions.js at the site root is generated from the canonical bank. While
+// the permission is not granted, the published copy carries the original
+// practice questions only and the sourced questions stay in bank/questions.js.
+function permissionSummary() {
+  return {
+    status: sourcePermission.status,
+    granted: sourcePermission.granted,
+    withheld: !sourcePermission.granted,
+    source: sourcePermission.source,
+    sourceHome: sourcePermission.sourceHome,
+    decidedOn: sourcePermission.decidedOn,
+    evidenceCount: sourcePermission.evidence.length,
+    withheldQuestions: sourcePermission.granted ? 0 : pastCount,
+    withheldSets: sourcePermission.granted ? 0 : groups.length,
+    record: sourcePermission.record || 'docs/source-permission.md'
+  };
+}
+
+function publishedBank() {
+  const summary = permissionSummary();
+  if (sourcePermission.granted) {
+    return {
+      EXAM,
+      VERIFIED_PAST,
+      BANK_GUIDE: Object.assign({}, BANK_GUIDE, { sourcePermission: summary }),
+      QUESTION_BANK: Object.assign({}, QUESTION_BANK, { sourcePermission: summary })
+    };
+  }
+  const subjects = Object.keys(EXAM);
+  const coverage = {};
+  let practiceQuestions = 0;
+  subjects.forEach(key => {
+    const practice = EXAM[key].questions.length;
+    practiceQuestions += practice;
+    coverage[key] = {
+      practice,
+      verifiedPast: 0,
+      sourcedPastYears: [],
+      coverageStatus: 'practice-only',
+      disclosure: 'Past-paper questions from temari.et are withheld from this build pending written redistribution permission. This subject is covered by ' + practice + ' original practice questions only.'
+    };
+  });
+  const provenance = BANK_GUIDE.provenance.map(entry => entry.key === 'verified-past'
+    ? {
+        key: 'verified-past',
+        label: 'Published past-exam question (withheld)',
+        detail: 'Sourced from the published papers and answer keys on Temari.et (2010 to 2018 E.C.). These questions and the published answers are withheld from this build because written redistribution permission from temari.et is not on file. They are republished as soon as it is.'
+      }
+    : entry);
+  return {
+    EXAM,
+    VERIFIED_PAST: {},
+    BANK_GUIDE: Object.assign({}, BANK_GUIDE, {
+      provenance,
+      note: 'This bank has two clearly separated parts: original practice questions, and past questions sourced from published papers and answer keys on Temari.et (2010 to 2018 E.C.). In this build the sourced past questions are withheld, because written redistribution permission is not on file; only the original practice questions are published. Past items carry their paper, year, question number and source link. Practice items are never relabelled as past papers.',
+      pastPapers: [],
+      coverageNote: 'Sourced past-paper coverage is withheld in this build: written redistribution permission from temari.et is not on file, so every subject is served from original practice questions only.',
+      sourcePermission: summary
+    }),
+    QUESTION_BANK: {
+      version: QUESTION_BANK.version,
+      subjects,
+      totalQuestions: practiceQuestions,
+      practiceQuestions,
+      verifiedPastQuestions: 0,
+      coverage,
+      sourcePermission: summary
+    }
+  };
+}
+
+function serializeBank(bank) {
+  const header = [
+    '// ============================================================',
+    '// PUBLISHED QUESTION BANK - generated by build.js, do not edit.',
+    '//',
+    '// Source of truth: bank/questions.js. Edit that file and run `node build.js`.',
+    sourcePermission.granted
+      ? '// Status: the temari.et redistribution permission is on file, so the sourced questions are published.'
+      : '// Status: no written redistribution permission from temari.et is on file, so the sourced past-paper questions and the published answers are withheld. Only the original practice questions are published.',
+    '// ============================================================',
+    ''
+  ].join('\n');
+  return header +
+    '\nconst EXAM = ' + JSON.stringify(bank.EXAM, null, 2) + ';\n' +
+    '\nconst VERIFIED_PAST = ' + JSON.stringify(bank.VERIFIED_PAST, null, 2) + ';\n' +
+    '\nconst BANK_GUIDE = ' + JSON.stringify(bank.BANK_GUIDE, null, 2) + ';\n' +
+    '\nconst QUESTION_BANK = ' + JSON.stringify(bank.QUESTION_BANK, null, 2) + ';\n';
+}
+
+function writePublishedBank() {
+  const content = serializeBank(publishedBank());
+  const existing = fs.existsSync(publishedBankPath) ? fs.readFileSync(publishedBankPath, 'utf8') : null;
+  if (existing === content) {
+    console.log('published bank questions.js is already up to date');
+    return false;
+  }
+  fs.writeFileSync(publishedBankPath, content, 'utf8');
+  console.log(`published bank questions.js written (${(content.length / 1024).toFixed(1)} KB)`);
+  return true;
+}
+
+// The per-question answer mapping is read off the published answer keys, so it
+// is part of the sourced material: it is published only while the permission is
+// on file.
+function syncAnswerVerification() {
+  if (sourcePermission.granted) {
+    if (!fs.existsSync(canonicalAnswersPath)) {
+      throw new Error('bank/answer-verification.csv is missing. It is published with the sourced questions.');
+    }
+    const source = fs.readFileSync(canonicalAnswersPath);
+    const existing = fs.existsSync(publishedAnswersPath) ? fs.readFileSync(publishedAnswersPath) : null;
+    if (existing && existing.equals(source)) return false;
+    fs.mkdirSync(path.dirname(publishedAnswersPath), { recursive: true });
+    fs.writeFileSync(publishedAnswersPath, source);
+    console.log('published docs/answer-verification.csv');
+    return true;
+  }
+  if (fs.existsSync(publishedAnswersPath)) {
+    fs.rmSync(publishedAnswersPath);
+    console.log('withheld docs/answer-verification.csv (no written permission on file)');
+    return true;
+  }
+  return false;
+}
 
 // ------------------------------------------------------------- group papers
 // A set may only be labelled complete when its official total-question count has
@@ -222,6 +392,15 @@ h2 { margin: 30px 0 10px; font-size: 1.2rem; }
 .q { border-left: 3px solid #2a9d8f; padding: 2px 0 2px 14px; margin: 22px 0; }
 .q .qnum { margin: 0 0 4px; font-size: .82rem; font-weight: 700; color: #4a5b6e; letter-spacing: .04em; text-transform: uppercase; }
 .q .stem { font-weight: 600; margin: 0 0 8px; }
+.q .stem-p { margin: 0 0 8px; }
+.q .stem-p:last-child { margin-bottom: 0; }
+.q-table-wrap { margin: 10px 0 12px; overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid #d5dde7; border-radius: 8px; background: #fff; max-width: 100%; }
+.q-table { width: 100%; border-collapse: collapse; font-size: .9rem; font-weight: 400; font-variant-numeric: tabular-nums; line-height: 1.4; }
+.q-table th, .q-table td { padding: 7px 10px; text-align: left; border-bottom: 1px solid #e2e8f0; border-right: 1px solid #e2e8f0; vertical-align: top; }
+.q-table th:last-child, .q-table td:last-child { border-right: none; }
+.q-table tbody tr:last-child td { border-bottom: none; }
+.q-table thead th { background: #f1f5f9; font-weight: 600; white-space: nowrap; }
+.q-table tbody tr:nth-child(even) td { background: #f8fafc; }
 .q ol { margin: 0 0 8px; padding-left: 22px; }
 .q li { margin: 3px 0; }
 .q .answer { margin: 6px 0 0; font-weight: 600; color: #14685c; }
@@ -243,11 +422,19 @@ footer.site { border-top: 1px solid #dde4ec; margin-top: 34px; padding: 18px; te
   .status-unverified { background: #1b3148; color: #a9c9e8; }
   .status-partial { background: #3e2f14; color: #f3c77a; }
   .meta, .grid .sub { color: #9fb2c4; }
+  .q-table-wrap { background: #142433; border-color: #2c4157; }
+  .q-table th, .q-table td { border-color: #24384f; }
+  .q-table thead th { background: #1b3148; color: #e6edf3; }
+  .q-table tbody tr:nth-child(even) td { background: #16273a; }
 }
 `;
 
-function page({ title, description, canonical, ogImage, jsonLd, body, up }) {
+function page({ title, description, canonical, ogImage, jsonLd, body, up, robots }) {
   const rel = up ? `${up.replace(/\/+$/, '')}/` : './';
+  const papersLink = sourcePermission.granted ? 'Past paper sets' : 'Past papers (withheld)';
+  const footer = sourcePermission.granted
+    ? 'Free Ethiopian Grade 12 entrance exam practice. Past questions are sourced from published papers and answer keys on temari.et; answers come from the published key.'
+    : 'Free Ethiopian Grade 12 entrance exam practice. The temari.et past-paper questions and the answers published with them are withheld from this site while written redistribution permission is pending.';
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -255,6 +442,7 @@ function page({ title, description, canonical, ogImage, jsonLd, body, up }) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
+${robots ? `<meta name="robots" content="${esc(robots)}">` : ''}
 <link rel="canonical" href="${esc(canonical)}">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Ethiopian Grade 12 Entrance Exam">
@@ -278,14 +466,14 @@ ${jsonLd ? `<script type="application/ld+json">${JSON.stringify(jsonLd)}</script
 </div></header>
 <nav class="site"><div class="wrap">
 <a href="${rel}">Practice app</a>
-<a href="${rel}papers/">Past paper sets</a>
-<a href="https://github.com/keyrulebell/Ethiopian-Grade-12-entrance-exam">Source code (open source)</a>
+<a href="${rel}papers/">${papersLink}</a>
+<a href="https://github.com/keyrulebell/Ethiopian-Grade-12-entrance-exam">Source code</a>
 </div></nav>
 <main class="wrap">
 ${body.html}
 </main>
 <footer class="site">
-Free, open-source Ethiopian Grade 12 entrance exam practice. Past questions are sourced from published papers and answer keys on temari.et; answers come from the published key.
+${footer}
 </footer>
 </body>
 </html>
@@ -300,6 +488,55 @@ function writeFile(relPath, content) {
 }
 
 // ------------------------------------------------------------- paper pages
+function renderStemHtml(text) {
+  const raw = String(text || '');
+  if (!raw.includes('\n|') && !raw.startsWith('|')) return `<p class="stem">${esc(raw)}</p>`;
+  const parseRow = (line) => {
+    const t = line.trim();
+    if (!t.startsWith('|') || !t.endsWith('|')) return null;
+    return t.slice(1, -1).split('|').map(c => c.trim());
+  };
+  const isSep = (line) => {
+    const cells = parseRow(line);
+    return Boolean(cells && cells.length > 0 && cells.every(c => /^:?-{2,}:?$/.test(c)));
+  };
+  const lines = raw.split(/\r?\n/);
+  const parts = [];
+  let para = [];
+  const flushPara = () => {
+    const joined = para.join(' ').trim();
+    if (joined) parts.push(`<p class="stem-p">${esc(joined)}</p>`);
+    para = [];
+  };
+  let i = 0;
+  while (i < lines.length) {
+    const line = lines[i];
+    if (!line.trim()) { flushPara(); i++; continue; }
+    const header = parseRow(line);
+    if (header && i + 1 < lines.length && isSep(lines[i + 1])) {
+      flushPara();
+      const cols = header.length;
+      const rows = [];
+      i += 2;
+      while (i < lines.length) {
+        const r = parseRow(lines[i]);
+        if (!r) break;
+        while (r.length < cols) r.push('');
+        rows.push(r.slice(0, cols));
+        i++;
+      }
+      const thead = `<thead><tr>${header.map(h => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead>`;
+      const tbody = `<tbody>${rows.map(r => `<tr>${r.map(c => `<td>${esc(c)}</td>`).join('')}</tr>`).join('')}</tbody>`;
+      parts.push(`<div class="q-table-wrap" role="region" aria-label="Question data table" tabindex="0"><table class="q-table">${thead}${tbody}</table></div>`);
+      continue;
+    }
+    para.push(line.trim());
+    i++;
+  }
+  flushPara();
+  return `<div class="stem">${parts.join('')}</div>`;
+}
+
 function renderQuestion(q, index) {
   const opts = q.options.map((o, i) =>
     `<li${i === q.answer ? ' style="font-weight:700;color:#14685c"' : ''}>${esc(o)}${i === q.answer ? ' <b>&larr; correct answer</b>' : ''}</li>`).join('');
@@ -309,7 +546,7 @@ function renderQuestion(q, index) {
   const numberAttr = sourceNumber === null ? '' : ` data-source-question-number="${sourceNumber}"`;
   return `    <article class="q" id="q${index}"${numberAttr}>
       <p class="qnum">${numberLabel}</p>
-      <p class="stem">${esc(q.q)}</p>
+      ${renderStemHtml(q.q)}
       <ol type="A">${opts}</ol>
       <p class="answer">Answer: ${'ABCD'[q.answer]}</p>
       <p class="expl">${esc(expl)}</p>
@@ -433,7 +670,7 @@ ${list.map(g => `    <li><a href="${g.slug}/">${esc(SUBJECT_LABELS[subject] || s
   </ul>`).join('\n')}
   <h2>About these paper sets</h2>
   <p>These pages collect sourced questions from the Ethiopian Grade 12 national university entrance examination papers (EUEE, also known as the matric exam) for the Natural Science and Social Science streams. Each included item displays its stored source question number, the answer comes from the answer key published with that paper, and each explanation was written to show the working behind the answer.</p>
-  <p>A set is labelled <b>Verified complete paper</b> only when its numbering has been checked against a confirmed official total question count. A contiguous run of stored numbers is not enough on its own: the bank records no verified official totals for these papers, so sets without gaps are labelled <b>Numbered set (completeness not verified)</b> rather than complete, and sets with absent positions are labelled <b>Selected set (partial paper)</b> and list the missing positions. Each set links back to its source on temari.et, where the question paper and the answer key with explanations are published as free PDFs. This project is open source, so the whole question bank can be read, checked and reused.</p>`;
+  <p>A set is labelled <b>Verified complete paper</b> only when its numbering has been checked against a confirmed official total question count. A contiguous run of stored numbers is not enough on its own: the bank records no verified official totals for these papers, so sets without gaps are labelled <b>Numbered set (completeness not verified)</b> rather than complete, and sets with absent positions are labelled <b>Selected set (partial paper)</b> and list the missing positions. Each set links back to its source on temari.et, where the question paper and the answer key with explanations are published as free PDFs.</p>`;
 
   const jsonLd = {
     '@context': 'https://schema.org',
@@ -465,13 +702,91 @@ ${list.map(g => `    <li><a href="${g.slug}/">${esc(SUBJECT_LABELS[subject] || s
   });
 }
 
+// ------------------------------------------------------- withheld notices
+// While no written permission is on file, the paper URLs keep working but
+// carry a notice instead of the question text and the published answers.
+function paperNoticePage(g) {
+  const url = `${SITE_BASE}/papers/${g.slug}/`;
+  const rel = '../../';
+  const n = g.questions.length;
+  const html = `
+  <p class="status status-partial"><b>Withheld pending permission</b> &middot; the ${n} questions from this paper, and the answers published with it, are not published here.</p>
+  <p class="lede">The question text and the published answer key for this ${esc(g.label)} ${g.year} E.C. paper are withheld from this site while written permission to redistribute them from temari.et is pending. Nothing this project holds states that the papers may be redistributed, so the material stays offline until a permission in writing exists.</p>
+  <p class="meta">${esc(g.label)} ${g.year} E.C. &middot; ${n} sourced questions withheld &middot; the paper itself is published free by temari.et</p>
+  <p><a href="${rel}">Practise in the app &rarr;</a> &middot; <a href="${esc(g.sourceUrl)}" rel="nofollow noopener" target="_blank">Open the source paper on temari.et &rarr;</a></p>
+  <p class="meta">This page is replaced by the full paper set automatically once the written permission is recorded in <code>docs/source-permission.json</code>.</p>`;
+  const description = `The question text and published answers for the ${g.label} ${g.year} E.C. Ethiopian Grade 12 entrance exam paper are withheld from this site while written redistribution permission from temari.et is pending. The paper is published free by temari.et.`;
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'WebPage',
+    name: `${g.label} ${g.year} E.C. — past-paper questions withheld`,
+    description,
+    url,
+    inLanguage: 'en',
+    isAccessibleForFree: true
+  };
+  return page({
+    title: `${g.label} ${g.year} E.C. — Past-Paper Questions Withheld Pending Permission | Ethiopian Grade 12 Entrance Exam`,
+    description,
+    canonical: url,
+    ogImage: `${SITE_BASE}/assets/grade-12-entrance-exam-banner.png`,
+    jsonLd,
+    up: rel,
+    robots: 'noindex, follow',
+    body: {
+      h1: `${g.label} ${g.year} E.C. — past-paper questions withheld`,
+      sub: 'Waiting for written redistribution permission from temari.et',
+      html
+    }
+  });
+}
+
+function papersNoticeIndexPage() {
+  const url = `${SITE_BASE}/papers/`;
+  const rel = '../';
+  const html = `
+  <p class="lede">Past-paper question sets from the Ethiopian Grade 12 university entrance exam (EUEE / matric) are withheld from this site for now.</p>
+  <p class="status status-partial"><b>Withheld pending written permission</b> &middot; ${groups.length} paper sets and ${pastCount} sourced questions are not published here.</p>
+  <p>The question text and the published answer keys come from temari.et, which publishes these papers free. No permission to redistribute them is on file for this project, so the sets stay offline until a permission in writing exists. The papers themselves are still free to read and download at their source.</p>
+  <p><a href="https://temari.et/exam-prep/grade-12" rel="nofollow noopener" target="_blank">Open the Grade 12 entrance exam papers on temari.et &rarr;</a> &middot; <a href="${rel}">Practise the original questions in the app &rarr;</a></p>
+  <p class="meta">This page is replaced by the full paper index automatically once the written permission is recorded in <code>docs/source-permission.json</code>.</p>`;
+  const description = `Past-paper question sets for the Ethiopian Grade 12 university entrance exam are withheld from this site while written redistribution permission from temari.et is pending. ${groups.length} sets and ${pastCount} questions are held back; the papers remain free to read at their source.`;
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'CollectionPage',
+    name: 'Ethiopian Grade 12 Entrance Exam Past Papers — withheld pending permission',
+    description,
+    url,
+    inLanguage: 'en',
+    isAccessibleForFree: true
+  };
+  return page({
+    title: 'Ethiopian Grade 12 Entrance Exam Past Papers — Withheld Pending Permission',
+    description,
+    canonical: url,
+    ogImage: `${SITE_BASE}/assets/grade-12-entrance-exam-banner.png`,
+    jsonLd,
+    up: rel,
+    robots: 'noindex, follow',
+    body: {
+      h1: 'Ethiopian Grade 12 Entrance Exam Past Papers',
+      sub: 'Withheld while written redistribution permission from temari.et is pending',
+      html
+    }
+  });
+}
+
 // ------------------------------------------------------------ sitemap/robots
 function sitemapXml() {
-  const entries = [
-    { loc: `${SITE_BASE}/`, priority: '1.0' },
-    { loc: `${SITE_BASE}/papers/`, priority: '0.9' },
-    ...groups.map(g => ({ loc: `${SITE_BASE}/papers/${g.slug}/`, priority: '0.8' }))
-  ];
+  // While the sourced questions are withheld, the paper pages carry no
+  // content and leave the sitemap entirely.
+  const entries = sourcePermission.granted
+    ? [
+      { loc: `${SITE_BASE}/`, priority: '1.0' },
+      { loc: `${SITE_BASE}/papers/`, priority: '0.9' },
+      ...groups.map(g => ({ loc: `${SITE_BASE}/papers/${g.slug}/`, priority: '0.8' }))
+    ]
+    : [{ loc: `${SITE_BASE}/`, priority: '1.0' }];
   // Deliberately no <lastmod>. These pages are generated from the bank, so the
   // only date a build could stamp is the build date, which would change the
   // sitemap on a schedule regardless of whether any content changed. Search
@@ -490,7 +805,7 @@ ${entries.map(e => `  <url>
 function robotsTxt() {
   return `User-agent: *
 Allow: /
-
+${sourcePermission.granted ? '' : 'Disallow: /papers/\n'}
 Sitemap: ${SITE_BASE}/sitemap.xml
 `;
 }
@@ -499,11 +814,19 @@ Sitemap: ${SITE_BASE}/sitemap.xml
 function generateStaticPages() {
   // Remove previously generated pages so a renamed paper cannot linger.
   if (fs.existsSync(papersDir)) fs.rmSync(papersDir, { recursive: true, force: true });
-  for (const g of groups) writeFile(path.join('papers', g.slug, 'index.html'), paperPage(g));
-  writeFile(path.join('papers', 'index.html'), papersIndexPage());
+  if (sourcePermission.granted) {
+    for (const g of groups) writeFile(path.join('papers', g.slug, 'index.html'), paperPage(g));
+    writeFile(path.join('papers', 'index.html'), papersIndexPage());
+    console.log(`generated ${groups.length} paper pages + papers index + sitemap.xml + robots.txt`);
+  } else {
+    // No written permission on file: the paper pages carry a notice, never the
+    // question text or the published answers.
+    for (const g of groups) writeFile(path.join('papers', g.slug, 'index.html'), paperNoticePage(g));
+    writeFile(path.join('papers', 'index.html'), papersNoticeIndexPage());
+    console.log(`generated ${groups.length} notice pages (no written permission on file) + papers index + sitemap.xml + robots.txt`);
+  }
   writeFile('sitemap.xml', sitemapXml());
   writeFile('robots.txt', robotsTxt());
-  console.log(`generated ${groups.length} paper pages + papers index + sitemap.xml + robots.txt`);
 }
 
 // ------------------------------------------------------------------- mirror
@@ -760,14 +1083,21 @@ function checkSplit() {
 function main() {
   checkCanonical();
   checkSplit();
+  writePublishedBank();
+  syncAnswerVerification();
   generateStaticPages();
   const cacheNames = syncServiceWorkerCacheNames();
   syncDist();
 
-  console.log(`\nbank: ${practiceCount} original practice + ${pastCount} past-paper questions = ${practiceCount + pastCount}`);
+  console.log(`\nsource permission: ${sourcePermission.status} \u2014 ${sourcePermission.granted
+    ? 'the temari.et questions are published'
+    : `${pastCount} past-paper questions are withheld from the published site`}`);
+  console.log(`published bank: ${practiceCount} original practice questions` + (sourcePermission.granted
+    ? ` + ${pastCount} past-paper questions = ${practiceCount + pastCount}`
+    : ` (${pastCount} past-paper questions withheld)`));
   console.log(`papers: ${groups.length} past-paper sets across ${subjectCount} subjects (${verifiedCompleteSetCount} verified complete, ${contiguousUnverifiedSetCount} contiguous unverified, ${partialSetCount} selected/partial; ${absentPositionCount} absent numbered positions)`);
   console.log(`service worker caches: ${cacheNames.shell} (shell), ${cacheNames.bank} (bank)`);
-  console.log(`index.html: ${(fs.statSync(indexPath).size / 1024).toFixed(1)} KB (the bank is a separate ${(fs.statSync(bankPath).size / 1024 / 1024).toFixed(2)} MB file)`);
+  console.log(`index.html: ${(fs.statSync(indexPath).size / 1024).toFixed(1)} KB (the published bank is a separate ${(fs.statSync(publishedBankPath).size / 1024).toFixed(1)} KB file; the canonical bank is ${(fs.statSync(canonicalBankPath).size / 1024 / 1024).toFixed(2)} MB)`);
 }
 
 if (require.main === module) main();
@@ -785,6 +1115,16 @@ module.exports = {
   renderQuestion,
   paperPage,
   papersIndexPage,
+  paperNoticePage,
+  papersNoticeIndexPage,
+  sourcePermission,
+  readSourcePermission,
+  publishedBank,
+  serializeBank,
+  writePublishedBank,
+  syncAnswerVerification,
+  canonicalBankPath,
+  publishedBankPath,
   contentCacheNames,
   precacheInputs,
   hashFiles,

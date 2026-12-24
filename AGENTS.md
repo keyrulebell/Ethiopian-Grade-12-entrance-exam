@@ -13,3 +13,22 @@ The goal is not simply to help students answer questions. It should help them:
 - **Improve** — turn mistakes and weak topics into targeted growth.
 - **Build confidence** — reduce exam anxiety through clarity, feedback, and steady progress.
 - **Prepare for university admission** — keep the experience focused on real exam readiness.
+
+# Source Permission (standing rule)
+
+The past-exam questions and the published answers in `bank/questions.js` come from
+[temari.et](https://temari.et/exam-prep/grade-12). **No written permission to reuse them is on
+file**, so none of that material is distributed.
+
+- `docs/source-permission.json` is the single source of truth: the status, the evidence behind
+  it, and the conditions for lifting the hold. `docs/source-permission.md` holds the reasoning and
+  `docs/permission-request.md` holds the written request to send.
+- `build.js` publishes only what the record allows. While the status is `not-granted`, the
+  published bank (`questions.js` at the site root) carries the original practice questions only,
+  the paper pages carry a notice instead of question text, the paper pages leave the sitemap, and
+  the per-question answer mapping is not published.
+- Never state or imply that the questions were "sourced with permission" while the record says
+  otherwise. Say where the material came from, and whether it is published.
+- To publish the sourced questions: record the written permission in `docs/source-permission.json`
+  (status `granted` plus the evidence), then run `node build.js`. The build refuses to publish
+  them if the status claims a permission with no evidence behind it.

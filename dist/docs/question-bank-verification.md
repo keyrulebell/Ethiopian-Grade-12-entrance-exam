@@ -11,6 +11,14 @@ Updated on 2026-12-20 from `questions.js` and the published answer keys on temar
 | **Total** | **4550** |
 
 Past papers cover 9 subjects across 2010-2018 E.C. Civics & Government has no sourced past-paper questions yet; it is covered by original practice questions only, and that gap is exposed in `QUESTION_BANK.coverage`, the subject picker and the papers index.
+
+### What is published
+
+The canonical bank is `bank/questions.js`. The site is served from the generated `questions.js` at
+the repository root, and while `docs/source-permission.json` records no written redistribution
+permission from temari.et, that published copy carries the 170 original practice questions only: the
+4,380 sourced questions, the paper-page question text and the per-question answer mapping above are
+withheld. See `docs/source-permission.md`.
 Every past-paper question carries its original paper number, the paper it came from and a link to that paper.
 
 ## Answer verification
@@ -37,7 +45,7 @@ The evidence tier records how each answer was checked:
 | D | Re-anchored on the option wording after a first pass matched a neighbouring question | 74 |
 | M | Read by hand from the published key | 32 |
 
-Per-question results are in [`answer-verification.csv`](answer-verification.csv).
+Per-question results are in [`answer-verification.csv`](../bank/answer-verification.csv).
 
 ## Trust and quality repairs
 
@@ -122,7 +130,7 @@ variant of a paper (a booklet, round or stream), the link points at that variant
 
 ## Checks that run over the bank
 
-- `questions.js` is the canonical bank. The repaired bank parses cleanly and contains 4550 questions
+- `bank/questions.js` is the canonical bank. The repaired bank parses cleanly and contains 4550 questions
   (4380 past-paper + 170 practice); every past-paper ID is unique, every question has four non-empty options
   and a valid answer index. Practice option positions are balanced within every subject and coverage metadata
   marks Civics & Government as practice-only. No private-use glyphs, replacement characters or watermark tokens
