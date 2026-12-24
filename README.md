@@ -256,6 +256,15 @@ The web assets inside the APK come from `dist/`, so the app ships exactly what t
 record allows — while the temari.et material is withheld, the APK carries the original practice
 questions only.
 
+### Exports on Android
+
+The record export and the CSV study report are written by a small native plugin in the app
+(`android/app/src/main/java/com/keyrulebell/grade12exam/ExportFilePlugin.java`), which puts the file in
+the device's public **Downloads** folder and reports the real result back. This matters because a
+browser download link does nothing in the Android WebView: the WebView has no download handler, so
+the click was dropped and the app reported success while no file was written. On the web the same
+exports still download through the browser.
+
 ## Roadmap
 
 Possible next steps for the project:

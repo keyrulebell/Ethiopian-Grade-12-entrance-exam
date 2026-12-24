@@ -604,7 +604,50 @@
       } catch (e) { storagePersistent = false; }
     }
 
-    function exportRecords() {
+    // ---------- File export ----------
+    // A browser download link does nothing inside the Android WebView: the
+    // WebView has no download handler, so the click is dropped and the export
+    // looks like it worked while no file is written. On a device the file is
+    // written by the native ExportFile plugin instead, and the result of that
+    // write is what gets reported.
+    function exportFileName(prefix, extension) {
+      return prefix + '-' + new Date().toISOString().slice(0, 10) + '.' + extension;
+    }
+
+    function base64FromText(text) {
+      if (typeof TextEncoder === 'function') {
+        const bytes = new TextEncoder().encode(text);
+        let binary = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+          binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(binary);
+      }
+      // Fallback for contexts without TextEncoder: UTF-8 bytes, then base64.
+      return btoa(unescape(encodeURIComponent(text)));
+    }
+
+    async function saveExportFile(fileName, text, mimeType) {
+      const caps = typeof window !== 'undefined' ? window.Capacitor : null;
+      const native = Boolean(caps && caps.isNativePlatform && caps.isNativePlatform());
+      const plugin = native && caps.Plugins ? caps.Plugins.ExportFile : null;
+      if (plugin) {
+        const result = await plugin.save({ fileName: fileName, content: base64FromText(text), mimeType: mimeType });
+        return { location: (result && result.location) || 'Downloads' };
+      }
+      const blob = new Blob([text], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      return { location: 'your downloads folder' };
+    }
+    async function exportRecords() {
       const payload = {
         app: 'Grade 12 Examination Simulator', version: 2,
         exportedAt: new Date().toISOString(),
@@ -617,17 +660,17 @@
           [BOOKMARKS_KEY]: bookmarkedIds
         }
       };
-      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'grade12-records-' + new Date().toISOString().slice(0, 10) + '.json';
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      const st = document.getElementById('recordStatus');
-      if (st) st.textContent = 'Records exported. Keep this file to restore your progress anywhere.';
+      const name = exportFileName('grade12-records', 'json');
+      try {
+        const saved = await saveExportFile(name, JSON.stringify(payload, null, 2), 'application/json');
+        const st = document.getElementById('recordStatus');
+        if (st) st.textContent = 'Records exported to ' + saved.location + '.';
+        pdToast('💾', 'Records exported', 'Saved to ' + saved.location + '. Keep this file to restore your progress anywhere.');
+      } catch (e) {
+        const st = document.getElementById('recordStatus');
+        if (st) st.textContent = 'Export failed: ' + ((e && e.message) ? e.message : e);
+        pdToast('⚠️', 'Export failed', (e && e.message) ? e.message : 'The file could not be written.');
+      }
     }
 
     async function importRecords(file) {
@@ -991,7 +1034,7 @@
     }
 
     // ---------- Downloadable Study Report (CSV) ----------
-    function exportStudyReportCsv() {
+    async function exportStudyReportCsv() {
       const a = analytics();
       const csvCell = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
       const rows = [
@@ -1021,17 +1064,17 @@
         r.mode, r.scopeLabel || r.scope, r.practiceYear || FIRST_PRACTICE_YEAR, r.score, r.total, r.pct
       ]));
       const csv = rows.map(r => r.map(csvCell).join(',')).join('\r\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = 'grade12-study-report-' + new Date().toISOString().slice(0, 10) + '.csv';
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 1000);
-      const st = document.getElementById('recordStatus');
-      if (st) st.textContent = 'Study report (CSV) downloaded.';
+      const name = exportFileName('grade12-study-report', 'csv');
+      try {
+        const saved = await saveExportFile(name, csv, 'text/csv');
+        const st = document.getElementById('recordStatus');
+        if (st) st.textContent = 'Study report saved to ' + saved.location + '.';
+        pdToast('📊', 'Study report ready', 'Saved to ' + saved.location + '.');
+      } catch (e) {
+        const st = document.getElementById('recordStatus');
+        if (st) st.textContent = 'Export failed: ' + ((e && e.message) ? e.message : e);
+        pdToast('⚠️', 'Export failed', (e && e.message) ? e.message : 'The file could not be written.');
+      }
     }
 
     // ---------- Reset everything (shared devices, or a clean restart) ----------
@@ -1883,6 +1926,7 @@
           '<div class="pd-insight-value">' + bookmarkedIds.filter(id => Boolean(ALL_QUESTIONS[id])).length + ' <small>bookmarked</small></div>' +
           '<div class="pd-insight-actions">' +
             '<button type="button" class="pd-mini-btn" onclick="openBookmarksModal()">Open bookmarks</button>' +
+            '<button type="button" class="pd-mini-btn" onclick="exportRecords()">Export records</button>' +
             '<button type="button" class="pd-mini-btn" onclick="exportStudyReportCsv()">Download CSV report</button>' +
           '</div>' +
           '<div class="pd-insight-meta">' + incorrectIds().length + ' missed question(s) queued in Revision.</div>' +

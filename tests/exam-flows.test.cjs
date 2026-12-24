@@ -701,3 +701,38 @@ test('coverage metadata exposes the coverage state in technical status', () => {
     assert.match(status, /170 original practice questions, 4380 past questions/);
   }
 });
+
+test('exports are written through the native plugin on a device', async () => {
+  const h = createAppHarness();
+  h.run(`
+    window.__exportCalls = [];
+    window.Capacitor = {
+      isNativePlatform: () => true,
+      Plugins: {
+        ExportFile: {
+          save: (opts) => {
+            window.__exportCalls.push({ fileName: opts.fileName, mimeType: opts.mimeType, content: opts.content });
+            return Promise.resolve({ saved: true, location: 'Downloads/' + opts.fileName });
+          }
+        }
+      }
+    };
+  `);
+
+  await h.run('exportRecords()');
+  await h.run('exportStudyReportCsv()');
+
+  const calls = h.run('window.__exportCalls');
+  assert.equal(calls.length, 2, 'both exports must reach the native plugin');
+
+  assert.match(calls[0].fileName, /^grade12-records-\d{4}-\d{2}-\d{2}\.json$/);
+  assert.equal(calls[0].mimeType, 'application/json');
+  const payload = JSON.parse(Buffer.from(calls[0].content, 'base64').toString('utf8'));
+  assert.equal(payload.app, 'Grade 12 Examination Simulator');
+  assert.ok(payload.data, 'the exported records must carry the record data');
+
+  assert.match(calls[1].fileName, /^grade12-study-report-\d{4}-\d{2}-\d{2}\.csv$/);
+  assert.equal(calls[1].mimeType, 'text/csv');
+  const csv = Buffer.from(calls[1].content, 'base64').toString('utf8');
+  assert.match(csv, /Study Report/);
+});

@@ -238,6 +238,9 @@ function createAppHarness(options) {
   const ctx = {
     console,
     document: documentStub,
+    // The export path base64-encodes the file body before handing it to the
+    // native plugin, and browsers provide btoa.
+    btoa: (binary) => Buffer.from(String(binary), 'binary').toString('base64'),
     localStorage,
     navigator: {},
     location: { protocol: 'https:' },
