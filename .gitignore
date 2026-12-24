@@ -6,6 +6,11 @@ node_modules/
 .DS_Store
 Thumbs.db
 
+# Release signing material: never commit a keystore or its passwords
+android/keystore.properties
+android/*.keystore
+android/*.jks
+
 # Android/Gradle machine-local and generated build files
 android/.gradle/
 android/local.properties

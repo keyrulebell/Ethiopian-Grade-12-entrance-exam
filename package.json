@@ -14,7 +14,8 @@
     "android:icons": "npx --yes @capacitor/assets@4.0.0 generate --android --iconBackgroundColor \"#0f2a43\" --splashBackgroundColor \"#0f2a43\" --logoSplashScale 0.24",
     "android:splash": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/render-android-splash.ps1",
     "android:assets": "npm run android:icons && npm run android:splash",
-    "android:apk:debug": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-android.ps1"
+    "android:apk:debug": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-android.ps1",
+    "android:apk:release": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-android-release.ps1"
   },
   "dependencies": {
     "@capacitor/android": "9.2.1",

@@ -7,6 +7,51 @@ def junitVersion = rootProject.ext.junitVersion
 def androidxJunitVersion = rootProject.ext.androidxJunitVersion
 def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
 
+// Release signing.
+//
+// The keystore is not in this repository. Point the build at it with
+// android/keystore.properties (git-ignored) or with these environment
+// variables:
+//   GRADE12_KEYSTORE         path to the release keystore
+//   GRADE12_KEY_ALIAS       key alias inside the keystore
+//   GRADE12_STORE_PASSWORD   keystore password
+//   GRADE12_KEY_PASSWORD     key password
+//
+// With no keystore configured the release build fails on purpose, so an APK
+// signed with the debug certificate can never be shipped by accident.
+def releaseKeystore = { ->
+    def props = new Properties()
+    def propsFile = rootProject.file('keystore.properties')
+    if (propsFile.exists()) {
+        // Properties files written on Windows often carry a UTF-8 byte-order
+        // mark. Properties.load would fold that mark into the first key name
+        // and the keystore path would silently read as missing, so strip it
+        // before loading and read the rest as UTF-8.
+        def bytes = propsFile.bytes
+        if (bytes.length > 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF) {
+            bytes = bytes[3..-1]
+        }
+        props.load(new InputStreamReader(new ByteArrayInputStream(bytes), 'UTF-8'))
+    }
+    def storeFilePath = props.getProperty('storeFile') ?: System.getenv('GRADE12_KEYSTORE')
+    def keyAlias = props.getProperty('keyAlias') ?: System.getenv('GRADE12_KEY_ALIAS')
+    def storePassword = props.getProperty('storePassword') ?: System.getenv('GRADE12_STORE_PASSWORD')
+    def keyPassword = props.getProperty('keyPassword') ?: System.getenv('GRADE12_KEY_PASSWORD')
+    if (!storeFilePath || !keyAlias || !storePassword || !keyPassword) {
+        return null
+    }
+    def store = new File(storeFilePath)
+    if (!store.isFile()) {
+        throw new GradleException("Release keystore not found: " + store.absolutePath)
+    }
+    return [
+        storeFile    : store,
+        storePassword: storePassword,
+        keyAlias     : keyAlias,
+        keyPassword  : keyPassword
+    ]
+}
+
 android {
     namespace = "com.keyrulebell.grade12exam"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -22,8 +67,28 @@ android {
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            def cfg = releaseKeystore()
+            if (cfg != null) {
+                storeFile cfg.storeFile
+                storePassword cfg.storePassword
+                keyAlias cfg.keyAlias
+                keyPassword cfg.keyPassword
+            }
+        }
+    }
     buildTypes {
         release {
+            def cfg = releaseKeystore()
+            if (cfg == null) {
+                throw new GradleException(
+                    'No release keystore configured. Create android/keystore.properties (see ' +
+                    'android/keystore.properties.example) or set GRADE12_KEYSTORE, GRADE12_KEY_ALIAS, ' +
+                    'GRADE12_STORE_PASSWORD and GRADE12_KEY_PASSWORD. The release build refuses to ' +
+                    'fall back to the debug certificate.')
+            }
+            signingConfig signingConfigs.release
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }

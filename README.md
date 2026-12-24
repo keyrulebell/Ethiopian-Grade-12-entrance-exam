@@ -225,6 +225,37 @@ The project has no test framework yet, because it has no build dependencies. Wha
 
 The deployment target is GitHub Pages, publishing the repository root. `dist/` is a mirror of the deployable subset for anyone hosting it elsewhere.
 
+## Android release signing
+
+The debug APK carries the Android **debug certificate**. It is for local testing only and must never
+be distributed or uploaded to a store: Google Play rejects it, and every install has to be
+uninstalled by hand before a properly signed build can take its place.
+
+A signed release build:
+
+```sh
+npm run android:apk:release
+```
+
+That runs the web build, syncs the Capacitor web assets, builds `assembleRelease`, and then verifies
+the result with `apksigner`. The script fails the build if the finished APK carries the debug
+certificate.
+
+**Where the signing key lives.** The keystore is kept outside this repository, and
+`android/keystore.properties` (git-ignored) points the build at it. Copy
+[`android/keystore.properties.example`](android/keystore.properties.example) to
+`android/keystore.properties` and fill in the four values, or set the equivalent environment
+variables `GRADE12_KEYSTORE`, `GRADE12_KEY_ALIAS`, `GRADE12_STORE_PASSWORD` and
+`GRADE12_KEY_PASSWORD`. The Gradle build refuses to produce a release APK when no keystore is
+configured, so a debug-signed release cannot be shipped by accident.
+
+> **Back the keystore up.** If the release key is lost, the app can never be updated on Google Play:
+> a new key means a new application listing. Keep a copy somewhere safe and never commit it.
+
+The web assets inside the APK come from `dist/`, so the app ships exactly what the source-permission
+record allows — while the temari.et material is withheld, the APK carries the original practice
+questions only.
+
 ## Roadmap
 
 Possible next steps for the project:
