@@ -176,6 +176,11 @@
     let topicMapFilter = 'all';
     let topicMapQuery = '';
 
+    // Set when a newer build of the app is waiting in the service worker. The
+    // page reloads itself once no exam is on screen, so nobody is left on an
+    // old shell after the site has moved on.
+    let pendingAppReload = false;
+
     let state = {
       mode: 'practice', scope: 'full', questions: [], current: 0,
       score: 0, answered: new Set(), correctSet: new Set(), userAnswers: {},
@@ -4209,6 +4214,23 @@
         wipeScreen(homeEl);
         renderHome();
       });
+      applyPendingAppUpdate();
+    }
+
+    // A newer build of the app is waiting in the service worker. Reload as soon
+    // as no exam is on screen; a running exam is never interrupted.
+    function appIsBusy() {
+      const exam = document.getElementById('examScreen');
+      const results = document.getElementById('resultScreen');
+      return Boolean((exam && getComputedStyle(exam).display !== 'none') ||
+        (results && getComputedStyle(results).display !== 'none'));
+    }
+
+    function applyPendingAppUpdate() {
+      if (!pendingAppReload) return;
+      if (appIsBusy()) return;
+      pendingAppReload = false;
+      location.reload();
     }
 
     // ---------- Motion & 3D Helpers ----------
@@ -4424,5 +4446,16 @@
       if (apkLink && !runningNative) apkLink.removeAttribute('hidden');
       if ('serviceWorker' in navigator && location.protocol !== 'file:') {
         navigator.serviceWorker.register('./service-worker.js').catch(() => { });
+        navigator.serviceWorker.addEventListener('message', (event) => {
+          const data = event.data || {};
+          if (data.type === 'REQUEST_STATE') {
+            const channel = event.ports && event.ports[0];
+            if (channel) channel.postMessage({ state: appIsBusy() ? 'busy' : 'idle' });
+            return;
+          }
+          if (data.type !== 'APP_UPDATED') return;
+          pendingAppReload = true;
+          applyPendingAppUpdate();
+        });
       }
     })();

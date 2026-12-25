@@ -6,7 +6,7 @@
 // Keeping the bank in its own cache means an app-only change does not make
 // returning visitors re-download the 4 MB question bank.
 const APP_CACHE_PREFIX = 'g12-entrance-';
-const SHELL_CACHE_NAME = 'g12-entrance-shell-636007e1358a';
+const SHELL_CACHE_NAME = 'g12-entrance-shell-f55031812bb4';
 const BANK_CACHE_NAME = 'g12-entrance-bank-abcdf55f87bd';
 const SHELL_ASSETS = [
   './',
@@ -28,6 +28,20 @@ const SHELL_ASSETS = [
 const BANK_ASSETS = [
   './questions.js'
 ];
+
+// The app files are served network-first. A returning visitor must never be
+// held on an old shell while the site has already moved on, so these are
+// fetched from the network and the cache is the offline fallback. The icons
+// and the question bank stay cache-first: their cache name is a hash of
+// their content, so a cache hit is always the current bytes.
+const SHELL_LIVE = [
+  './',
+  './index.html',
+  './app.js',
+  './styles.css',
+  './tutor.js'
+];
+const LIVE_TIMEOUT_MS = 4000;
 
 async function precache(cache, assets) {
   await Promise.all(assets.map(async (asset) => {
@@ -55,20 +69,126 @@ self.addEventListener('install', (event) => {
   })().then(() => self.skipWaiting()));
 });
 
+// A new worker only replaces the old one after the page it controls has been
+// painted, so a visitor can be left looking at a shell that is already out
+// of date. The new worker asks each page whether it is safe to refresh it.
+// A page that is mid-exam is never interrupted: it is told to refresh later,
+// when the student is back on the home screen.
+function askClientState(client) {
+  return new Promise((resolve) => {
+    const channel = new MessageChannel();
+    const timer = setTimeout(() => {
+      channel.port1.close();
+      resolve('unknown');
+    }, 400);
+    channel.port1.onmessage = (event) => {
+      clearTimeout(timer);
+      channel.port1.close();
+      resolve(event.data && event.data.state ? event.data.state : 'unknown');
+    };
+    try {
+      client.postMessage({ type: 'REQUEST_STATE' }, [channel.port2]);
+    } catch (_) {
+      clearTimeout(timer);
+      channel.port1.close();
+      resolve('unknown');
+    }
+  });
+}
+
+function tellClientToRefreshLater(client) {
+  try {
+    client.postMessage({ type: 'APP_UPDATED' });
+  } catch (_) {
+    // The page is gone. There is nothing left to refresh.
+  }
+}
+
+async function refreshClientsForUpdate() {
+  let clientList = [];
+  try {
+    clientList = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
+  } catch (_) {
+    return;
+  }
+  for (const client of clientList) {
+    const state = await askClientState(client);
+    if (state === 'busy') {
+      // An exam is running. The page refreshes itself when it is safe.
+      tellClientToRefreshLater(client);
+      continue;
+    }
+    // An idle page is refreshed straight away. A page running older code
+    // cannot answer, and it is refreshed too: its session is persisted.
+    try {
+      await client.navigate(client.url);
+    } catch (_) {
+      tellClientToRefreshLater(client);
+    }
+  }
+}
+
 self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) => {
+  // An activation must never fail. A rejected activation leaves the page
+  // without a worker at all, which is worse than a stale shell, so every
+  // step here is best effort and the claim always happens.
+  event.waitUntil((async () => {
+    let replaced = false;
+    try {
+      const keys = await caches.keys();
       const keep = new Set([SHELL_CACHE_NAME, BANK_CACHE_NAME]);
-      return Promise.all(keys
-        .filter((key) => key.startsWith(APP_CACHE_PREFIX) && !keep.has(key))
-        .map((key) => caches.delete(key)));
-    }).then(() => self.clients.claim())
-  );
+      const stale = keys.filter((key) => key.startsWith(APP_CACHE_PREFIX) && !keep.has(key));
+      replaced = stale.length > 0;
+      await Promise.all(stale.map((key) => caches.delete(key)));
+    } catch (_) {
+      // Cache cleanup is best effort.
+    }
+    if (replaced) {
+      try {
+        await refreshClientsForUpdate();
+      } catch (_) {
+        // A page that cannot be refreshed is not a reason to fail.
+      }
+    }
+    await self.clients.claim();
+  })());
 });
 
 async function matchCached(request) {
   return (await caches.match(request, { cacheName: SHELL_CACHE_NAME })) ||
          (await caches.match(request, { cacheName: BANK_CACHE_NAME }));
+}
+
+function isLiveRequest(request) {
+  if (request.mode === 'navigate') return true;
+  return SHELL_LIVE.some((asset) => new URL(asset, self.registration.scope).href === request.url);
+}
+
+// A request that never answers must not hold the page hostage: after the
+// timeout the cached shell is used instead.
+function fetchWithTimeout(request, timeoutMs) {
+  return new Promise((resolve) => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      resolve(null);
+    }, timeoutMs);
+    fetch(request).then(
+      (response) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(response);
+      },
+      () => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        resolve(null);
+      }
+    );
+  });
 }
 
 self.addEventListener('fetch', (event) => {
@@ -91,6 +211,27 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
 
   event.respondWith((async () => {
+    if (isLiveRequest(event.request)) {
+      const fresh = await fetchWithTimeout(event.request, LIVE_TIMEOUT_MS);
+      if (fresh) {
+        if (fresh.status === 200) {
+          const copy = fresh.clone();
+          const cache = await caches.open(SHELL_CACHE_NAME);
+          await cache.put(event.request, copy);
+        }
+        return fresh;
+      }
+      // The network failed or was too slow. The cached shell keeps the app
+      // usable offline, and a navigation still falls back to the app.
+      const cached = await matchCached(event.request);
+      if (cached) return cached;
+      if (event.request.mode === 'navigate') {
+        const fallback = (await caches.match('./index.html', { cacheName: SHELL_CACHE_NAME })) ||
+          (await caches.match('./index.html'));
+        if (fallback) return fallback;
+      }
+      return Response.error();
+    }
     const cached = await matchCached(event.request);
     if (cached) return cached;
     try {

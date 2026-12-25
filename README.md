@@ -8,8 +8,9 @@
 
 A browser-based study tool for students preparing for Ethiopia's Grade 12 university entrance exam.
 
-The past-paper sets are built, answer-checked and ready. They are **withheld from the published
-site** while written permission to reuse the temari.et material is pending — see
+The published app carries 170 original practice questions across all ten subjects. The sourced
+past-paper sets are built, answer-checked and ready, and they go live in one build the moment a
+written permission to reuse the temari.et material is on file — see
 [Sources and permissions](#sources-and-permissions).
 
 ## Contents
@@ -27,13 +28,16 @@ site** while written permission to reuse the temari.et material is pending — s
 
 ## Project overview
 
-Ethiopian Grade 12 Entrance Exam is a free web application for exam practice and revision. Choose a study stream, work through subject and past-paper sets, and use feedback and progress tools to focus your preparation.
+Ethiopian Grade 12 Entrance Exam is a free web application for exam practice and revision. Choose a study stream, work through subject and year sets, and use feedback and progress tools to focus your preparation.
 
 The app runs in a modern browser. Study progress is kept on the device and browser where you use it.
 
 ## Live demo
 
 **[Launch the app](https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/)**
+
+It is a PWA: it installs on a phone, it works offline, and it refreshes itself when a new
+version is published.
 
 ## Application screenshots
 
@@ -45,13 +49,9 @@ The app runs in a modern browser. Study progress is kept on the device and brows
 
 ![Screenshot of the study dashboard, practice modes, stream selection, and exam setup](assets/app-dashboard.png)
 
-### A past-paper question with its answer and explanation
+### A question with its answer and explanation
 
-![Screenshot of a past-paper question showing the correct answer and the worked explanation](assets/app-question-feedback.png)
-
-### A past-paper page with every question and answer
-
-![Screenshot of the Biology 2018 E.C. past-paper page listing questions, answers and explanations](assets/app-paper-page.png)
+![Screenshot of an original practice question showing the correct answer and the worked explanation](assets/app-question-feedback.png)
 
 ### Dark mode
 
@@ -61,7 +61,7 @@ The app runs in a modern browser. Study progress is kept on the device and brows
 
 - Natural Science and Social Science study streams, with shared core subjects
 - Practice, Mock Examination, Revision, and Adaptive Practice modes
-- Ethiopian-calendar past-paper selection by subject and year
+- Ethiopian-calendar practice sets by subject and year
 - Answer feedback, explanations, difficulty labels, and review of missed questions
 - On-device study dashboard with accuracy, streaks, XP, badges, progress trends, and a topic map
 - Optional AI tutor for explanations, topic lessons, similar questions, and revision prompts
@@ -76,7 +76,7 @@ The app currently covers 10 subjects:
 | Question set | Count | Details |
 | --- | ---: | --- |
 | Original practice questions | 170 | Written for this app and modelled on the entrance-exam format. Published. |
-| Sourced past-paper questions | 4,380 | Sourced from published papers and answer keys on Temari.et, covering 2010–2018 E.C. **Withheld from the published site** while written permission is pending. |
+| Sourced past-paper questions | 4,380 | Sourced from published papers and answer keys on Temari.et, covering 2010–2018 E.C. **Not published** while written permission is pending. |
 | **Total in the canonical bank** | **4,550** | Across the 10 subjects. |
 
 **The published site serves the 170 original practice questions only.** The 4,380 sourced
@@ -85,7 +85,7 @@ temari.et is on file. The build enforces this, so it cannot be switched off by e
 
 The app labels original practice questions separately from sourced past-paper questions. Past-paper entries include their year, paper reference, question number, and source link. Difficulty labels for past-paper questions are estimates, not ratings from the original papers.
 
-Sourced past-paper coverage currently spans 9 of the 10 subjects. **Civics & Government has no sourced past-paper questions yet** and is covered by 21 original practice questions only. The subject picker labels practice-only subjects, the papers index carries a coverage note, and the bank metadata records per-subject practice and sourced-past counts so the gap stays visible. Original practice questions are answer-checked and their option positions are balanced across A–D in every subject.
+Sourced past-paper coverage currently spans 9 of the 10 subjects. **Civics & Government has no sourced past-paper questions yet** and is covered by 21 original practice questions only. The subject picker labels the practice-only subjects and the bank metadata records per-subject practice and sourced-past counts, so the gap stays visible. Original practice questions are answer-checked and their option positions are balanced across A–D in every subject.
 
 ### Accuracy of the question bank
 
@@ -119,7 +119,7 @@ exists.
 | Surface | State while the permission is pending |
 | --- | --- |
 | Published question bank | The 170 original practice questions only |
-| Past-paper pages under `papers/` | A notice per paper, with no question text and no answers |
+| Past-paper pages under `papers/` | Not published at all |
 | `sitemap.xml` | The site root only; the paper pages are left out |
 | `robots.txt` | `Disallow: /papers/` |
 | Per-question answer mapping | Withheld (`bank/answer-verification.csv`, not published) |
@@ -158,17 +158,23 @@ No package installation is needed to use the app locally.
 | `styles.css` | App styles: main interface and gamified progress dashboard. |
 | `app.js` | App logic: state, exam flow, dashboard, AI tutor UI and service worker registration. |
 | `build.js` | Generates the static paper pages, `sitemap.xml` and `robots.txt`, and mirrors the deployable files into `dist/`. |
-| `papers/` | Generated: one static page per subject+year past paper, plus an index. Committed so the site is crawlable. |
-| `sitemap.xml`, `robots.txt` | Generated. Point search engines at every paper page. |
+| `papers/` | Generated while a written permission is on file: one static page per subject+year past paper, plus an index. |
+| `404.html` | The page an unknown path returns. It links back into the app. |
+| `sitemap.xml`, `robots.txt` | Generated. The site root while the permission is pending; every paper page once it is granted. |
 | `dist/` | A mirror of the deployable subset, for hosting somewhere other than the repository root. |
 
-Run `node build.js` after any change to `questions.js`, `index.html`, `styles.css`, `app.js` or the assets. It rewrites `papers/`, `sitemap.xml`, `robots.txt` and `dist/`, and fails if `index.html` has drifted from the canonical origin it expects.
+Run `node build.js` after any change to `questions.js`, `index.html`, `styles.css`, `app.js` or the assets. It rewrites the published bank, `sitemap.xml`, `robots.txt` and `dist/` – and `papers/` once a written permission is on file – and fails if `index.html` has drifted from the canonical origin it expects.
 
 You do not have to bump service worker caches by hand. `build.js` derives two cache names in `service-worker.js` from SHA-256 hashes of what each cache holds: the shell cache covers the app (`index.html`, `styles.css`, `app.js`), tutor, manifest, icons, any other file in `SHELL_ASSETS` and the generated paper pages, while the bank cache covers exactly the files in `BANK_ASSETS` (`questions.js`). Those two arrays in `service-worker.js` are the single source of truth: a new precached asset is hashed automatically once it is added there, and the build fails if a listed file is missing or the lists are invalid. An app-only change rotates the shell cache without re-downloading the bank, and the bank rotates only when `questions.js` changes. `sitemap.xml` and `robots.txt` are crawler metadata, not offline assets, so they are not hashed; the sitemap also carries no build-date `<lastmod>`, so rebuilding on a different day produces byte-identical output. Identical content always produces the same cache names, so repeated builds do not churn visitors' caches. Old caches are deleted on activation.
 
+The app files themselves are fetched from the network first and cached for offline use, so a
+visitor is never left on an old shell after a deploy. A new worker also asks the open page
+whether it is safe to refresh it: an idle tab updates itself, and a running exam is never
+interrupted.
+
 ## Past paper pages
 
-Each subject+year paper has its own static page under `papers/`, for example `papers/biology-2018/index.html`. The pages carry the questions, the published answers and the worked explanations as ordinary HTML, so search engines can read them, and they link back to the app and to the source paper on temari.et.
+Each subject+year paper has its own static page under `papers/`, for example `papers/biology-2018/index.html`. The pages carry the questions, the published answers and the worked explanations as ordinary HTML, so search engines can read them, and they link back to the app and to the source paper on temari.et. They are generated only while a written permission is on file: until then the site publishes no past-paper page at all and `sitemap.xml` lists the site root only.
 
 ## Getting found by search engines
 
@@ -218,7 +224,7 @@ The app ships as a signed release APK:
 
 | File | Size | SHA-256 |
 | --- | ---: | --- |
-| [`release/grade12-entrance-exam-1.0-release.apk`](release/grade12-entrance-exam-1.0-release.apk) | 13.36 MB | `b54b531ae347998a5e399d587bfb7ba3422e708175d7e3f5975db2b8d4e5fbff` |
+| [`release/grade12-entrance-exam-1.0-release.apk`](release/grade12-entrance-exam-1.0-release.apk) | 12.95 MB | `1e42ea11788e867d634cc4199765c07f07e541d94d860405d15193aff506747a` |
 
 It is signed with the release certificate rather than the debug one, so it installs on a phone and
 can be updated in place. Check the file before you install it:
@@ -234,16 +240,25 @@ lives outside this repository and is described in
 
 ## Testing and deployment
 
-The project has no test framework yet, because it has no build dependencies. What it does have is checked on every change:
+The project has no build dependencies and nothing to install. What it does have is a test suite
+that runs against the built app itself:
+
+| Command | What it checks |
+| --- | --- |
+| `npm test` | The question bank, the tutor, the service worker, the generated paper pages and the exam flows. |
+| `npm run test:browser` | The app in a real browser: blocked storage, the mobile layout, keyboard control, the offline start and a live worker update. |
+| `npm run test:android` | The debug APK: packaging, archive integrity, and that the bundled web assets match `dist/` exactly. |
+| `npm run test:all` | All three in one go. |
 
 | Check | How |
 | --- | --- |
 | The bank is valid | `node build.js` loads `bank/questions.js`, counts the questions and regenerates the pages; a question with a missing field or a broken source link fails the build. |
-| Nothing unpermitted is published | `node build.js` reads `docs/source-permission.json` and withholds the temari.et-sourced questions, the paper-page question text and the per-question answer mapping until a written permission is recorded. |
+| Nothing unpermitted is published | `node build.js` reads `docs/source-permission.json` and withholds the temari.et-sourced questions and the per-question answer mapping, and publishes no past-paper page at all, until a written permission is recorded. |
 | The answers are right | The published answer keys are compared against every question in the bank - see [Accuracy of the question bank](#accuracy-of-the-question-bank). |
 | Nothing is broken in the app | The app is exercised end to end in a browser after each deploy: open a set, answer a question, read the explanation, check the dashboard. |
 | The site works on a phone | The layout is built mobile-first: a single column, large tap targets, and the exam navigation moved into the thumb zone, with breakpoints at 640 px and below. A pass on real handsets is still to do. |
-| Nothing stale is served | The service worker derives the shell and bank cache names from hashes of their content, so a changed file produces a new cache and the old one is deleted. Crawler files (`sitemap.xml`, `robots.txt`) are excluded, so rebuilding them never invalidates the app cache. |
+| Nothing stale is served | The app files are served network-first and precached for offline use, so a visitor never gets an old shell, and a new build refreshes an open tab by itself. The question bank stays cache-first: its cache name is a hash of its content, so a cache hit is always the current bytes. |
+| The pictures are current | `node tools/screenshots.js` regenerates the screenshots in this file from the local build. |
 
 The deployment target is GitHub Pages, publishing the repository root. `dist/` is a mirror of the deployable subset for anyone hosting it elsewhere.
 
@@ -304,7 +319,6 @@ Possible next steps for the project:
 - Expand past-paper coverage while preserving source links and answer verification
 - Improve accessibility and add more language support
 - Add more guided examples for study modes and question-bank provenance
-- Add a scripted test runner, so the checks above run without a browser
 - Keep the recovered formulas in step with any re-published paper on temari.et
 
 ## Contributing

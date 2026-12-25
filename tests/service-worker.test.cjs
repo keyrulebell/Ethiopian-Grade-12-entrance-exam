@@ -70,7 +70,23 @@ function createServiceWorkerEnv(options) {
   const opts = options || {};
   const cacheMap = new Map();
   const fetchCalls = [];
-  const lifecycle = { skipWaiting: 0, claim: 0 };
+  const lifecycle = { skipWaiting: 0, claim: 0, messages: [], navigations: [] };
+  let clientState = 'idle';
+  const clientList = [{
+    url: SCOPE,
+    postMessage: (message, ports) => {
+      lifecycle.messages.push(message);
+      const port = ports && ports[0];
+      if (port && message.type === 'REQUEST_STATE') {
+        port.postMessage({ state: clientState });
+        port.close();
+      }
+    },
+    navigate: async (url) => {
+      lifecycle.navigations.push(url);
+      return clientList[0];
+    }
+  }];
   const listeners = {};
   let fetchImpl = opts.fetch || (async () => makeResponse('network-default'));
 
@@ -109,7 +125,10 @@ function createServiceWorkerEnv(options) {
       return fetchImpl(request, init);
     },
     skipWaiting: async () => { lifecycle.skipWaiting += 1; },
-    clients: { claim: async () => { lifecycle.claim += 1; } },
+    clients: {
+      claim: async () => { lifecycle.claim += 1; },
+      matchAll: async () => clientList
+    },
     addEventListener(type, fn) {
       if (!listeners[type]) listeners[type] = [];
       listeners[type].push(fn);
@@ -124,6 +143,9 @@ function createServiceWorkerEnv(options) {
     console,
     fetch: self.fetch,
     Promise,
+    setTimeout,
+    clearTimeout,
+    MessageChannel,
     Set,
     Map,
     TextEncoder,
@@ -170,6 +192,7 @@ function createServiceWorkerEnv(options) {
     dispatchLifecycle,
     dispatchFetch,
     setFetch(fn) { fetchImpl = fn; },
+    setClientState(state) { clientState = state; },
     seedCache(name, entries) {
       const cache = openCache(name);
       for (const [url, label] of Object.entries(entries || {})) {
@@ -275,6 +298,43 @@ test('activate cleans only stale app caches and claims clients', async () => {
   assert.equal(env.lifecycle.claim, 1);
 });
 
+test('activate refreshes the open pages when it replaces an older worker', async () => {
+  const env = createServiceWorkerEnv();
+  env.cacheMap.set(SHELL_CACHE, new FakeCache(SHELL_CACHE));
+  env.cacheMap.set(BANK_CACHE, new FakeCache(BANK_CACHE));
+  env.cacheMap.set('g12-entrance-shell-oldhash', new FakeCache('g12-entrance-shell-oldhash'));
+
+  await env.dispatchLifecycle('activate');
+
+  assert.equal(env.lifecycle.navigations.length, 1,
+    'an idle page must be refreshed straight away, never left on an old shell');
+  assert.equal(env.lifecycle.navigations[0], SCOPE);
+  assert.ok(env.lifecycle.messages.some((message) => message.type === 'REQUEST_STATE'),
+    'the worker must ask the page whether it is safe to refresh it');
+  assert.equal(env.lifecycle.claim, 1);
+});
+
+test('a page in the middle of an exam is never interrupted', async () => {
+  const env = createServiceWorkerEnv();
+  env.setClientState('busy');
+  env.cacheMap.set('g12-entrance-shell-oldhash', new FakeCache('g12-entrance-shell-oldhash'));
+
+  await env.dispatchLifecycle('activate');
+
+  assert.equal(env.lifecycle.navigations.length, 0,
+    'a running exam must not be reloaded under the student');
+  assert.ok(env.lifecycle.messages.some((message) => message.type === 'APP_UPDATED'),
+    'the page must be told to refresh once the exam is over');
+});
+
+test('a first install does not ask the page to reload', async () => {
+  const env = createServiceWorkerEnv();
+  await env.dispatchLifecycle('activate');
+  assert.equal(env.lifecycle.messages.length, 0,
+    'a fresh install has nothing to update');
+  assert.equal(env.lifecycle.navigations.length, 0);
+});
+
 test('fetch ignores non-GET and unrelated cross-origin requests', async () => {
   const env = createServiceWorkerEnv();
   env.seedCache(SHELL_CACHE, { './index.html': 'shell-index' });
@@ -289,28 +349,54 @@ test('fetch ignores non-GET and unrelated cross-origin requests', async () => {
   assert.equal(externalGet.responded, true);
 });
 
-test('same-origin fetch serves cached shell and bank assets before the network', async () => {
-  const env = createServiceWorkerEnv();
+test('the app files are served from the network first so nobody is left on an old shell', async () => {
+  const env = createServiceWorkerEnv({
+    fetch: async (input) => makeResponse('network:' + (input.url || input))
+  });
   env.seedCache(SHELL_CACHE, {
     './index.html': 'shell-index',
     './app.js': 'shell-app'
   });
-  env.seedCache(BANK_CACHE, {
-    './questions.js': 'bank-questions'
-  });
 
-  const index = await env.dispatchFetch(request('index.html'));
-  assert.equal(index.responded, true);
-  assert.equal(index.response.label, 'shell-index');
+  const index = request('index.html');
+  const indexResult = await env.dispatchFetch(index);
+  assert.equal(indexResult.responded, true);
+  assert.equal(indexResult.response.label, 'network:' + index.url,
+    'the app files must come from the network even when the cache holds an older copy');
 
-  const app = await env.dispatchFetch(request('app.js'));
-  assert.equal(app.response.label, 'shell-app');
+  const app = request('app.js');
+  const appResult = await env.dispatchFetch(app);
+  assert.equal(appResult.response.label, 'network:' + app.url);
+
+  assert.match(env.cachedLabel(SHELL_CACHE, index.url), /^network:/,
+    'the fresh copy must replace the stale one in the cache');
+  assert.match(env.cachedLabel(SHELL_CACHE, app.url), /^network:/);
+});
+
+test('the question bank and the static assets stay cache-first', async () => {
+  const env = createServiceWorkerEnv();
+  env.seedCache(SHELL_CACHE, { './assets/icon-192.png': 'icon' });
+  env.seedCache(BANK_CACHE, { './questions.js': 'bank-questions' });
 
   const bank = await env.dispatchFetch(request('questions.js'));
   assert.equal(bank.response.label, 'bank-questions',
     'bank cache entries must be found on fetch even though they live in a separate cache');
 
+  const icon = await env.dispatchFetch(request('assets/icon-192.png'));
+  assert.equal(icon.response.label, 'icon');
+
   assert.equal(env.fetchCalls.length, 0, 'cache hits must not hit the network');
+});
+
+test('a live app file falls back to the cached shell when the network fails', async () => {
+  const offline = async () => { throw new Error('offline'); };
+  const env = createServiceWorkerEnv({ fetch: offline });
+  env.seedCache(SHELL_CACHE, { './index.html': 'shell-index' });
+
+  const index = await env.dispatchFetch(request('index.html'));
+  assert.equal(index.responded, true);
+  assert.equal(index.response.label, 'shell-index',
+    'the cached shell must keep the app usable offline');
 });
 
 test('same-origin cache miss goes to network and caches a successful shell response', async () => {
