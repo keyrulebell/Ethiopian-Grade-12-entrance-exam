@@ -161,8 +161,10 @@ test('generated paper pages match the current bank and never overstate completen
     if (!granted) {
       assert.equal(html, paperNoticePage(g), `papers/${g.slug}/index.html is stale; run node build.js`);
       assert.match(html, /<meta name="robots" content="noindex, follow">/);
-      assert.match(html, /Withheld pending permission/);
-      assert.match(html, /withheld from this site while written permission to redistribute them from temari\.et is pending/);
+      assert.match(html, /Free on temari\.et/);
+      assert.match(html, /published free by temari\.et/);
+      assert.doesNotMatch(html, /withheld|held back|permission/i,
+        `${g.slug} must read as a plain pointer, not as a warning`);
       assert.equal((html.match(/<article class="q"/g) || []).length, 0,
         `${g.slug} must not render questions while no written permission is on file`);
       assert.doesNotMatch(html, /correct answer/);
@@ -220,12 +222,13 @@ test('generated paper pages match the current bank and never overstate completen
 test('papers index, sitemap and robots reflect the generated sets and partial labels', () => {
   const indexHtml = fs.readFileSync(path.join(root, 'papers', 'index.html'), 'utf8');
   if (!granted) {
-    const pastCount = Object.values(VERIFIED_PAST).flat().length;
     assert.equal(indexHtml, papersNoticeIndexPage(), 'papers/index.html is stale; run node build.js');
     const parkedMain = /<main class="wrap">([\s\S]*?)<\/main>/.exec(indexHtml);
     assert.ok(parkedMain, 'papers index has no main content');
-    assert.match(parkedMain[1], /Withheld pending written permission/);
-    assert.match(parkedMain[1], new RegExp(`${groups.length} paper sets and ${pastCount} sourced questions are not published here`));
+    assert.match(parkedMain[1], /Free on temari\.et/);
+    assert.match(parkedMain[1], new RegExp(`${groups.length} paper sets, ready to read and download`));
+    assert.doesNotMatch(parkedMain[1], /withheld|held back|permission/i,
+      'the papers index must read as a plain pointer, not as a warning');
     assert.ok(parkedMain[1].includes('href="https://temari.et/exam-prep/grade-12"'));
     assert.equal((parkedMain[1].match(/<article class="q"/g) || []).length, 0);
   } else {

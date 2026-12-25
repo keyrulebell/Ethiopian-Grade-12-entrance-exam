@@ -301,16 +301,17 @@ test('browser smoke: blocked storage startup, mobile layout, keyboard controls, 
     assert.match(subjectCoverage.civics.className, /practice-only/);
     assert.match(subjectCoverage.civics.text, /21 questions/);
     assert.match(subjectCoverage.civics.text, /21 original practice/);
-    assert.match(subjectCoverage.civics.text, /0 sourced past-paper/);
-    assert.match(subjectCoverage.civics.text, /21 original practice questions only\./);
+    assert.doesNotMatch(subjectCoverage.civics.text, /0 sourced past-paper/,
+      'a subject card should not advertise a zero count as if it were a defect');
+    assert.match(subjectCoverage.civics.text, /This app covers it with 21 original practice questions\./);
     if (pastPapersPublished) {
       assert.match(subjectCoverage.civics.text, /No sourced past-paper questions yet\./);
       assert.equal(subjectCoverage.practiceOnly, 1, 'only Civics should be marked practice-only');
     } else {
       assert.match(subjectCoverage.civics.text,
-        /Past-paper questions from temari\.et are withheld from this build pending written redistribution permission\./);
+        /The past papers for this subject are free to read and download on temari\.et\./);
       assert.equal(subjectCoverage.practiceOnly, subjectCoverage.count,
-        'every subject on show is practice-only while the sourced papers are withheld');
+        'every subject on show is practice-only while the past papers live on temari.et');
     }
     assert.ok(subjectCoverage.biology, 'the Biology subject card should be visible');
     if (pastPapersPublished) {
@@ -347,7 +348,7 @@ test('browser smoke: blocked storage startup, mobile layout, keyboard controls, 
       assert.match(civicsWizard.crumb, /No sourced past papers yet/);
       assert.match(civicsWizard.crumb, /practice sets only/i);
     } else {
-      assert.match(civicsWizard.crumb, /Past papers withheld pending permission/);
+      assert.match(civicsWizard.crumb, /Past papers are free on temari\.et/);
     }
     assert.ok(civicsWizard.yearCount >= 5);
     assert.ok(civicsWizard.pillCount > 0);

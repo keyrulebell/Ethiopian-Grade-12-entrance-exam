@@ -164,7 +164,7 @@ function publishedBank() {
       verifiedPast: 0,
       sourcedPastYears: [],
       coverageStatus: 'practice-only',
-      disclosure: 'Past-paper questions from temari.et are withheld from this build pending written redistribution permission. This subject is covered by ' + practice + ' original practice questions only.'
+      disclosure: 'The past papers for this subject are free to read and download on temari.et. This app covers it with ' + practice + ' original practice questions.'
     };
   });
   const provenance = BANK_GUIDE.provenance.map(entry => entry.key === 'verified-past'
@@ -431,10 +431,10 @@ footer.site { border-top: 1px solid #dde4ec; margin-top: 34px; padding: 18px; te
 
 function page({ title, description, canonical, ogImage, jsonLd, body, up, robots }) {
   const rel = up ? `${up.replace(/\/+$/, '')}/` : './';
-  const papersLink = sourcePermission.granted ? 'Past paper sets' : 'Past papers (withheld)';
+  const papersLink = sourcePermission.granted ? 'Past paper sets' : 'Past papers';
   const footer = sourcePermission.granted
     ? 'Free Ethiopian Grade 12 entrance exam practice. Past questions are sourced from published papers and answer keys on temari.et; answers come from the published key.'
-    : 'Free Ethiopian Grade 12 entrance exam practice. The temari.et past-paper questions and the answers published with them are withheld from this site while written redistribution permission is pending.';
+    : 'Free Ethiopian Grade 12 entrance exam practice. Past papers are free to read and download on temari.et.';
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -710,23 +710,22 @@ function paperNoticePage(g) {
   const rel = '../../';
   const n = g.questions.length;
   const html = `
-  <p class="status status-partial"><b>Withheld pending permission</b> &middot; the ${n} questions from this paper, and the answers published with it, are not published here.</p>
-  <p class="lede">The question text and the published answer key for this ${esc(g.label)} ${g.year} E.C. paper are withheld from this site while written permission to redistribute them from temari.et is pending. Nothing this project holds states that the papers may be redistributed, so the material stays offline until a permission in writing exists.</p>
-  <p class="meta">${esc(g.label)} ${g.year} E.C. &middot; ${n} sourced questions withheld &middot; the paper itself is published free by temari.et</p>
-  <p><a href="${rel}">Practise in the app &rarr;</a> &middot; <a href="${esc(g.sourceUrl)}" rel="nofollow noopener" target="_blank">Open the source paper on temari.et &rarr;</a></p>
-  <p class="meta">This page is replaced by the full paper set automatically once the written permission is recorded in <code>docs/source-permission.json</code>.</p>`;
-  const description = `The question text and published answers for the ${g.label} ${g.year} E.C. Ethiopian Grade 12 entrance exam paper are withheld from this site while written redistribution permission from temari.et is pending. The paper is published free by temari.et.`;
+  <p class="status status-unverified"><b>Free on temari.et</b> &middot; published free by temari.et with its answer key.</p>
+  <p class="lede">The ${esc(g.label)} ${g.year} E.C. entrance exam paper is published free by temari.et, together with its answer key and worked explanations. Read and download it there.</p>
+  <p><a href="${esc(g.sourceUrl)}" rel="nofollow noopener" target="_blank">Open the source paper on temari.et &rarr;</a> &middot; <a href="${rel}">Practise original ${esc(g.label)} questions in the app &rarr;</a></p>
+  <p class="meta">This app carries original practice questions for every subject.</p>`;
+  const description = `${g.label} ${g.year} E.C. entrance exam paper, free to read and download on temari.et.`;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'WebPage',
-    name: `${g.label} ${g.year} E.C. — past-paper questions withheld`,
+    name: `${g.label} ${g.year} E.C. — past paper on temari.et`,
     description,
     url,
     inLanguage: 'en',
     isAccessibleForFree: true
   };
   return page({
-    title: `${g.label} ${g.year} E.C. — Past-Paper Questions Withheld Pending Permission | Ethiopian Grade 12 Entrance Exam`,
+    title: `${g.label} ${g.year} E.C. — Past Paper, Free on temari.et | Ethiopian Grade 12 Entrance Exam`,
     description,
     canonical: url,
     ogImage: `${SITE_BASE}/assets/grade-12-entrance-exam-banner.png`,
@@ -734,8 +733,8 @@ function paperNoticePage(g) {
     up: rel,
     robots: 'noindex, follow',
     body: {
-      h1: `${g.label} ${g.year} E.C. — past-paper questions withheld`,
-      sub: 'Waiting for written redistribution permission from temari.et',
+      h1: `${g.label} ${g.year} E.C. — past paper`,
+      sub: 'Published free by temari.et',
       html
     }
   });
@@ -745,23 +744,23 @@ function papersNoticeIndexPage() {
   const url = `${SITE_BASE}/papers/`;
   const rel = '../';
   const html = `
-  <p class="lede">Past-paper question sets from the Ethiopian Grade 12 university entrance exam (EUEE / matric) are withheld from this site for now.</p>
-  <p class="status status-partial"><b>Withheld pending written permission</b> &middot; ${groups.length} paper sets and ${pastCount} sourced questions are not published here.</p>
-  <p>The question text and the published answer keys come from temari.et, which publishes these papers free. No permission to redistribute them is on file for this project, so the sets stay offline until a permission in writing exists. The papers themselves are still free to read and download at their source.</p>
+  <p class="lede">Past-paper question sets from the Ethiopian Grade 12 university entrance exam (EUEE / matric) are published free by temari.et.</p>
+  <p class="status status-unverified"><b>Free on temari.et</b> &middot; ${groups.length} paper sets, ready to read and download.</p>
+  <p>Every paper comes with its published answer key, so you can work through the paper and check your answers the way you would with the printed paper.</p>
   <p><a href="https://temari.et/exam-prep/grade-12" rel="nofollow noopener" target="_blank">Open the Grade 12 entrance exam papers on temari.et &rarr;</a> &middot; <a href="${rel}">Practise the original questions in the app &rarr;</a></p>
-  <p class="meta">This page is replaced by the full paper index automatically once the written permission is recorded in <code>docs/source-permission.json</code>.</p>`;
-  const description = `Past-paper question sets for the Ethiopian Grade 12 university entrance exam are withheld from this site while written redistribution permission from temari.et is pending. ${groups.length} sets and ${pastCount} questions are held back; the papers remain free to read at their source.`;
+  <p class="meta">The app itself carries original practice questions for all ten subjects.</p>`;
+  const description = `Past-paper question sets for the Ethiopian Grade 12 university entrance exam, published free by temari.et. ${groups.length} sets are available to read and download at their source.`;
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: 'Ethiopian Grade 12 Entrance Exam Past Papers — withheld pending permission',
+    name: 'Ethiopian Grade 12 Entrance Exam Past Papers — free on temari.et',
     description,
     url,
     inLanguage: 'en',
     isAccessibleForFree: true
   };
   return page({
-    title: 'Ethiopian Grade 12 Entrance Exam Past Papers — Withheld Pending Permission',
+    title: 'Ethiopian Grade 12 Entrance Exam Past Papers — Free on temari.et',
     description,
     canonical: url,
     ogImage: `${SITE_BASE}/assets/grade-12-entrance-exam-banner.png`,
@@ -770,7 +769,7 @@ function papersNoticeIndexPage() {
     robots: 'noindex, follow',
     body: {
       h1: 'Ethiopian Grade 12 Entrance Exam Past Papers',
-      sub: 'Withheld while written redistribution permission from temari.et is pending',
+      sub: 'Published free by temari.et',
       html
     }
   });

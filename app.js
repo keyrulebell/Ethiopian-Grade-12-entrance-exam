@@ -94,7 +94,7 @@
     }
     function sourceGapLabel() {
       return sourceWithheld()
-        ? 'Past papers withheld pending permission'
+        ? 'Past papers are free on temari.et'
         : 'No sourced past papers yet \u2014 practice sets only';
     }
 
@@ -1387,14 +1387,14 @@
         ? `<li>${sourceWithheld() ? 'Coverage note' : 'Coverage gap'}: ${practiceOnly.map(k => {
             const label = (typeof EXAM !== 'undefined' && EXAM[k]) ? EXAM[k].label : k;
             return `${escHtml(label)} has 0 sourced past-paper questions (${coverage[k].practice} original practice only)`;
-          }).join('; ')}${sourceWithheld() ? ' — the sourced papers are withheld from this build, not missing' : ''}</li>`
+          }).join('; ')}${sourceWithheld() ? ' — the past papers are free on temari.et' : ''}</li>`
         : '';
       return `<ul class="dash-topics">
     <li>Timer: absolute wall-clock deadline \u2014 switching tabs cannot add time</li>
     <li>Feedback: ${escHtml(feedbackCfg === 'mode' ? 'follows selected mode' : feedbackCfg)}</li>
-    <li>Exam years: ${PRACTICE_YEARS.join(', ')} E.C., starting at 2018.${sourceWithheld() ? ' These are practice labels only: the sourced past papers are withheld from this build.' : ' Past questions are sourced from published papers down to 2010 E.C.'}</li>
+    <li>Exam years: ${PRACTICE_YEARS.join(', ')} E.C., starting at 2018.${sourceWithheld() ? ' These are practice labels only: the past papers are free on temari.et.' : ' Past questions are sourced from published papers down to 2010 E.C.'}</li>
     <li>Question bank: central registry \u2014 ${bank.totalQuestions} original practice questions${bank.verifiedPastQuestions ? `, ${bank.verifiedPastQuestions} past questions from published papers (2010\u20132018 E.C.)` : ''}</li>
-    ${sourceWithheld() ? '<li>Past papers: withheld from this build \u2014 the temari.et questions and the answers published with them are not published here until written permission is on file</li>' : ''}
+    ${sourceWithheld() ? '<li>Past papers: free to read and download on temari.et \u2014 this app carries original practice questions</li>' : ''}
     <li>Practice option positions: balanced across A\u2013D in every subject</li>
     ${gapLine}
     <li>Records: ${storagePersistent ? 'persisted in this browser' : 'not surviving reloads here \u2014 export records to keep them'} \u00b7 ${resultHistory.length} saved exam result${resultHistory.length === 1 ? '' : 's'}</li>
@@ -3067,8 +3067,8 @@
         <h3>${escHtml(sub.label)}</h3>
         <span class="pick-tag ${isCore ? 'core' : 'stream'}">${isCore ? 'Core' : 'Stream'}</span>
       </div>
-      <p>${count} questions &middot; ${practiceCount} original practice &middot; ${pastCount ? `${pastCount} sourced past-paper` : '0 sourced past-paper'}</p>
-      ${pastCount ? '' : `<p class="coverage-gap">${escHtml(coverage ? coverage.disclosure : 'No sourced past-paper questions yet. This subject is covered by original practice questions only.')}</p>`}
+      <p>${count} questions &middot; ${practiceCount} original practice${pastCount ? ` &middot; ${pastCount} sourced past-paper` : ''}</p>
+      ${pastCount ? '' : `<p class="coverage-gap">${escHtml(coverage ? coverage.disclosure : 'The past papers for this subject are free to read and download on temari.et. This subject is covered by original practice questions only.')}</p>`}
       ${subStats ? `<div class="pick-mastery"><div class="pick-mastery-head"><span>Mastery</span><b>${subStats.pct}%</b></div><div class="pd-bar"><i class="${mCls}" style="width:${subStats.pct}%"></i></div></div>` : ''}
       ${best ? `<p style="margin-top:4px;font-weight:600;font-size:.76rem;">Best: ${best.score}/${best.total} (${best.pct}%)</p>` : ''}
       <span class="badge">Select \u2192</span>`;
@@ -3401,32 +3401,27 @@
         const key = node.getAttribute('data-stat');
         if (values[key] !== undefined) node.textContent = values[key];
       });
-    }
 
-    // When the sourced past papers are withheld, the home screen says so and
-    // points at the source instead of pretending the papers are here.
-    function renderSourcePermissionNotice() {
-      const host = document.getElementById('sourcePermissionNotice');
-      if (!host) return;
-      if (!sourceWithheld()) {
-        host.style.display = 'none';
-        host.innerHTML = '';
-        return;
+      // The past papers are free on temari.et, so that slot points at the
+      // source instead of counting papers this build does not carry.
+      const pastStat = document.getElementById('heroPastStat');
+      if (pastStat) {
+        const strong = pastStat.querySelector('b');
+        const caption = pastStat.querySelector('span');
+        if (sourceWithheld()) {
+          if (strong) strong.textContent = 'Past papers';
+          if (caption) caption.textContent = 'free on temari.et ↗';
+          pastStat.setAttribute('href', SOURCE_PERMISSION.sourceHome || 'https://temari.et/exam-prep/grade-12');
+          pastStat.setAttribute('aria-label', 'Past papers are free to read and download on temari.et');
+        } else {
+          pastStat.removeAttribute('href');
+          pastStat.removeAttribute('aria-label');
+        }
       }
-      const source = SOURCE_PERMISSION.sourceHome || 'https://temari.et/exam-prep/grade-12';
-      const withheld = Number.isInteger(SOURCE_PERMISSION.withheldQuestions)
-        ? SOURCE_PERMISSION.withheldQuestions : 0;
-      host.innerHTML = '<b>Past papers are held back for now.</b> ' +
-        'The questions and the answers published with them come from temari.et, and no written permission to redistribute them is on file here, so they are not published on this site' +
-        (withheld ? ' (' + withheld + ' sourced questions)' : '') +
-        '. The papers themselves stay free to read and download at their source. ' +
-        '<a href="' + escHtml(source) + '" rel="nofollow noopener" target="_blank">Open the Grade 12 papers on temari.et &rarr;</a>';
-      host.style.display = '';
     }
 
     function renderHome() {
       renderHeroStats();
-      renderSourcePermissionNotice();
       checkResumeBanner();
       renderDashboard();
       renderWizard();

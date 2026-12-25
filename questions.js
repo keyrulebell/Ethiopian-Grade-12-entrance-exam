@@ -2638,70 +2638,70 @@ const QUESTION_BANK = {
       "verifiedPast": 0,
       "sourcedPastYears": [],
       "coverageStatus": "practice-only",
-      "disclosure": "Past-paper questions from temari.et are withheld from this build pending written redistribution permission. This subject is covered by 17 original practice questions only."
+      "disclosure": "The past papers for this subject are free to read and download on temari.et. This app covers it with 17 original practice questions."
     },
     "english": {
       "practice": 18,
       "verifiedPast": 0,
       "sourcedPastYears": [],
       "coverageStatus": "practice-only",
-      "disclosure": "Past-paper questions from temari.et are withheld from this build pending written redistribution permission. This subject is covered by 18 original practice questions only."
+      "disclosure": "The past papers for this subject are free to read and download on temari.et. This app covers it with 18 original practice questions."
     },
     "physics": {
       "practice": 18,
       "verifiedPast": 0,
       "sourcedPastYears": [],
       "coverageStatus": "practice-only",
-      "disclosure": "Past-paper questions from temari.et are withheld from this build pending written redistribution permission. This subject is covered by 18 original practice questions only."
+      "disclosure": "The past papers for this subject are free to read and download on temari.et. This app covers it with 18 original practice questions."
     },
     "chemistry": {
       "practice": 17,
       "verifiedPast": 0,
       "sourcedPastYears": [],
       "coverageStatus": "practice-only",
-      "disclosure": "Past-paper questions from temari.et are withheld from this build pending written redistribution permission. This subject is covered by 17 original practice questions only."
+      "disclosure": "The past papers for this subject are free to read and download on temari.et. This app covers it with 17 original practice questions."
     },
     "biology": {
       "practice": 17,
       "verifiedPast": 0,
       "sourcedPastYears": [],
       "coverageStatus": "practice-only",
-      "disclosure": "Past-paper questions from temari.et are withheld from this build pending written redistribution permission. This subject is covered by 17 original practice questions only."
+      "disclosure": "The past papers for this subject are free to read and download on temari.et. This app covers it with 17 original practice questions."
     },
     "economics": {
       "practice": 16,
       "verifiedPast": 0,
       "sourcedPastYears": [],
       "coverageStatus": "practice-only",
-      "disclosure": "Past-paper questions from temari.et are withheld from this build pending written redistribution permission. This subject is covered by 16 original practice questions only."
+      "disclosure": "The past papers for this subject are free to read and download on temari.et. This app covers it with 16 original practice questions."
     },
     "geography": {
       "practice": 16,
       "verifiedPast": 0,
       "sourcedPastYears": [],
       "coverageStatus": "practice-only",
-      "disclosure": "Past-paper questions from temari.et are withheld from this build pending written redistribution permission. This subject is covered by 16 original practice questions only."
+      "disclosure": "The past papers for this subject are free to read and download on temari.et. This app covers it with 16 original practice questions."
     },
     "civics": {
       "practice": 21,
       "verifiedPast": 0,
       "sourcedPastYears": [],
       "coverageStatus": "practice-only",
-      "disclosure": "Past-paper questions from temari.et are withheld from this build pending written redistribution permission. This subject is covered by 21 original practice questions only."
+      "disclosure": "The past papers for this subject are free to read and download on temari.et. This app covers it with 21 original practice questions."
     },
     "aptitude": {
       "practice": 16,
       "verifiedPast": 0,
       "sourcedPastYears": [],
       "coverageStatus": "practice-only",
-      "disclosure": "Past-paper questions from temari.et are withheld from this build pending written redistribution permission. This subject is covered by 16 original practice questions only."
+      "disclosure": "The past papers for this subject are free to read and download on temari.et. This app covers it with 16 original practice questions."
     },
     "history": {
       "practice": 14,
       "verifiedPast": 0,
       "sourcedPastYears": [],
       "coverageStatus": "practice-only",
-      "disclosure": "Past-paper questions from temari.et are withheld from this build pending written redistribution permission. This subject is covered by 14 original practice questions only."
+      "disclosure": "The past papers for this subject are free to read and download on temari.et. This app covers it with 14 original practice questions."
     }
   },
   "sourcePermission": {
