@@ -503,6 +503,20 @@ test('every surface that shows a question stem renders its tables', () => {
   assert.match(lineWith('Question in focus'), /renderStemHtml\(question\.q\.q\)/, 'the tutor focus line must render tables');
 });
 
+test('the 404 page points back into the app and is never indexed', () => {
+  const file = path.join(root, '404.html');
+  assert.ok(fs.existsSync(file), 'the site needs a 404.html for unknown paths');
+  const html = fs.readFileSync(file, 'utf8');
+  assert.match(html, /<meta name="robots" content="noindex, follow">/,
+    'the 404 page must never be indexed');
+  assert.ok(html.includes(`href="${SITE_BASE}/"`),
+    'the 404 page must link back to the app root');
+  assert.doesNotMatch(html, /temari[.]et/i,
+    'the 404 page must not name an outside source');
+  assert.equal(fs.existsSync(path.join(root, 'dist', '404.html')), true,
+    'dist/ must mirror the 404 page; run node build.js');
+});
+
 test('the published app points nowhere outside while no written permission is on file', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');

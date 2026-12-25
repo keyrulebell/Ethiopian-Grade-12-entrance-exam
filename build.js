@@ -756,7 +756,7 @@ function generateStaticPages() {
 }
 
 // ------------------------------------------------------------------- mirror
-const MIRRORED_FILES = ['styles.css', 'app.js', 'questions.js', 'tutor.js', 'service-worker.js', 'manifest.json', 'icon.svg', 'indexnow.txt'];
+const MIRRORED_FILES = ['styles.css', 'app.js', 'questions.js', 'tutor.js', 'service-worker.js', 'manifest.json', 'icon.svg', 'indexnow.txt', '404.html'];
 const MIRRORED_DIRS = ['assets', 'docs'];
 
 function mirror(source, target, label) {
