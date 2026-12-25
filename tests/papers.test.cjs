@@ -434,9 +434,9 @@ test('PWA manifest declares installable PNG icons, maskable opaque icons and App
 test('dialogs, feedback live region, and narrow header markup keep accessible semantics', () => {
   const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
   const dialogTags = [...html.matchAll(/<div[^>]*role="dialog"[^>]*>/g)].map(match => match[0]);
-  assert.equal(dialogTags.length, 7, 'all seven modal overlays need a role="dialog" panel');
+  assert.equal(dialogTags.length, 8, 'all eight modal overlays need a role="dialog" panel');
   const modalIds = ['submitModal', 'resetModal', 'tutorModal', 'aiSettingsModal',
-    'badgesModal', 'bookmarksModal', 'themesModal'];
+    'badgesModal', 'bookmarksModal', 'themesModal', 'leaveExamModal'];
   for (const id of modalIds) {
     assert.ok(html.includes(`id="${id}"`), `missing modal #${id}`);
   }

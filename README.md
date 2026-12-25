@@ -256,6 +256,15 @@ The web assets inside the APK come from `dist/`, so the app ships exactly what t
 record allows — while the temari.et material is withheld, the APK carries the original practice
 questions only.
 
+### The system back button
+
+The system back gesture used to close the app, including in the middle of an
+exam. `MainActivity` now asks the web layer before anything is closed: while an
+exam or its results are on screen the app shows a **Leave this exam?** confirmation
+with **Keep working** and **Leave exam**, and only a confirmed leave returns to the
+subject list. Your answers are saved before the leave, so nothing is lost. The
+browser back button on the web asks the same question.
+
 ### Exports on Android
 
 The record export and the CSV study report are written by a small native plugin in the app

@@ -870,7 +870,8 @@
       aiSettingsModal: () => closeAiSettingsModal(),
       badgesModal: () => closeBadgesModal(),
       themesModal: () => closeThemesModal(),
-      bookmarksModal: () => closeBookmarksModal()
+      bookmarksModal: () => closeBookmarksModal(),
+      leaveExamModal: () => closeLeaveExamModal()
     };
 
     function dialogParts(id) {
@@ -3410,6 +3411,7 @@
         renderQuestion();
         updateTimerDisplay();
       });
+      armExamBackGuard();
     }
 
     function startExam(scope, opts) {
@@ -3680,6 +3682,86 @@
       renderQuestion();
       if (isFlagging) animateNavDot(i, 'flag-lift');
     }
+
+    // ---------- Back button ----------
+    // The WebView keeps no history of its own, so the system back button closed
+    // the app in the middle of an exam. A sentinel history entry sends that
+    // press here instead, where the student is asked before anything closes.
+    let examBackGuard = false;
+    let examBackLeaving = false;
+
+    function armExamBackGuard() {
+      if (examBackGuard) return;
+      try {
+        // window.history, not history: this file keeps the exam history in a
+        // variable of that name, which would shadow the browser's history.
+        window.history.pushState({ g12ExamGuard: true }, '');
+        examBackGuard = true;
+      } catch (e) {
+        examBackGuard = false;
+      }
+    }
+
+    function disarmExamBackGuard() {
+      if (!examBackGuard) return;
+      examBackGuard = false;
+      try {
+        window.history.back();
+      } catch (e) { /* ignore */ }
+    }
+
+    function confirmLeaveExam() {
+      const submitted = Boolean(state && state.submitted);
+      const title = document.getElementById('leaveExamModalTitle');
+      const body = document.getElementById('leaveExamSummary');
+      if (title) title.textContent = submitted ? 'Leave the results?' : 'Leave this exam?';
+      if (body) {
+        const total = state && state.questions ? state.questions.length : 0;
+        const answered = state && state.answered ? state.answered.size : 0;
+        body.textContent = submitted
+          ? 'Your result is saved on this device. Leaving returns you to the subject list.'
+          : `You have answered ${answered} of ${total} questions so far. Your answers are saved on this device, so you can pick the exam up again later.`;
+      }
+      openDialog('leaveExamModal');
+    }
+
+    function closeLeaveExamModal() { closeDialog('leaveExamModal'); }
+
+    function keepWorking() { closeLeaveExamModal(); }
+
+    function leaveExam() {
+      closeLeaveExamModal();
+      examBackLeaving = true;
+      disarmExamBackGuard();
+      navigateHomeFromHeader();
+    }
+
+    function guardedScreenVisible() {
+      const examEl = document.getElementById('examScreen');
+      const resultEl = document.getElementById('resultScreen');
+      const examUp = Boolean(examEl && examEl.style && examEl.style.display !== 'none');
+      const resultUp = Boolean(resultEl && resultEl.style && resultEl.style.display !== 'none');
+      return examUp || resultUp;
+    }
+
+    // Called by the native Android shell before the system back gesture is
+    // allowed to close the app. It returns true when the press was consumed.
+    window.__onAndroidBack = function () {
+      if (!guardedScreenVisible()) return false;
+      confirmLeaveExam();
+      return true;
+    };
+
+    window.addEventListener('popstate', function () {
+      if (examBackLeaving) { examBackLeaving = false; return; }
+      if (!examBackGuard) return;
+      // The back press consumed the sentinel. Put it back so the app stays put
+      // and ask before anything is closed.
+      try {
+        window.history.pushState({ g12ExamGuard: true }, '');
+      } catch (e) { /* ignore */ }
+      confirmLeaveExam();
+    });
 
     // ---------- Submission ----------
     function confirmSubmit() {
@@ -4046,6 +4128,8 @@
       } else {
         clearInterval(state.timerId);
       }
+      // Home is reached here, so the back button no longer needs a guard.
+      disarmExamBackGuard();
 
       if (!inExam) {
         wizardStep = 1;
@@ -4076,6 +4160,7 @@
     function goHome() {
       clearInterval(state.timerId);
       clearProgress();
+      disarmExamBackGuard();
       withViewTransition(() => {
         document.getElementById('resultScreen').style.display = 'none';
         document.getElementById('examScreen').style.display = 'none';

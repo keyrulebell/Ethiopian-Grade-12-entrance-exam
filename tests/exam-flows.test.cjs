@@ -736,3 +736,41 @@ test('exports are written through the native plugin on a device', async () => {
   const csv = Buffer.from(calls[1].content, 'base64').toString('utf8');
   assert.match(csv, /Study Report/);
 });
+
+test('the system back button asks before it closes an exam', () => {
+  const h = createAppHarness();
+  h.run('startExam("mathematics", { mode: "practice", limit: 2 })');
+
+  assert.equal(h.get('examBackGuard'), true, 'starting an exam must arm the back guard');
+  assert.equal(h.get('window.history.pushed.length'), 1, 'the guard pushes a sentinel history entry');
+
+  // The system back press pops that sentinel. The app must stay put and ask.
+  h.fireWindowEvent('popstate', { state: null });
+  assert.equal(h.get('examBackGuard'), true, 'the guard must be restored after the back press');
+  assert.equal(h.get('window.history.pushed.length'), 2, 'the sentinel is pushed again');
+  assert.notEqual(h.document.getElementById('leaveExamModal').style.display, 'none',
+    'a confirmation must be shown before anything closes');
+
+  // Keep working: the exam stays open and the guard stays armed.
+  h.run('keepWorking()');
+  assert.equal(h.document.getElementById('leaveExamModal').style.display, 'none');
+  assert.equal(h.get('examBackGuard'), true);
+
+  // Leave exam: the guard is released and the app returns home.
+  h.run('leaveExam()');
+  assert.equal(h.get('examBackGuard'), false, 'leaving releases the guard');
+  assert.ok(h.get('window.history.backCalls') > 0, 'the sentinel is popped when leaving');
+});
+
+test('the native back handler asks before the app can close', () => {
+  const h = createAppHarness();
+  h.run("document.getElementById('examScreen').style.display = 'none'; document.getElementById('resultScreen').style.display = 'none';");
+  assert.equal(h.run('window.__onAndroidBack()'), false,
+    'with no exam on screen the back press must not be consumed');
+
+  h.run('startExam("mathematics", { mode: "practice", limit: 2 })');
+  assert.equal(h.run('window.__onAndroidBack()'), true,
+    'an open exam must consume the back press');
+  assert.notEqual(h.document.getElementById('leaveExamModal').style.display, 'none',
+    'the confirmation must be shown instead of closing the app');
+});

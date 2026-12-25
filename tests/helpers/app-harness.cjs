@@ -235,9 +235,20 @@ function createAppHarness(options) {
   let nextIntervalId = 1;
   const localStorage = makeLocalStorage(store, Boolean(opts.blockedStorage));
 
+  // The back-button guard pushes a sentinel history entry, so the harness
+  // needs a history it can inspect and a window that can fire popstate.
+  const historyStub = {
+    pushed: [],
+    backCalls: 0,
+    pushState(state) { historyStub.pushed.push(state); },
+    back() { historyStub.backCalls += 1; }
+  };
+  const windowListeners = {};
+
   const ctx = {
     console,
     document: documentStub,
+    history: historyStub,
     // The export path base64-encodes the file body before handing it to the
     // native plugin, and browsers provide btoa.
     btoa: (binary) => Buffer.from(String(binary), 'binary').toString('base64'),
@@ -266,9 +277,16 @@ function createAppHarness(options) {
       removeEventListener() {}
     }),
     scrollTo() {},
-    addEventListener() {},
-    removeEventListener() {},
+    addEventListener(type, fn) {
+      if (!windowListeners[type]) windowListeners[type] = [];
+      windowListeners[type].push(fn);
+    },
+    removeEventListener(type, fn) {
+      if (!windowListeners[type]) return;
+      windowListeners[type] = windowListeners[type].filter(x => x !== fn);
+    },
     performance: ctx.performance,
+    history: historyStub,
     navigator: ctx.navigator,
     location: ctx.location,
     tutorConfig: {}
@@ -313,6 +331,9 @@ function createAppHarness(options) {
     get(expression) { return vm.runInContext(expression, ctx); },
     tickIntervals() {
       for (const { fn } of [...intervals.values()]) fn();
+    },
+    fireWindowEvent(type, event) {
+      (windowListeners[type] || []).forEach(fn => fn(event || { state: null }));
     }
   };
 }
