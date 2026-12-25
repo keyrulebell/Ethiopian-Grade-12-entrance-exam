@@ -103,6 +103,8 @@ Sourced past-paper coverage currently spans 9 of the 10 subjects. **Civics & Gov
 
 The full method and the per-question results are in [`docs/question-bank-verification.md`](docs/question-bank-verification.md) and [`docs/answer-verification.csv`](docs/answer-verification.csv).
 
+A teacher verification round is open: [`docs/teacher-check.md`](docs/teacher-check.md) is the packet, covering the six new Civics questions, the 66 answers that matched the published key by question number alone, and a seeded random sample of 100 of the rest. Mark it up and hand it back; `node tools/teacher-check.js --verify <sheet>` reports every disagreement and every item left blank.
+
 Every question is filed by subject, by topic and by difficulty, and every question carries an explanation. The formulas that the first scrape of the papers dropped have been recovered from the source answer keys: 328 past-paper questions in the bank have been repaired across two recovery passes, and the answers were re-checked against the published keys afterwards - all 4,380 still agree. The difficulty labels on past-paper questions are estimates rather than ratings from the papers.
 
 ### Sources and permissions

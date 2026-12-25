@@ -122,6 +122,24 @@ That repair pass did not change any past-paper answer index or option order. The
   Civics & Government is marked `practice-only` with 0 sourced past-paper questions, and
   the app shows that disclosure in the subject picker and wizard instead of hiding it.
 
+## Teacher review round (open)
+
+A packet for an independent review of the bank is in `docs/teacher-check.md`, with the
+matching sheet in `docs/teacher-check.csv`. It covers three groups:
+
+- the six Civics & Government questions added during the last audit round, which have not
+  been through a review round of their own;
+- the 66 past-paper questions whose answer matched the published key by question number
+  alone, which carry the weakest evidence in the bank;
+- a seeded random sample of 100 of the remaining questions, so the review covers ordinary
+  questions and not only the ones that look weakest.
+
+`node tools/teacher-check.js` regenerates the packet from the bank and the sample is seeded,
+so the same packet comes out of the same bank. `node tools/teacher-check.js --verify <sheet>`
+reads a filled-in sheet and reports every disagreement and every item left blank.
+
+The packet and the sheet in the repository are blank templates. The filled sheet should be
+kept outside the repository and handed in with the reviewer named on it.
 ## Sources
 
 Every past-paper question links to the paper it came from. The papers are published on temari.et
