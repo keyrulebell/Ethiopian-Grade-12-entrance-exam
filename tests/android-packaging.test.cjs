@@ -179,7 +179,9 @@ test('Android debug APK packaging build, archive integrity, and synced web asset
   assert.ok(fs.existsSync(publicDir), 'Android public assets directory must exist');
   const distFiles = walkFiles(distDir);
   const publicFiles = walkFiles(publicDir);
-  assert.ok(distFiles.length > 50, `dist/ should contain the deployable app, found ${distFiles.length} files`);
+  // The deployable set is the app shell, its assets and the docs. The
+  // past-paper pages are not published while no written permission is on file.
+  assert.ok(distFiles.length > 20, `dist/ should contain the deployable app, found ${distFiles.length} files`);
   assert.ok(distFiles.includes('index.html'), 'dist/ must include index.html');
   assert.ok(distFiles.includes('questions.js'), 'dist/ must include questions.js');
   assert.ok(distFiles.includes('service-worker.js'), 'dist/ must include service-worker.js');
