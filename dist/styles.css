@@ -91,6 +91,17 @@
       font-weight: 600;
     }
 
+    .app-footer .footer-link {
+      color: var(--primary, #4f46e5);
+      font-weight: 600;
+      text-decoration: none;
+      border-bottom: 1px solid transparent;
+    }
+
+    .app-footer .footer-link:hover {
+      border-bottom-color: currentColor;
+    }
+
 
 
     /* Home / subject list */

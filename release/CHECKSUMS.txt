@@ -1,0 +1,17 @@
+﻿grade12-entrance-exam-1.0-release.apk
+
+sha256  b54b531ae347998a5e399d587bfb7ba3422e708175d7e3f5975db2b8d4e5fbff
+size    13.36 MB
+
+Signed release build of the Android app (com.keyrulebell.grade12exam, versionCode 1, versionName 1.0,
+minSdk 26, targetSdk 37). Signed with the release certificate, not the debug one:
+
+  signer CN=KeyRuleBell, OU=Grade 12 Entrance Exam, O=KeyRuleBell, C=ET
+  certificate SHA-256  05c6ca24624bac722d3b11aff4975c455ea654a84c3d745905ea2c5f083e1fab
+
+Verify before installing:
+  sha256sum grade12-entrance-exam-1.0-release.apk
+  # or on Windows:  Get-FileHash grade12-entrance-exam-1.0-release.apk -Algorithm SHA256
+
+Rebuild with:  npm run android:apk:release
+The keystore lives outside the repository; see android/keystore.properties.example.

@@ -4433,6 +4433,10 @@
         else if (k === 's') { toggleBookmarkCurrent(); }
       });
       if (typeof window.finishStartupSplash === 'function') window.finishStartupSplash();
+      // The signed APK is served from the site, not bundled into the app.
+      const apkLink = document.getElementById('apkDownloadLink');
+      const runningNative = Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
+      if (apkLink && !runningNative) apkLink.removeAttribute('hidden');
       if ('serviceWorker' in navigator && location.protocol !== 'file:') {
         navigator.serviceWorker.register('./service-worker.js').catch(() => { });
       }

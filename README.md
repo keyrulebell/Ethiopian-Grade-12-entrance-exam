@@ -212,6 +212,26 @@ The API key is kept in the current tab's memory and is not saved to browser stor
 
 **Never commit an API key.** There is no key in this repository, in its history, or in the public JavaScript: the tutor takes the key from the person using the app and holds it in memory only. If you add a key anywhere, put it in an untracked local file, check it with `git status` before committing, and rotate it if it was ever pushed.
 
+## Android app
+
+The app ships as a signed release APK:
+
+| File | Size | SHA-256 |
+| --- | ---: | --- |
+| [`release/grade12-entrance-exam-1.0-release.apk`](release/grade12-entrance-exam-1.0-release.apk) | 13.36 MB | `b54b531ae347998a5e399d587bfb7ba3422e708175d7e3f5975db2b8d4e5fbff` |
+
+It is signed with the release certificate rather than the debug one, so it installs on a phone and
+can be updated in place. Check the file before you install it:
+
+```sh
+sha256sum release/grade12-entrance-exam-1.0-release.apk
+```
+
+[`release/CHECKSUMS.txt`](release/CHECKSUMS.txt) carries the same details along with the signing
+certificate fingerprint. Rebuild the file with `npm run android:apk:release`; the keystore itself
+lives outside this repository and is described in
+[`android/keystore.properties.example`](android/keystore.properties.example).
+
 ## Testing and deployment
 
 The project has no test framework yet, because it has no build dependencies. What it does have is checked on every change:
