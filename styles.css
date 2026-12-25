@@ -5283,6 +5283,20 @@ button.btn:focus-visible,
   border: 1px solid var(--border);
 }
 
+/* ---------- Touch targets ----------
+   Every button in the app's content is at least 44px tall so it can be hit
+   reliably with a finger. Compact chips keep their type size and spacing and
+   simply grow to the minimum height, so the layouts around them do not change.
+   The important flag is needed because a few narrow-screen rules set a
+   smaller minimum of their own. The header keeps its own compact size: it is a
+   fixed bar of small icon buttons, and growing it would push the page down. */
+#homeScreen button,
+#examScreen button,
+#resultScreen button,
+.modal-overlay button {
+  min-height: 44px !important;
+}
+
 .mode-chip {
   border: 1px solid transparent;
   border-radius: 11px;

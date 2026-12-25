@@ -1280,3 +1280,61 @@ test('browser smoke: narrow header, keyboard format cards, live feedback, dialog
     await server.close();
   }
 });
+
+test('browser smoke: every visible button is at least a 44px tap target', {
+  skip: !browserPath && 'No Edge/Chrome browser found; set EDGE_PATH or BROWSER_PATH.',
+  timeout: 120000
+}, async () => {
+  const server = await startStaticServer(root);
+  let browser = null;
+  try {
+    browser = await launchBrowser({ browserPath });
+    const cdp = browser.cdp;
+    await cdp.send('Emulation.setDeviceMetricsOverride', {
+      width: 390, height: 844, deviceScaleFactor: 1, mobile: true
+    });
+    await navigateToApp(cdp, server.origin + '/');
+
+    const measure = async (label) => {
+      const small = await cdp.evaluate(`(() => {
+        const out = [];
+        // The header keeps its compact icon buttons and the footer keeps its
+        // text link; the floor applies to the content screens and the modals.
+        for (const b of document.querySelectorAll('#homeScreen button, #examScreen button, #resultScreen button, .modal-overlay button')) {
+          const r = b.getBoundingClientRect();
+          const s = getComputedStyle(b);
+          if (!(r.width > 0 && r.height > 0) || s.visibility === 'hidden' || s.display === 'none') continue;
+          if (r.height < 44) out.push((b.id || b.className) + ' :: ' + Math.round(r.height * 10) / 10 + 'px');
+        }
+        return JSON.stringify(out);
+      })()`);
+      return label + ': ' + small;
+    };
+
+    const findings = [];
+    findings.push(await measure('home'));
+
+    await cdp.evaluate(`(async () => {
+      startExam('mathematics', { mode: 'practice', limit: 3 });
+      await new Promise(r => setTimeout(r, 400));
+    })()`);
+    await delay(400);
+    findings.push(await measure('exam'));
+
+    await cdp.evaluate(`(async () => {
+      for (let i = 0; i < 2; i++) { answer(state.questions[i].answer); nextQuestion(); }
+      finishExam('Submitted');
+      await new Promise(r => setTimeout(r, 1200));
+    })()`);
+    await delay(600);
+    findings.push(await measure('results'));
+
+    for (const line of findings) {
+      const offenders = JSON.parse(line.slice(line.indexOf(': ') + 2));
+      assert.deepEqual(offenders, [], 'buttons under 44px: ' + line);
+    }
+  } finally {
+    if (browser) await browser.close();
+    await server.close();
+  }
+});
