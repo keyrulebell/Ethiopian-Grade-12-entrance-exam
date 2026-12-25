@@ -787,3 +787,13 @@ test('the question navigator is folded away and opens on demand', () => {
   assert.equal(h.get("document.getElementById('navGridPanel').hasAttribute('hidden')"), true);
   assert.equal(h.get("document.getElementById('navGridToggle').getAttribute('aria-expanded')"), 'false');
 });
+
+test('a question that carries a table renders it as a real table', () => {
+  const h = createAppHarness();
+  const html = h.run('renderStemHtml("Intro:\\n\\n| Species | Area 1 |\\n| --- | --- |\\n| A | 86 |\\n\\nWhich area? (1)")');
+  assert.match(html, /<table class="q-table">/, 'the stem must become a table');
+  assert.match(html, /<th scope="col">Species<\/th>/);
+  assert.match(html, /<td>A<\/td>/);
+  assert.match(html, /<td>86<\/td>/);
+  assert.doesNotMatch(html, /\| Species \|/, 'no pipe text may survive');
+});

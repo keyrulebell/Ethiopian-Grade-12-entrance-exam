@@ -499,3 +499,14 @@ test('the exam screen leads with the question and folds the navigator away', () 
   assert.ok(results.includes('id="resultXpCount"'), 'the results screen carries the XP badge');
   assert.ok(results.includes('id="resultLevelInfo"'), 'the results screen carries the level badge');
 });
+
+test('every surface that shows a question stem renders its tables', () => {
+  const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  const lineWith = (marker) => app.split(/\r?\n/).find(line => line.includes(marker)) || '';
+  // A stem that carries a table must reach every surface through the table
+  // renderer, never as escaped pipe text.
+  assert.doesNotMatch(app, /escHtml\(q\.q\)/, 'a question stem must go through the table renderer');
+  assert.doesNotMatch(app, /escHtml\(question\.q\.q\)/, 'a question stem must go through the table renderer');
+  assert.match(lineWith('bm-item-q'), /renderStemHtml\(q\.q\)/, 'the bookmarks list must render tables');
+  assert.match(lineWith('Question in focus'), /renderStemHtml\(question\.q\.q\)/, 'the tutor focus line must render tables');
+});

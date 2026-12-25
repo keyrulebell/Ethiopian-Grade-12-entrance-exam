@@ -816,7 +816,8 @@
         '<div class="bm-list">' + items.map(q =>
           '<div class="bm-item">' +
           '<div class="bm-item-meta">' + escHtml(q.subjectLabel) + ' &middot; ' + escHtml(q.topic) + ' &middot; ' + escHtml(questionLevelLabel(q)) + '</div>' +
-          '<div class="bm-item-q">' + escHtml(q.q) + '</div>' +
+          // A question that carries a table must show it as a table here too.
+          '<div class="bm-item-q">' + renderStemHtml(q.q) + '</div>' +
           '<div class="bm-item-actions">' +
           '<button type="button" class="btn btn-ghost" data-id="' + escHtml(q.id) + '" onclick="tutorForBookmark(this.dataset.id)">Ask tutor</button>' +
           '<button type="button" class="btn btn-ghost" data-id="' + escHtml(q.id) + '" onclick="removeBookmarkInModal(this.dataset.id)">Remove</button>' +
@@ -2622,7 +2623,7 @@
       chat.innerHTML = '';
       tutorAppend('tutor', `<p><b>Hello \u2014 I am your study tutor.</b></p>
     <p>I explain questions and topics using this question bank and curated study notes. I do not invent past-exam questions.</p>
-    ${question && question.q ? `<p>Question in focus: ${escHtml(question.q.q)}</p>` : ''}
+    ${question && question.q ? `<p>Question in focus: ${renderStemHtml(question.q.q)}</p>` : ''}
     <p>Try one of the quick prompts above, or connect an AI provider below for interactive follow-ups.</p>` + tutorSourceNote('question bank and curated notes', true));
       document.getElementById('aiEndpoint').value = aiSettings.endpoint;
       document.getElementById('aiModel').value = aiSettings.model;
@@ -2675,7 +2676,7 @@
       if (!topic) return '<p>Open a question first, then ask me to teach its topic.</p>' + tutorSourceNote('question bank', true);
       const items = Object.values(ALL_QUESTIONS).filter(q => q.topic === topic);
       const points = items.slice(0, 2).map(q => `<li>${escHtml(q.explanation.split('. ')[0])}.</li>`).join('');
-      const examples = items.slice(0, 3).map(q => `<li>${escHtml(q.q)}</li>`).join('');
+      const examples = items.slice(0, 3).map(q => `<li>${renderStemHtml(q.q)}</li>`).join('');
       return `<b>Topic: ${escHtml(topic)}</b>
     <ul>${points}</ul>
     <p><b>Worked examples from the bank:</b></p><ul>${examples}</ul>
@@ -2731,7 +2732,7 @@
         .slice(0, 5)
         .map(id => ALL_QUESTIONS[id]);
       const list = missed.length
-        ? missed.map(q => `<li>${escHtml(q.q)} <span class="tutor-level">${escHtml(q.topic)}</span></li>`).join('')
+        ? missed.map(q => `<li>${renderStemHtml(q.q)} <span class="tutor-level">${escHtml(q.topic)}</span></li>`).join('')
         : '<li>No outstanding wrong answers \u2014 well done.</li>';
       return `<b>Revision lesson based on your mistakes</b>
     <ol>
