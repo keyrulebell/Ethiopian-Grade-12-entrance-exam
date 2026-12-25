@@ -774,3 +774,16 @@ test('the native back handler asks before the app can close', () => {
   assert.notEqual(h.document.getElementById('leaveExamModal').style.display, 'none',
     'the confirmation must be shown instead of closing the app');
 });
+
+test('the question navigator is folded away and opens on demand', () => {
+  const h = createAppHarness();
+  h.run('startExam("mathematics", { mode: "practice", limit: 2 })');
+  assert.equal(h.get("document.getElementById('navGridPanel').hasAttribute('hidden')"), true,
+    'the navigator must start folded away');
+  h.run('toggleNavGrid()');
+  assert.equal(h.get("document.getElementById('navGridPanel').hasAttribute('hidden')"), false);
+  assert.equal(h.get("document.getElementById('navGridToggle').getAttribute('aria-expanded')"), 'true');
+  h.run('toggleNavGrid()');
+  assert.equal(h.get("document.getElementById('navGridPanel').hasAttribute('hidden')"), true);
+  assert.equal(h.get("document.getElementById('navGridToggle').getAttribute('aria-expanded')"), 'false');
+});

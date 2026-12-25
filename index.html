@@ -257,32 +257,11 @@
           <div class="subject-title" id="examSubject"></div>
           <div class="subject-sub" id="examSub"></div>
           <div class="score-chip" id="examScore">Score: 0 / 0</div>
-          <div class="score-chip" id="levelInfo" style="display:none; font-weight:700;"></div>
         </div>
         <div class="timer" id="timer">--:--</div>
       </div>
-      <div class="exam-xp">
-        <div class="exam-xp-summary">
-          <b><span class="exam-xp-count" id="examXpCount">0</span> XP</b>
-          <span class="exam-xp-level" id="examXpLevel">Level 1</span>
-        </div>
-        <div class="pd-xpbar" id="examXpBar" role="progressbar" aria-label="Progress to next level" aria-valuemin="0"
-          aria-valuemax="100" aria-valuenow="0">
-          <i id="examXpFill"></i>
-        </div>
-      </div>
       <div class="progress">
         <div id="progressBar"></div>
-      </div>
-      <div class="nav-grid-wrap">
-        <div class="nav-grid-head"><b>Question navigator</b><span id="navCount"></span></div>
-        <div class="nav-grid" id="navGrid"></div>
-        <div class="grid-legend">
-          <span><i class="dot current"></i>Current</span>
-          <span><i class="dot answered"></i>Answered</span>
-          <span><i class="dot unanswered"></i>Unanswered</span>
-          <span><i class="dot flagged"></i>Flagged</span>
-        </div>
       </div>
       <div class="q-card">
         <div class="q-num" id="qNum"></div>
@@ -301,6 +280,22 @@
         </div>
         <div class="kbd-hint-bar" aria-hidden="true">Shortcuts: <kbd>1–4</kbd> or <kbd>A–D</kbd> answer &middot; <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> navigate &middot; <kbd>F</kbd> flag &middot; <kbd>S</kbd> save</div>
       </div>
+      <div class="nav-grid-wrap">
+        <button type="button" class="nav-grid-head nav-grid-toggle" id="navGridToggle" aria-expanded="false"
+          aria-controls="navGridPanel" onclick="toggleNavGrid()">
+          <b>Question navigator</b><span id="navCount"></span>
+          <span class="nav-grid-chevron" aria-hidden="true">▾</span>
+        </button>
+        <div class="nav-grid-panel" id="navGridPanel" hidden>
+          <div class="nav-grid" id="navGrid"></div>
+          <div class="grid-legend">
+            <span><i class="dot current"></i>Current</span>
+            <span><i class="dot answered"></i>Answered</span>
+            <span><i class="dot unanswered"></i>Unanswered</span>
+            <span><i class="dot flagged"></i>Flagged</span>
+          </div>
+        </div>
+      </div>
     </div>
 
     <!-- RESULTS SCREEN -->
@@ -310,6 +305,18 @@
         <div class="result-ring" id="resultRing"></div>
         <div class="result-score" id="resultScore"></div>
         <div class="result-pct" id="resultPct"></div>
+        <div class="exam-xp result-xp">
+          <div class="exam-xp-summary">
+            <b><span class="exam-xp-count" id="resultXpCount">0</span> XP</b>
+            <span class="exam-xp-level" id="resultXpLevel">Level 1</span>
+            <span class="exam-xp-level" id="resultXpEarned"></span>
+          </div>
+          <div class="pd-xpbar" id="resultXpBar" role="progressbar" aria-label="Progress to next level" aria-valuemin="0"
+            aria-valuemax="100" aria-valuenow="0">
+            <i id="resultXpFill"></i>
+          </div>
+        </div>
+        <div class="score-chip result-level-chip" id="resultLevelInfo" style="display:none; font-weight:700;"></div>
         <div id="breakdownWrap" style="display:none;">
           <div class="subject-breakdown" id="breakdown"></div>
         </div>

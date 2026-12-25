@@ -105,6 +105,7 @@ function makeElement(tagName, ownerDocument) {
       return Object.prototype.hasOwnProperty.call(attributes, name) ? attributes[name] : null;
     },
     removeAttribute(name) { delete attributes[name]; },
+    hasAttribute(name) { return Object.prototype.hasOwnProperty.call(attributes, name); },
     addEventListener(type, fn) {
       if (!listeners[type]) listeners[type] = [];
       listeners[type].push(fn);

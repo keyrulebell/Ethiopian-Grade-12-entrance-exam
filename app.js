@@ -853,7 +853,8 @@
         deadline: 0, timerId: null, submitted: false, reason: '',
         practiceYear, warmup: false,
         minutesPerQuestion: Number(formatCfg.minutes) || 1,
-        feedback: feedbackCfg
+        feedback: feedbackCfg,
+        xpAtStart: gamify.xp
       };
       launchSession();
     }
@@ -1506,17 +1507,63 @@
       return lv;
     }
 
-    function renderExamXp() {
-      const fill = document.getElementById('examXpFill');
-      const count = document.getElementById('examXpCount');
-      const level = document.getElementById('examXpLevel');
-      const bar = document.getElementById('examXpBar');
+    // The XP badge is held back until the results screen, so the level and the
+    // total are read there instead of while a question is on screen.
+    function renderResultXp() {
+      const fill = document.getElementById('resultXpFill');
+      const count = document.getElementById('resultXpCount');
+      const level = document.getElementById('resultXpLevel');
+      const bar = document.getElementById('resultXpBar');
+      const earned = document.getElementById('resultXpEarned');
       if (!fill || !count || !level || !bar) return;
       const lv = levelInfo(gamify.xp);
       count.textContent = gamify.xp.toLocaleString();
       level.textContent = 'Level ' + lv.number;
       fill.style.width = lv.progress + '%';
       bar.setAttribute('aria-valuenow', String(lv.progress));
+      const gained = Math.max(0, gamify.xp - (state.xpAtStart || 0));
+      if (earned) earned.textContent = gained ? `+${gained} XP this exam` : '';
+    }
+
+    // The count-up that used to play mid-exam now plays out on the result.
+    function animateResultXp(previousXp) {
+      const count = document.getElementById('resultXpCount');
+      const target = gamify.xp;
+      if (!count) return;
+      if (prefersReducedMotion()) { count.textContent = target.toLocaleString(); return; }
+      const started = performance.now();
+      const duration = 650;
+      function frame(now) {
+        const progress = Math.min(1, (now - started) / duration);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        count.textContent = Math.round(previousXp + (target - previousXp) * eased).toLocaleString();
+        if (progress < 1) requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+    }
+
+    // ---------- Question navigator ----------
+    // The navigator is folded away while a question is on screen. The student
+    // opens it when they want the overview, and it stays open until closed.
+    function toggleNavGrid() {
+      const btn = document.getElementById('navGridToggle');
+      const panel = document.getElementById('navGridPanel');
+      if (!btn || !panel) return;
+      const open = panel.hasAttribute('hidden');
+      if (open) panel.removeAttribute('hidden');
+      else panel.setAttribute('hidden', '');
+      btn.setAttribute('aria-expanded', String(open));
+      // The navigator sits below the question, so bring it into view when it opens.
+      if (open && typeof panel.scrollIntoView === 'function') {
+        panel.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
+      }
+    }
+
+    function collapseNavGrid() {
+      const btn = document.getElementById('navGridToggle');
+      const panel = document.getElementById('navGridPanel');
+      if (panel) panel.setAttribute('hidden', '');
+      if (btn) btn.setAttribute('aria-expanded', 'false');
     }
 
     function animateExamXpReward(source, previousXp, amount) {
@@ -3411,6 +3458,7 @@
         renderQuestion();
         updateTimerDisplay();
       });
+      collapseNavGrid();
       armExamBackGuard();
     }
 
@@ -3528,19 +3576,11 @@
       }
       const q = state.questions[state.current];
       const total = state.questions.length;
-      renderExamXp();
       document.getElementById('qNum').textContent = state.adaptive
         ? `Adaptive question ${state.current + 1} (up to ${state.adaptive.target})`
         : (state.scope === 'full' ? `${q.subjectLabel} \u2014 ` : '') +
         `Question ${state.current + 1} of ${total}`;
-      const levelEl = document.getElementById('levelInfo');
-      if (state.adaptive) {
-        levelEl.style.display = 'block';
-        levelEl.textContent = `Level: ${levelLabel(LEVEL_ORDER[state.adaptive.level])} \u2022 Streak: ${state.adaptive.streak}`;
-      } else {
-        levelEl.style.display = 'none';
-        levelEl.textContent = '';
-      }
+      // The adaptive level badge is held back until the results screen.
       const diffClass = String(q.difficulty || 'Foundation').toLowerCase();
       document.getElementById('qMeta').innerHTML =
         `<span class="chip topic">${escHtml(q.topic)}</span>` +
@@ -3870,6 +3910,18 @@
       document.getElementById('resultScore').textContent = `0 / ${total}`;
       document.getElementById('resultPct').textContent = '0% correct';
       animateResultPresentation(state.score, total, pct);
+      renderResultXp();
+      animateResultXp(state.xpAtStart || 0);
+      const levelInfoEl = document.getElementById('resultLevelInfo');
+      if (levelInfoEl) {
+        if (state.adaptive) {
+          levelInfoEl.style.display = 'block';
+          levelInfoEl.textContent = `Level: ${levelLabel(LEVEL_ORDER[state.adaptive.level])} \u2022 Streak: ${state.adaptive.streak}`;
+        } else {
+          levelInfoEl.style.display = 'none';
+          levelInfoEl.textContent = '';
+        }
+      }
       document.getElementById('retryBtn').textContent = `Retake in ${MODES[state.mode].label}`;
 
       // Score breakdown by subject (full exam) or by topic (single subject).

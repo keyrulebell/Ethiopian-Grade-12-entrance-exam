@@ -6450,6 +6450,15 @@ button.btn:focus-visible,
   color: var(--text-secondary);
 }
 
+.result-xp {
+  margin: 16px 0 0;
+}
+
+.result-level-chip {
+  display: inline-block;
+  margin-top: 12px;
+}
+
 .progress {
   height: 10px;
   border-radius: 999px;
@@ -6485,6 +6494,47 @@ button.btn:focus-visible,
 .nav-grid-head span {
   color: var(--text-muted);
   font-size: .78rem;
+}
+
+/* The navigator is folded away while a question is on screen: the student
+   opens it when they want the overview, and it stays open until they close it. */
+.nav-grid-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 0;
+  background: none;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.nav-grid-toggle:focus-visible {
+  outline: 2px solid var(--primary, #4f46e5);
+  outline-offset: 3px;
+  border-radius: 8px;
+}
+
+.nav-grid-chevron {
+  margin-left: auto;
+  font-size: .9rem;
+  color: var(--text-muted);
+  transition: transform .18s ease;
+}
+
+.nav-grid-toggle[aria-expanded="true"] .nav-grid-chevron {
+  transform: rotate(180deg);
+}
+
+.nav-grid-panel {
+  margin-top: 12px;
+}
+
+[hidden] {
+  display: none !important;
 }
 
 .grid-q {

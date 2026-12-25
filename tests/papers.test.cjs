@@ -481,3 +481,21 @@ test('dialogs, feedback live region, and narrow header markup keep accessible se
   assert.match(css, /@media \(max-width: 500px\)\s*\{[\s\S]*?\.header-btn-label\s*\{[\s\S]*?display:\s*none;/,
     'narrow screens should collapse header button labels');
 });
+
+test('the exam screen leads with the question and folds the navigator away', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const exam = html.slice(html.indexOf('id="examScreen"'), html.indexOf('id="resultScreen"'));
+  const questionAt = exam.indexOf('class="q-card"');
+  const navigatorAt = exam.indexOf('id="navGridPanel"');
+  assert.ok(questionAt > 0, 'the exam screen must carry the question card');
+  assert.ok(navigatorAt > 0, 'the exam screen must carry the navigator');
+  assert.ok(questionAt < navigatorAt, 'the question must come before the navigator');
+  assert.ok(!exam.includes('id="examXpCount"'), 'the XP badge is held back until the results screen');
+  assert.ok(!exam.includes('id="levelInfo"'), 'the level badge is held back until the results screen');
+  assert.match(exam, /id="navGridPanel" hidden/, 'the navigator starts folded away');
+  assert.match(exam, /id="navGridToggle"[^>]*aria-expanded="false"/);
+
+  const results = html.slice(html.indexOf('id="resultScreen"'));
+  assert.ok(results.includes('id="resultXpCount"'), 'the results screen carries the XP badge');
+  assert.ok(results.includes('id="resultLevelInfo"'), 'the results screen carries the level badge');
+});
