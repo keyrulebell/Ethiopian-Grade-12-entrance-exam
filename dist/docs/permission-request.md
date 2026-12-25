@@ -168,4 +168,5 @@ When the reply arrives, copy it into `docs/source-permission.json`:
 ```
 
 Then run `node build.js`. The sourced questions, the 69 paper pages and the full sitemap
-are republished in one build, and the hold notice disappears from the app.
+are republished in one build, and the app starts serving the past papers alongside the
+original practice questions.

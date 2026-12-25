@@ -11,7 +11,7 @@ const root = path.resolve(__dirname, '..');
 const {
   SITE_BASE, EXAM, VERIFIED_PAST, groups, analyzeQuestionNumbering,
   cleanExplanation, renderQuestion, paperPage, papersIndexPage,
-  paperNoticePage, papersNoticeIndexPage, sourcePermission,
+  sourcePermission,
   contentCacheNames, precacheInputs
 } = build;
 
@@ -150,27 +150,23 @@ test('paper groups: 69 sourced sets with honest completeness labels and no verif
 
 test('generated paper pages match the current bank and never overstate completeness', () => {
   const papersDir = path.join(root, 'papers');
-  assert.ok(fs.existsSync(papersDir));
   const allPast = Object.values(VERIFIED_PAST).flat();
   assert.equal(new Set(allPast.map(q => q.id)).size, allPast.length);
+
+  if (!granted) {
+    // No written permission on file: the site publishes no past-paper section
+    // at all, so there is no page that could carry question text or answers.
+    assert.equal(fs.existsSync(papersDir), false,
+      'the papers directory must not be published while no written permission is on file');
+    return;
+  }
+
+  assert.ok(fs.existsSync(papersDir));
 
   for (const g of groups) {
     const file = path.join(papersDir, g.slug, 'index.html');
     assert.ok(fs.existsSync(file), `missing generated page for ${g.slug}`);
     const html = fs.readFileSync(file, 'utf8');
-    if (!granted) {
-      assert.equal(html, paperNoticePage(g), `papers/${g.slug}/index.html is stale; run node build.js`);
-      assert.match(html, /<meta name="robots" content="noindex, follow">/);
-      assert.match(html, /Free on temari\.et/);
-      assert.match(html, /published free by temari\.et/);
-      assert.doesNotMatch(html, /withheld|held back|permission/i,
-        `${g.slug} must read as a plain pointer, not as a warning`);
-      assert.equal((html.match(/<article class="q"/g) || []).length, 0,
-        `${g.slug} must not render questions while no written permission is on file`);
-      assert.doesNotMatch(html, /correct answer/);
-      assert.ok(html.includes(`href="${g.sourceUrl}"`), `${g.slug} must still link to the source paper`);
-      continue;
-    }
     assert.equal(html, paperPage(g), `papers/${g.slug}/index.html is stale; run node build.js`);
 
     const canonical = `${SITE_BASE}/papers/${g.slug}/`;
@@ -220,55 +216,48 @@ test('generated paper pages match the current bank and never overstate completen
 });
 
 test('papers index, sitemap and robots reflect the generated sets and partial labels', () => {
-  const indexHtml = fs.readFileSync(path.join(root, 'papers', 'index.html'), 'utf8');
+  const indexPath = path.join(root, 'papers', 'index.html');
   if (!granted) {
-    assert.equal(indexHtml, papersNoticeIndexPage(), 'papers/index.html is stale; run node build.js');
-    const parkedMain = /<main class="wrap">([\s\S]*?)<\/main>/.exec(indexHtml);
-    assert.ok(parkedMain, 'papers index has no main content');
-    assert.match(parkedMain[1], /Free on temari\.et/);
-    assert.match(parkedMain[1], new RegExp(`${groups.length} paper sets, ready to read and download`));
-    assert.doesNotMatch(parkedMain[1], /withheld|held back|permission/i,
-      'the papers index must read as a plain pointer, not as a warning');
-    assert.ok(parkedMain[1].includes('href="https://temari.et/exam-prep/grade-12"'));
-    assert.equal((parkedMain[1].match(/<article class="q"/g) || []).length, 0);
+    // No written permission on file: there is no past-paper section to publish.
+    assert.equal(fs.existsSync(indexPath), false,
+      'no papers index is published while no written permission is on file');
+    assert.equal(fs.existsSync(path.join(root, 'papers')), false,
+      'the papers directory must not be published while no written permission is on file');
   } else {
-    assert.equal(indexHtml, papersIndexPage(), 'papers/index.html is stale; run node build.js');
-  }
+      const indexHtml = fs.readFileSync(indexPath, 'utf8');
+      const indexMain = /<main class="wrap">([\s\S]*?)<\/main>/.exec(indexHtml);
+      assert.ok(indexMain, 'papers index has no main content');
+      const indexMainHtml = indexMain[1];
+    assert.match(indexMainHtml, /4380 sourced questions across 69 sets and 9 subjects/);
+    assert.match(indexMainHtml, /41 selected\/partial sets with absent positions and 28 contiguous numbered sets whose completeness is not verified/);
+    assert.match(indexMainHtml, /no set is labelled complete because no verified official total question count is recorded/);
+    assert.match(indexMainHtml, /There are 307 absent numbered positions/);
+    assert.match(indexMainHtml, /170 original practice questions/);
+    assert.match(indexMainHtml, /Coverage note:/);
+    assert.match(indexMainHtml, /Sourced past-paper coverage spans 9 of 10 subjects; Civics &amp; Government has no sourced past-paper questions yet and is covered by original practice questions only\./);
+    assert.match(indexMainHtml, /<b>Numbered set \(completeness not verified\)<\/b>/);
+    assert.match(indexMainHtml, /<b>Selected set \(partial paper\)<\/b>/);
+    // The explanatory paragraph names the rule; the actual paper cards must not carry a complete label.
+    assert.match(indexMainHtml, /A set is labelled <b>Verified complete paper<\/b> only when/);
+    const cardRows = [...indexMainHtml.matchAll(/<ul class="grid">([\s\S]*?)<\/ul>/g)].map(m => m[1]).join('\n');
+    assert.ok(cardRows.length > 0);
+    assert.doesNotMatch(cardRows, /Verified complete paper/i);
+    for (const g of groups) {
+      assert.ok(indexMainHtml.includes(`href="${g.slug}/"`), `papers index misses ${g.slug}`);
+      assert.ok(indexMainHtml.includes(`${g.questions.length} questions`));
+    }
 
-  const indexMain = /<main class="wrap">([\s\S]*?)<\/main>/.exec(indexHtml);
-  assert.ok(indexMain, 'papers index has no main content');
-  const indexMainHtml = indexMain[1];
-  if (granted) {
-  assert.match(indexMainHtml, /4380 sourced questions across 69 sets and 9 subjects/);
-  assert.match(indexMainHtml, /41 selected\/partial sets with absent positions and 28 contiguous numbered sets whose completeness is not verified/);
-  assert.match(indexMainHtml, /no set is labelled complete because no verified official total question count is recorded/);
-  assert.match(indexMainHtml, /There are 307 absent numbered positions/);
-  assert.match(indexMainHtml, /170 original practice questions/);
-  assert.match(indexMainHtml, /Coverage note:/);
-  assert.match(indexMainHtml, /Sourced past-paper coverage spans 9 of 10 subjects; Civics &amp; Government has no sourced past-paper questions yet and is covered by original practice questions only\./);
-  assert.match(indexMainHtml, /<b>Numbered set \(completeness not verified\)<\/b>/);
-  assert.match(indexMainHtml, /<b>Selected set \(partial paper\)<\/b>/);
-  // The explanatory paragraph names the rule; the actual paper cards must not carry a complete label.
-  assert.match(indexMainHtml, /A set is labelled <b>Verified complete paper<\/b> only when/);
-  const cardRows = [...indexMainHtml.matchAll(/<ul class="grid">([\s\S]*?)<\/ul>/g)].map(m => m[1]).join('\n');
-  assert.ok(cardRows.length > 0);
-  assert.doesNotMatch(cardRows, /Verified complete paper/i);
-  for (const g of groups) {
-    assert.ok(indexMainHtml.includes(`href="${g.slug}/"`), `papers index misses ${g.slug}`);
-    assert.ok(indexMainHtml.includes(`${g.questions.length} questions`));
-  }
-
-  const scriptMatch = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(indexHtml);
-  assert.ok(scriptMatch);
-  const jsonLd = JSON.parse(scriptMatch[1]);
-  assert.equal(jsonLd['@type'], 'CollectionPage');
-  assert.equal(jsonLd.hasPart.length, groups.length);
-  assert.doesNotMatch(JSON.stringify(jsonLd.hasPart), /verified complete past paper/i);
-  assert.ok(jsonLd.hasPart.some(part => /completeness not verified/i.test(part.name)));
-  assert.ok(jsonLd.hasPart.some(part => /partial set/i.test(part.name)));
-  assert.match(jsonLd.description, /Sourced past-paper coverage spans 9 of 10 subjects/);
-  assert.match(jsonLd.description, /Civics & Government has no sourced past-paper questions yet/);
-  assert.match(jsonLd.description, /covered by original practice questions only/);
+    const scriptMatch = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/.exec(indexHtml);
+    assert.ok(scriptMatch);
+    const jsonLd = JSON.parse(scriptMatch[1]);
+    assert.equal(jsonLd['@type'], 'CollectionPage');
+    assert.equal(jsonLd.hasPart.length, groups.length);
+    assert.doesNotMatch(JSON.stringify(jsonLd.hasPart), /verified complete past paper/i);
+    assert.ok(jsonLd.hasPart.some(part => /completeness not verified/i.test(part.name)));
+    assert.ok(jsonLd.hasPart.some(part => /partial set/i.test(part.name)));
+    assert.match(jsonLd.description, /Sourced past-paper coverage spans 9 of 10 subjects/);
+    assert.match(jsonLd.description, /Civics & Government has no sourced past-paper questions yet/);
+    assert.match(jsonLd.description, /covered by original practice questions only/);
   }
 
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
@@ -512,4 +501,17 @@ test('every surface that shows a question stem renders its tables', () => {
   assert.doesNotMatch(app, /escHtml\(question\.q\.q\)/, 'a question stem must go through the table renderer');
   assert.match(lineWith('bm-item-q'), /renderStemHtml\(q\.q\)/, 'the bookmarks list must render tables');
   assert.match(lineWith('Question in focus'), /renderStemHtml\(question\.q\.q\)/, 'the tutor focus line must render tables');
+});
+
+test('the published app points nowhere outside while no written permission is on file', () => {
+  const html = fs.readFileSync(path.join(root, 'index.html'), 'utf8');
+  const app = fs.readFileSync(path.join(root, 'app.js'), 'utf8');
+  assert.doesNotMatch(html, /temari[.]et/i,
+    'the app page must not name an outside source');
+  assert.doesNotMatch(app, /temari[.]et/i,
+    'the app script must not name an outside source');
+  assert.doesNotMatch(html, /EUEE past papers/,
+    'the header must not advertise papers this build does not carry');
+  assert.match(html, /id="heroQuestionsLabel"/,
+    'the hero must label the question bank it actually holds');
 });

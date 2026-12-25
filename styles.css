@@ -4983,23 +4983,10 @@ html.dark #themeToggleBtn .icon-moon { display: none; }
   border-top: 1px solid rgba(255, 255, 255, .15);
 }
 
-.hero-stats div,
-.hero-stats .hero-stat-link {
+.hero-stats div {
   display: flex;
   flex-direction: column;
   gap: 2px;
-}
-.hero-stats .hero-stat-link {
-  color: inherit;
-  text-decoration: none;
-}
-.hero-stats .hero-stat-link:hover b {
-  text-decoration: underline;
-}
-.hero-stats .hero-stat-link:focus-visible {
-  outline: 2px solid rgba(255, 255, 255, .75);
-  outline-offset: 4px;
-  border-radius: 6px;
 }
 
 .hero-stats b {
@@ -8391,13 +8378,6 @@ html.dark .year-practice-pill {
 .pick-card.practice-only {
   border-color: var(--border);
 }
-.pick-card p.coverage-gap {
-  margin-top: 3px;
-  color: var(--text-secondary);
-  font-size: 0.72rem;
-  font-weight: 500;
-  line-height: 1.4;
-}
 .coverage-gap-inline {
   color: var(--text-secondary);
   font-weight: 600;
@@ -8405,9 +8385,6 @@ html.dark .year-practice-pill {
 }
 html.dark .pick-card.practice-only {
   border-color: var(--border);
-}
-html.dark .pick-card p.coverage-gap {
-  color: var(--text-secondary);
 }
 html.dark .coverage-gap-inline {
   color: var(--text-secondary);

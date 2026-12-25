@@ -5,8 +5,9 @@
  *
  *  1. Publishes the canonical bank to questions.js at the site root, which is
  *     the file index.html loads.
- *  2. Generates the crawlable static pages (one per subject+year past paper),
- *     a papers index, sitemap.xml and robots.txt from the canonical bank.
+ *  2. Generates the static pages (one per subject+year past paper), a papers
+ *     index, sitemap.xml and robots.txt from the canonical bank. The paper
+ *     pages are only published while a written permission is on file.
  *  3. Mirrors the deployable subset of the repository into dist/.
  *
  * The canonical question bank is bank/questions.js. It is the only place
@@ -17,8 +18,8 @@
  *
  * The build also reads docs/source-permission.json. While that record shows no
  * written redistribution permission from temari.et, the published bank carries
- * only the original practice questions, the paper pages carry a notice instead
- * of question text, and the paper pages leave the sitemap.
+ * only the original practice questions, no past-paper pages are published at
+ * all, and the paper URLs leave the sitemap.
  */
 
 const fs = require('fs');
@@ -164,7 +165,7 @@ function publishedBank() {
       verifiedPast: 0,
       sourcedPastYears: [],
       coverageStatus: 'practice-only',
-      disclosure: 'The past papers for this subject are free to read and download on temari.et. This app covers it with ' + practice + ' original practice questions.'
+      disclosure: 'This subject is covered by ' + practice + ' original practice questions written for this app.'
     };
   });
   const provenance = BANK_GUIDE.provenance.map(entry => entry.key === 'verified-past'
@@ -431,10 +432,10 @@ footer.site { border-top: 1px solid #dde4ec; margin-top: 34px; padding: 18px; te
 
 function page({ title, description, canonical, ogImage, jsonLd, body, up, robots }) {
   const rel = up ? `${up.replace(/\/+$/, '')}/` : './';
-  const papersLink = sourcePermission.granted ? 'Past paper sets' : 'Past papers';
+  const papersLink = 'Past paper sets';
   const footer = sourcePermission.granted
     ? 'Free Ethiopian Grade 12 entrance exam practice. Past questions are sourced from published papers and answer keys on temari.et; answers come from the published key.'
-    : 'Free Ethiopian Grade 12 entrance exam practice. Past papers are free to read and download on temari.et.';
+    : 'Free Ethiopian Grade 12 entrance exam practice.';
   return `<!DOCTYPE html>
 <html lang="en">
 <head>
@@ -702,79 +703,6 @@ ${list.map(g => `    <li><a href="${g.slug}/">${esc(SUBJECT_LABELS[subject] || s
   });
 }
 
-// ------------------------------------------------------- withheld notices
-// While no written permission is on file, the paper URLs keep working but
-// carry a notice instead of the question text and the published answers.
-function paperNoticePage(g) {
-  const url = `${SITE_BASE}/papers/${g.slug}/`;
-  const rel = '../../';
-  const n = g.questions.length;
-  const html = `
-  <p class="status status-unverified"><b>Free on temari.et</b> &middot; published free by temari.et with its answer key.</p>
-  <p class="lede">The ${esc(g.label)} ${g.year} E.C. entrance exam paper is published free by temari.et, together with its answer key and worked explanations. Read and download it there.</p>
-  <p><a href="${esc(g.sourceUrl)}" rel="nofollow noopener" target="_blank">Open the source paper on temari.et &rarr;</a> &middot; <a href="${rel}">Practise original ${esc(g.label)} questions in the app &rarr;</a></p>
-  <p class="meta">This app carries original practice questions for every subject.</p>`;
-  const description = `${g.label} ${g.year} E.C. entrance exam paper, free to read and download on temari.et.`;
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'WebPage',
-    name: `${g.label} ${g.year} E.C. — past paper on temari.et`,
-    description,
-    url,
-    inLanguage: 'en',
-    isAccessibleForFree: true
-  };
-  return page({
-    title: `${g.label} ${g.year} E.C. — Past Paper, Free on temari.et | Ethiopian Grade 12 Entrance Exam`,
-    description,
-    canonical: url,
-    ogImage: `${SITE_BASE}/assets/grade-12-entrance-exam-banner.png`,
-    jsonLd,
-    up: rel,
-    robots: 'noindex, follow',
-    body: {
-      h1: `${g.label} ${g.year} E.C. — past paper`,
-      sub: 'Published free by temari.et',
-      html
-    }
-  });
-}
-
-function papersNoticeIndexPage() {
-  const url = `${SITE_BASE}/papers/`;
-  const rel = '../';
-  const html = `
-  <p class="lede">Past-paper question sets from the Ethiopian Grade 12 university entrance exam (EUEE / matric) are published free by temari.et.</p>
-  <p class="status status-unverified"><b>Free on temari.et</b> &middot; ${groups.length} paper sets, ready to read and download.</p>
-  <p>Every paper comes with its published answer key, so you can work through the paper and check your answers the way you would with the printed paper.</p>
-  <p><a href="https://temari.et/exam-prep/grade-12" rel="nofollow noopener" target="_blank">Open the Grade 12 entrance exam papers on temari.et &rarr;</a> &middot; <a href="${rel}">Practise the original questions in the app &rarr;</a></p>
-  <p class="meta">The app itself carries original practice questions for all ten subjects.</p>`;
-  const description = `Past-paper question sets for the Ethiopian Grade 12 university entrance exam, published free by temari.et. ${groups.length} sets are available to read and download at their source.`;
-  const jsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'CollectionPage',
-    name: 'Ethiopian Grade 12 Entrance Exam Past Papers — free on temari.et',
-    description,
-    url,
-    inLanguage: 'en',
-    isAccessibleForFree: true
-  };
-  return page({
-    title: 'Ethiopian Grade 12 Entrance Exam Past Papers — Free on temari.et',
-    description,
-    canonical: url,
-    ogImage: `${SITE_BASE}/assets/grade-12-entrance-exam-banner.png`,
-    jsonLd,
-    up: rel,
-    robots: 'noindex, follow',
-    body: {
-      h1: 'Ethiopian Grade 12 Entrance Exam Past Papers',
-      sub: 'Published free by temari.et',
-      html
-    }
-  });
-}
-
 // ------------------------------------------------------------ sitemap/robots
 function sitemapXml() {
   // While the sourced questions are withheld, the paper pages carry no
@@ -818,11 +746,10 @@ function generateStaticPages() {
     writeFile(path.join('papers', 'index.html'), papersIndexPage());
     console.log(`generated ${groups.length} paper pages + papers index + sitemap.xml + robots.txt`);
   } else {
-    // No written permission on file: the paper pages carry a notice, never the
-    // question text or the published answers.
-    for (const g of groups) writeFile(path.join('papers', g.slug, 'index.html'), paperNoticePage(g));
-    writeFile(path.join('papers', 'index.html'), papersNoticeIndexPage());
-    console.log(`generated ${groups.length} notice pages (no written permission on file) + papers index + sitemap.xml + robots.txt`);
+    // No written permission on file: the site publishes no past-paper section
+    // at all. The papers stay at their source and this build carries only the
+    // original practice questions.
+    console.log('published no paper pages (no written permission on file) + sitemap.xml + robots.txt');
   }
   writeFile('sitemap.xml', sitemapXml());
   writeFile('robots.txt', robotsTxt());
@@ -1114,8 +1041,6 @@ module.exports = {
   renderQuestion,
   paperPage,
   papersIndexPage,
-  paperNoticePage,
-  papersNoticeIndexPage,
   sourcePermission,
   readSourcePermission,
   publishedBank,

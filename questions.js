@@ -2638,70 +2638,70 @@ const QUESTION_BANK = {
       "verifiedPast": 0,
       "sourcedPastYears": [],
       "coverageStatus": "practice-only",
-      "disclosure": "The past papers for this subject are free to read and download on temari.et. This app covers it with 17 original practice questions."
+      "disclosure": "This subject is covered by 17 original practice questions written for this app."
     },
     "english": {
       "practice": 18,
       "verifiedPast": 0,
       "sourcedPastYears": [],
       "coverageStatus": "practice-only",
-      "disclosure": "The past papers for this subject are free to read and download on temari.et. This app covers it with 18 original practice questions."
+      "disclosure": "This subject is covered by 18 original practice questions written for this app."
     },
     "physics": {
       "practice": 18,
       "verifiedPast": 0,
       "sourcedPastYears": [],
       "coverageStatus": "practice-only",
-      "disclosure": "The past papers for this subject are free to read and download on temari.et. This app covers it with 18 original practice questions."
+      "disclosure": "This subject is covered by 18 original practice questions written for this app."
     },
     "chemistry": {
       "practice": 17,
       "verifiedPast": 0,
       "sourcedPastYears": [],
       "coverageStatus": "practice-only",
-      "disclosure": "The past papers for this subject are free to read and download on temari.et. This app covers it with 17 original practice questions."
+      "disclosure": "This subject is covered by 17 original practice questions written for this app."
     },
     "biology": {
       "practice": 17,
       "verifiedPast": 0,
       "sourcedPastYears": [],
       "coverageStatus": "practice-only",
-      "disclosure": "The past papers for this subject are free to read and download on temari.et. This app covers it with 17 original practice questions."
+      "disclosure": "This subject is covered by 17 original practice questions written for this app."
     },
     "economics": {
       "practice": 16,
       "verifiedPast": 0,
       "sourcedPastYears": [],
       "coverageStatus": "practice-only",
-      "disclosure": "The past papers for this subject are free to read and download on temari.et. This app covers it with 16 original practice questions."
+      "disclosure": "This subject is covered by 16 original practice questions written for this app."
     },
     "geography": {
       "practice": 16,
       "verifiedPast": 0,
       "sourcedPastYears": [],
       "coverageStatus": "practice-only",
-      "disclosure": "The past papers for this subject are free to read and download on temari.et. This app covers it with 16 original practice questions."
+      "disclosure": "This subject is covered by 16 original practice questions written for this app."
     },
     "civics": {
       "practice": 21,
       "verifiedPast": 0,
       "sourcedPastYears": [],
       "coverageStatus": "practice-only",
-      "disclosure": "The past papers for this subject are free to read and download on temari.et. This app covers it with 21 original practice questions."
+      "disclosure": "This subject is covered by 21 original practice questions written for this app."
     },
     "aptitude": {
       "practice": 16,
       "verifiedPast": 0,
       "sourcedPastYears": [],
       "coverageStatus": "practice-only",
-      "disclosure": "The past papers for this subject are free to read and download on temari.et. This app covers it with 16 original practice questions."
+      "disclosure": "This subject is covered by 16 original practice questions written for this app."
     },
     "history": {
       "practice": 14,
       "verifiedPast": 0,
       "sourcedPastYears": [],
       "coverageStatus": "practice-only",
-      "disclosure": "The past papers for this subject are free to read and download on temari.et. This app covers it with 14 original practice questions."
+      "disclosure": "This subject is covered by 14 original practice questions written for this app."
     }
   },
   "sourcePermission": {

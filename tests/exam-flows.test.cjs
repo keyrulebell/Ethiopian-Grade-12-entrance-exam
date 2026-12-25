@@ -680,23 +680,20 @@ test('coverage metadata exposes the coverage state in technical status', () => {
   assert.equal(coverage.civics.practice, 21);
 
   const status = h.run('technicalStatusHtml()');
-  if (permission && permission.withheld) {
-    assert.match(status, /Coverage note:/);
-    assert.match(status, /the past papers are free on temari\.et/);
-  } else {
-    assert.match(status, /Coverage gap:/);
-  }
-  assert.match(status,
-    /Civics &amp; Government has 0 sourced past-paper questions \(21 original practice only\)/);
   assert.match(status, /Practice option positions: balanced across A–D in every subject/);
   if (permission && permission.withheld) {
-    // The sourced past papers live on temari.et, so the app points there
-    // instead of counting papers it does not carry.
+    // This build carries original practice questions only, so the status list
+    // names what the app holds and points nowhere else.
+    assert.doesNotMatch(status, /Coverage note:/);
+    assert.doesNotMatch(status, /temari/i);
     assert.equal(coverage.mathematics.coverageStatus, 'practice-only');
     assert.match(status, /170 original practice questions/);
-    assert.match(status, /Past papers: free to read and download on temari\.et/);
+    assert.match(status, /These are original practice sets\./);
     assert.doesNotMatch(status, /4380 past questions/);
   } else {
+    assert.match(status, /Coverage gap:/);
+    assert.match(status,
+      /Civics &amp; Government has 0 sourced past-paper questions \(21 original practice only\)/);
     assert.equal(coverage.mathematics.coverageStatus, 'practice-and-sourced-past');
     assert.match(status, /170 original practice questions, 4380 past questions/);
   }

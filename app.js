@@ -85,17 +85,16 @@
     const FIRST_PRACTICE_YEAR = PRACTICE_YEARS[0];
 
     // The published bank carries the source-permission state with it. While the
-    // temari.et redistribution permission is not on file, the app serves only the
-    // original practice questions and says so plainly wherever it would
-    // otherwise claim to carry past papers.
+    // redistribution permission is not on file, the app serves only the original
+    // practice questions and labels them as such wherever it counts them.
     const SOURCE_PERMISSION = (typeof QUESTION_BANK !== 'undefined' && QUESTION_BANK.sourcePermission) || null;
     function sourceWithheld() {
       return Boolean(SOURCE_PERMISSION && SOURCE_PERMISSION.withheld);
     }
     function sourceGapLabel() {
-      return sourceWithheld()
-        ? 'Past papers are free on temari.et'
-        : 'No sourced past papers yet \u2014 practice sets only';
+      // A subject with no sourced past papers is covered by this app's own
+      // original practice questions.
+      return 'Original practice only';
     }
 
     // Streams follow the app's own grouping. This is a study aid, not a verified
@@ -1383,18 +1382,17 @@
         : { totalQuestions: 0, subjects: [], verifiedPastQuestions: 0, coverage: {} };
       const coverage = bank.coverage || {};
       const practiceOnly = Object.keys(coverage).filter(k => coverage[k].verifiedPast === 0);
-      const gapLine = practiceOnly.length
-        ? `<li>${sourceWithheld() ? 'Coverage note' : 'Coverage gap'}: ${practiceOnly.map(k => {
+      const gapLine = practiceOnly.length && !sourceWithheld()
+        ? `<li>Coverage gap: ${practiceOnly.map(k => {
             const label = (typeof EXAM !== 'undefined' && EXAM[k]) ? EXAM[k].label : k;
             return `${escHtml(label)} has 0 sourced past-paper questions (${coverage[k].practice} original practice only)`;
-          }).join('; ')}${sourceWithheld() ? ' — the past papers are free on temari.et' : ''}</li>`
+          }).join('; ')}</li>`
         : '';
       return `<ul class="dash-topics">
     <li>Timer: absolute wall-clock deadline \u2014 switching tabs cannot add time</li>
     <li>Feedback: ${escHtml(feedbackCfg === 'mode' ? 'follows selected mode' : feedbackCfg)}</li>
-    <li>Exam years: ${PRACTICE_YEARS.join(', ')} E.C., starting at 2018.${sourceWithheld() ? ' These are practice labels only: the past papers are free on temari.et.' : ' Past questions are sourced from published papers down to 2010 E.C.'}</li>
+    <li>Exam years: ${PRACTICE_YEARS.join(', ')} E.C., starting at 2018.${sourceWithheld() ? ' These are original practice sets.' : ' Past questions are sourced from published papers down to 2010 E.C.'}</li>
     <li>Question bank: central registry \u2014 ${bank.totalQuestions} original practice questions${bank.verifiedPastQuestions ? `, ${bank.verifiedPastQuestions} past questions from published papers (2010\u20132018 E.C.)` : ''}</li>
-    ${sourceWithheld() ? '<li>Past papers: free to read and download on temari.et \u2014 this app carries original practice questions</li>' : ''}
     <li>Practice option positions: balanced across A\u2013D in every subject</li>
     ${gapLine}
     <li>Records: ${storagePersistent ? 'persisted in this browser' : 'not surviving reloads here \u2014 export records to keep them'} \u00b7 ${resultHistory.length} saved exam result${resultHistory.length === 1 ? '' : 's'}</li>
@@ -3068,7 +3066,6 @@
         <span class="pick-tag ${isCore ? 'core' : 'stream'}">${isCore ? 'Core' : 'Stream'}</span>
       </div>
       <p>${count} questions &middot; ${practiceCount} original practice${pastCount ? ` &middot; ${pastCount} sourced past-paper` : ''}</p>
-      ${pastCount ? '' : `<p class="coverage-gap">${escHtml(coverage ? coverage.disclosure : 'The past papers for this subject are free to read and download on temari.et. This subject is covered by original practice questions only.')}</p>`}
       ${subStats ? `<div class="pick-mastery"><div class="pick-mastery-head"><span>Mastery</span><b>${subStats.pct}%</b></div><div class="pd-bar"><i class="${mCls}" style="width:${subStats.pct}%"></i></div></div>` : ''}
       ${best ? `<p style="margin-top:4px;font-weight:600;font-size:.76rem;">Best: ${best.score}/${best.total} (${best.pct}%)</p>` : ''}
       <span class="badge">Select \u2192</span>`;
@@ -3203,8 +3200,13 @@
       // Temporarily inject a single-subject set via startExam, then override questions.
       startExam(wizardSubject, { mode: examMode, practiceYear: wizardYear || practiceYear });
       state.practiceYear = wizardYear || practiceYear;
+      // A sourced past paper names its own source host, so the note stays
+      // accurate whichever source a published set came from.
+      const sourceHost = subset && subset[0] && subset[0].sourceUrl
+        ? String(subset[0].sourceUrl).replace(/^https?:\/\//, '').split('/')[0]
+        : 'the published source';
       const yearNote = isPast
-        ? `${state.practiceYear} E.C. past paper (sourced from Temari.et; answers from its published key)`
+        ? `${state.practiceYear} E.C. past paper (sourced from ${sourceHost}; answers from its published key)`
         : `${state.practiceYear} E.C. practice label (original bank, not an official past paper)`;
       if (subset.length && subset.length !== state.questions.length) {
         state.questions = subset.map((q, i) => ({ ...q, id: q.id || `${wizardSubject}-wiz-${i}` }));
@@ -3391,10 +3393,8 @@
       const bank = typeof QUESTION_BANK !== 'undefined' ? QUESTION_BANK : null;
       const total = bank && Number.isInteger(bank.totalQuestions) ? bank.totalQuestions : 0;
       const subjects = bank && Array.isArray(bank.subjects) ? bank.subjects.length : 0;
-      const past = bank && Number.isInteger(bank.verifiedPastQuestions) ? bank.verifiedPastQuestions : 0;
       const values = {
         questions: String(total),
-        'past-papers': String(past),
         subjects: String(subjects)
       };
       host.querySelectorAll('[data-stat]').forEach(node => {
@@ -3402,21 +3402,11 @@
         if (values[key] !== undefined) node.textContent = values[key];
       });
 
-      // The past papers are free on temari.et, so that slot points at the
-      // source instead of counting papers this build does not carry.
-      const pastStat = document.getElementById('heroPastStat');
-      if (pastStat) {
-        const strong = pastStat.querySelector('b');
-        const caption = pastStat.querySelector('span');
-        if (sourceWithheld()) {
-          if (strong) strong.textContent = 'Past papers';
-          if (caption) caption.textContent = 'free on temari.et ↗';
-          pastStat.setAttribute('href', SOURCE_PERMISSION.sourceHome || 'https://temari.et/exam-prep/grade-12');
-          pastStat.setAttribute('aria-label', 'Past papers are free to read and download on temari.et');
-        } else {
-          pastStat.removeAttribute('href');
-          pastStat.removeAttribute('aria-label');
-        }
+      // The published bank carries original practice questions only while no
+      // written permission is on file, so the hero says exactly what it holds.
+      const questionLabel = document.getElementById('heroQuestionsLabel');
+      if (questionLabel) {
+        questionLabel.textContent = sourceWithheld() ? 'original practice questions' : 'questions';
       }
     }
 

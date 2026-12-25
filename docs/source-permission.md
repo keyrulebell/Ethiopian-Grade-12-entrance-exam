@@ -29,7 +29,7 @@ No evidence either way was found, so the ruling is: **no distribution until writ
 | Surface | Before | While the hold is on |
 | --- | --- | --- |
 | Published bank (`questions.js`) | 170 practice + 4,380 sourced questions | 170 practice questions only |
-| Paper pages (`papers/**`) | 69 sets with question text and answers | Short notice pages, no question text, no answers |
+| Paper pages (`papers/**`) | 69 sets with question text and answers | not published at all |
 | `sitemap.xml` | root + papers index + 69 paper pages | root only |
 | `robots.txt` | allow all | `Disallow: /papers/` |
 | `docs/answer-verification.csv` | published per-question answer mapping | withheld; kept at `bank/answer-verification.csv` |
