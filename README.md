@@ -256,8 +256,9 @@ user starts themselves, with their own provider and their own key.
 
 The APK lives at [`release/grade12-entrance-exam-1.0-release.apk`](release/grade12-entrance-exam-1.0-release.apk) in the repository. The direct download links are:
 
-- <https://github.com/keyrulebell/Ethiopian-Grade-12-entrance-exam/raw/main/release/grade12-entrance-exam-1.0-release.apk>
-- <https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/release/grade12-entrance-exam-1.0-release.apk>
+- <https://github.com/keyrulebell/Ethiopian-Grade-12-entrance-exam/releases/download/v1.0/grade12-entrance-exam-1.0-release.apk> (the v1.0 release)
+- <https://github.com/keyrulebell/Ethiopian-Grade-12-entrance-exam/raw/main/release/grade12-entrance-exam-1.0-release.apk> (always the newest file in the repository)
+- <https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/release/grade12-entrance-exam-1.0-release.apk> (served by the site)
 
 On the website, the same file is offered as **Get the Android app (.apk)** in the landing hero and as **Android app (signed APK)** in the footer. Inside the app itself the links stay hidden, because downloading an APK from inside an app makes no sense.
 
