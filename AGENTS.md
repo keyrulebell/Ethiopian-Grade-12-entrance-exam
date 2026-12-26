@@ -32,10 +32,18 @@ file**, so none of that material is distributed.
 - To publish the sourced questions: record the written permission in `docs/source-permission.json`
   (status `granted` plus the evidence), then run `node build.js`. The build refuses to publish
   them if the status claims a permission with no evidence behind it.
+- Release the sourced questions as an update of the same app, never as a second listing: raise
+  `versionCode` above the version on the listing, keep the per-question source label and link,
+  and credit the publisher in the release notes. The listing copy and its copyright declaration
+  follow the same rule: the app ships only original practice questions until the permission is
+  recorded.
 - The Android app is packaged from `dist-android/`, the website mirror without `docs/`. Keep the
   maintainer papers out of the app and out of the app bundle: `docs/source-permission.json`
   inside a shipped app reads to a store reviewer as a copyright claim the app does not need to
   raise.
+  The published bank in the app variant drops the provenance prose about the withheld material
+  too, so the bundle names no third-party source at all. The website keeps that prose: that
+  is where the hold is explained.
 - The app makes no third-party request of its own. The typefaces live in `assets/fonts/`, so
   no font host is contacted, and the only network call the app can make is to the AI provider
   the user configures themselves. `privacy.html` states this, and the Play Console Data safety

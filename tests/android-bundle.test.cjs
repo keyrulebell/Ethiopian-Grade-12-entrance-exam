@@ -149,6 +149,21 @@ test('release bundle build, archive contents and signing', { timeout: 900000 }, 
   assert.equal(bundleConfig.appId, 'com.keyrulebell.grade12exam');
   assert.equal(bundleConfig.webDir, 'dist-android');
 
+  // The bundle ships only original practice questions: while the written
+  // permission is withheld, the published bank carries no sourced questions.
+  const bankText = entries.get('base/assets/public/questions.js').data.toString('utf8');
+  const shippedPractice = Number(/"practiceQuestions":\s*(\d+)/.exec(bankText)[1]);
+  const shippedPast = Number(/"verifiedPastQuestions":\s*(\d+)/.exec(bankText)[1]);
+  assert.ok(shippedPractice > 0, 'the bundle must carry the practice questions');
+  const permission = JSON.parse(
+    fs.readFileSync(path.join(root, 'docs', 'source-permission.json'), 'utf8'));
+  if (permission.status !== 'granted') {
+    assert.equal(shippedPast, 0,
+      'the bundle must carry no sourced questions while the permission is withheld');
+    assert.doesNotMatch(bankText, /temari/i,
+      'the shipped bank must not name a third-party source while its material is withheld');
+  }
+
   // ---------- The web assets travel with the bundle ----------
   assert.ok(fs.existsSync(distDir), 'dist/ must exist; run npm run build:web first');
   const distFiles = walkFiles(distDir);

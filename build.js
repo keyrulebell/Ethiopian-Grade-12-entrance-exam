@@ -869,12 +869,53 @@ function copyTree(srcDir, destDir, excludedDirs, prefix) {
   return { files, skipped };
 }
 
+// The Android variant carries no third-party material, so it must not name
+// the source of material it does not carry. The website keeps the full
+// provenance, because that is where the hold is explained; inside the app
+// bundle, naming the source of withheld questions reads as a claim that the
+// app contains them.
+function withoutSourceName(permission) {
+  if (!permission) return permission;
+  const copy = Object.assign({}, permission);
+  delete copy.source;
+  delete copy.sourceHome;
+  delete copy.record;
+  return copy;
+}
+
+function androidBank() {
+  const bank = publishedBank();
+  if (sourcePermission.granted) return bank;
+
+  const guide = Object.assign({}, bank.BANK_GUIDE);
+  guide.provenance = (guide.provenance || []).filter(entry => entry.key !== 'verified-past');
+  guide.note = 'Every question in this app is original practice material written for this app. '
+    + 'It is not copied from, or verified against, an authentic past examination paper.';
+  guide.difficultyNote = 'Difficulty labels on original practice questions are authored.';
+  guide.coverageNote = 'Every subject is served from original practice questions only.';
+  guide.sourcePermission = withoutSourceName(guide.sourcePermission);
+
+  const meta = Object.assign({}, bank.QUESTION_BANK);
+  meta.sourcePermission = withoutSourceName(meta.sourcePermission);
+
+  return Object.assign({}, bank, { BANK_GUIDE: guide, QUESTION_BANK: meta });
+}
+
+function serializeAndroidBank(bank) {
+  return serializeBank(bank).replace(
+    /^\/\/ Status:.*$/m,
+    '// Status: only the original practice questions are published.');
+}
+
 function syncAndroidDist() {
   fs.rmSync(androidDistDir, { recursive: true, force: true });
   fs.mkdirSync(androidDistDir, { recursive: true });
   const copied = copyTree(distDir, androidDistDir, new Set(ANDROID_EXCLUDED_DIRS), '');
   const leftOut = copied.skipped.length ? copied.skipped.join(', ') : 'nothing';
   console.log('dist-android/: ' + copied.files + ' files, left out: ' + leftOut);
+
+  // The bank in the app variant names no third-party source.
+  fs.writeFileSync(path.join(androidDistDir, 'questions.js'), serializeAndroidBank(androidBank()), 'utf8');
   return copied;
 }
 

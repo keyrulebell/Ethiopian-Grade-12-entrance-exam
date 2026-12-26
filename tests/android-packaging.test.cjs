@@ -175,7 +175,7 @@ test('Android debug APK packaging build, archive integrity, and synced web asset
   assert.equal(syncedCapConfig.appName, capConfig.appName);
   assert.equal(syncedCapConfig.webDir, capConfig.webDir);
 
-  // ---------- Synced assets mirror dist/ exactly ----------
+  // ---------- Synced assets mirror dist-android/ exactly ----------
   assert.ok(fs.existsSync(distDir), 'dist/ must exist; run npm run build:web first');
   assert.ok(fs.existsSync(androidDistDir), 'dist-android/ must exist; run npm run build:web first');
   assert.ok(fs.existsSync(publicDir), 'Android public assets directory must exist');
@@ -208,7 +208,10 @@ test('Android debug APK packaging build, archive integrity, and synced web asset
     'the website mirror must still carry docs/source-permission.json');
 
   for (const rel of distFiles) {
-    const distFile = path.join(distDir, rel);
+    // The app is packaged from dist-android/, the website mirror without the
+    // docs folder and with the third-party provenance prose dropped, so the
+    // synced assets have to match that variant rather than the website copy.
+    const distFile = path.join(androidDistDir, rel);
     const publicFile = path.join(publicDir, rel);
     assert.ok(fs.existsSync(publicFile), `Android public assets missing ${rel}; run npm run android:sync`);
     const sourceBytes = fs.readFileSync(distFile);
@@ -287,14 +290,14 @@ test('Android debug APK packaging build, archive integrity, and synced web asset
   for (const rel of distFiles) {
     const entry = apkPublicEntries.get(rel);
     assert.ok(entry, `APK is missing bundled web asset assets/public/${rel}`);
-    const distBytes = fs.readFileSync(path.join(distDir, rel));
+    const distBytes = fs.readFileSync(path.join(androidDistDir, rel));
     assert.equal(entry.size, distBytes.length, `APK asset size mismatch for ${rel}`);
     assert.equal(sha256(entry.data), sha256(distBytes), `APK asset content mismatch for ${rel}`);
   }
 
   // The packaged service worker must use the same scoped cache names as dist/.
   const packagedSw = apkPublicEntries.get('service-worker.js').data.toString('utf8');
-  const distSw = fs.readFileSync(path.join(distDir, 'service-worker.js'), 'utf8');
+  const distSw = fs.readFileSync(path.join(androidDistDir, 'service-worker.js'), 'utf8');
   assert.equal(packagedSw, distSw);
   const shellName = /const SHELL_CACHE_NAME = '([^']+)';/.exec(packagedSw);
   const bankName = /const BANK_CACHE_NAME = '([^']+)';/.exec(packagedSw);

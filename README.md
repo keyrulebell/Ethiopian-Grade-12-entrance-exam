@@ -257,7 +257,7 @@ The app ships as a signed release APK:
 
 | File | Size | SHA-256 |
 | --- | ---: | --- |
-| [`release/grade12-entrance-exam-1.0-release.apk`](release/grade12-entrance-exam-1.0-release.apk) | 12.98 MB | `6d53a6ed50a7ef6d5df78cfde20dde24d59e9b7ef527361d59d1312b199e3db6` |
+| [`release/grade12-entrance-exam-1.0-release.apk`](release/grade12-entrance-exam-1.0-release.apk) | 12.98 MB | `38ff55fedd4dfa6a71476b40878595e2b7f029b30693a11d19fdca682fa559f0` |
 
 It is signed with the release certificate rather than the debug one, so it installs on a phone and
 can be updated in place. Check the file before you install it:

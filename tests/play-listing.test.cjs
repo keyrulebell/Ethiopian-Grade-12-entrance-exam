@@ -101,6 +101,40 @@ test('the store graphics exist at the sizes Play accepts', () => {
   }
 });
 
+test('the listing states the content the app actually ships', () => {
+  const bank = fs.readFileSync(path.join(root, 'questions.js'), 'utf8');
+  const practice = Number(/"practiceQuestions":\s*(\d+)/.exec(bank)[1]);
+  const verifiedPast = Number(/"verifiedPastQuestions":\s*(\d+)/.exec(bank)[1]);
+  assert.ok(practice > 0, 'the published bank must hold practice questions');
+
+  // The number in the listing has to be the number in the app.
+  assert.ok(listing.includes(practice + ' original practice questions'),
+    'the listing must state how many questions the app ships: ' + practice);
+
+  if (verifiedPast === 0) {
+    // Nothing from a third party is in this release, so the listing must not
+    // name a source or claim questions that are not in the app.
+    assert.doesNotMatch(listing, /temari/i,
+      'the listing must not name a third-party source while its content is withheld');
+    assert.doesNotMatch(listing, /past[- ]papers?/i,
+      'the listing must not claim past papers while its content is withheld');
+    assert.match(listing, /No third-party content/i,
+      'the listing must declare that it carries no third-party content');
+    assert.match(listing, /original practice material/i,
+      'the listing must declare its copyright position');
+  }
+});
+
+test('the listing records what happens when a permission arrives', () => {
+  assert.ok(listing.includes('source-permission.json'),
+    'the listing must point at the permission record');
+  assert.match(listing, /granted/i, 'the listing must record the permission status');
+  assert.match(listing, /evidence/i, 'the listing must record the evidence');
+  assert.match(listing, /versionCode/i, 'the listing must record the version bump');
+  assert.match(listing, /attribution/i, 'the listing must record the attribution');
+  assert.match(listing, /update/i, 'the listing must record that it ships as an update');
+});
+
 test('every graphic the listing names exists in the repository', () => {
   for (const match of listing.matchAll(/`([a-z0-9\-./]+\.png)`/g)) {
     const file = path.join(root, match[1]);

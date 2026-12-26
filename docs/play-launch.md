@@ -154,6 +154,23 @@ registered, and packages that are not registered are removed from Play.
 - [Registering Play package names](https://support.google.com/googleplay/android-developer/answer/16984799)
 - [Android developer verification in Play Console](https://developer.android.com/developer-verification/guides/google-play-console)
 
+## If written permission arrives before the launch
+
+The question sets built from published papers stay out of the app until a written
+permission is on file. If one arrives while the app is still in closed testing:
+
+1. Record it in `docs/source-permission.json` - status `granted` plus the written
+   evidence - and run `node build.js`. The build refuses to publish the sourced
+   questions when the status claims a permission with nothing behind it.
+2. Raise `versionCode` in `android/app/build.gradle` above the version already on the
+   listing, rebuild with `npm run android:aab:release`, and upload it as an update of the
+   same app - never as a second listing.
+3. Keep the attribution: every sourced question keeps its source label and its link to the
+   paper it came from, and the release notes credit the publisher of those papers.
+4. Update the listing copy in [play-listing.md](play-listing.md): the question count
+   changes and the copyright declaration has to name the source and the permission,
+   because the app is no longer original practice material only.
+
 ## What is left, and who does it
 
 | Step | Who | Blocking? |

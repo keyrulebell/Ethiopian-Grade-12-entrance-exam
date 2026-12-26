@@ -47,8 +47,8 @@ PRACTICE THE WAY THE EXAM FEELS
 • Timed mock exams that keep the answers hidden until you submit
 • Ten subjects: Mathematics, English, Physics, Chemistry, Biology, Economics,
   Geography, Civics and Ethical Education, Scholastic Aptitude Test and History
-• Entrance-exam questions written in the exam format, each with the correct answer and a
-  worked explanation
+• 170 original practice questions written for this app in the entrance-exam format, each
+  with the correct answer and a worked explanation
 • Revision brings back the questions you got wrong, and adaptive practice targets the
   topics you keep missing
 
@@ -67,6 +67,47 @@ BUILT FOR THE WAY YOU STUDY
 
 Free and open source.
 ```
+
+## Content and copyright declaration
+
+### What the app contains
+
+- **170 original practice questions**, written by the developer for this app in the
+  entrance-exam format, each with its own answer and a worked explanation.
+- The app's own interface, code, icons and graphics.
+
+### What it does not contain
+
+- **No third-party content.** No exam papers, no answer keys and no question material
+  copied from anyone else. The shipped app does not name a third-party source at all.
+- No advertising, no trackers and no third-party SDKs.
+- The questions are practice material written for this app, not reproductions of official
+  papers, and every question says so where it is shown.
+
+### The declaration to enter in Play Console
+
+```
+All question content in this app is original practice material written by the developer
+for this app. It contains no third-party exam content, no reproduced exam papers and no
+answer keys from other sources.
+```
+
+### If written permission to reuse published papers arrives later
+
+The sourced question sets stay out of this release. If a written permission arrives, they
+go out as a version update of the same app, with attribution, and never as a different
+listing:
+
+1. Record the permission in `docs/source-permission.json` - status `granted` plus the
+   written evidence - then run `node build.js`. The build refuses to publish the sourced
+   questions if the status claims a permission with nothing behind it.
+2. Bump `versionCode` in `android/app/build.gradle` above the version already on the
+   listing.
+3. Rebuild the bundle with `npm run android:aab:release` and upload it as an update.
+4. Keep the attribution: every sourced question keeps its source label and its link to the
+   paper it came from, and the release notes credit the publisher of those papers.
+
+The full order of the launch steps is in [Getting the app live on Google Play](play-launch.md).
 
 ## Content rating (IARC)
 
