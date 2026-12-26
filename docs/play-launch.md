@@ -71,7 +71,21 @@ Everything Play asks about the app itself. It is written out and ready to paste:
 The privacy policy URL only starts resolving once the repository is pushed, because GitHub
 Pages publishes the repository root. Push before the app is reviewed.
 
-### 5. Upload the first bundle to a closed track
+### 5. Version codes
+
+The first upload carries **versionCode 1**. Google Play rejects an upload whose versionCode is
+not higher than the one already on the listing, so every later upload needs a new one:
+
+1. Raise `versionCode` in `android/app/build.gradle`. The version name only changes when the
+   release is a new one.
+2. Rebuild with `npm run android:aab:release`. The build prints the version it is about to ship.
+3. Update `release/CHECKSUMS.txt` and the README row with the new APK's digest, and commit the
+   rebuilt APK.
+
+`npm run test:android:version` checks that the Gradle file, the committed APK and the checksum
+file all carry the same version, so a half-finished bump fails the suite rather than the console.
+
+### 6. Upload the first bundle to a closed track
 
 Test and release > Testing > Closed testing > create the track, then create a release and
 upload the bundle:
@@ -84,7 +98,7 @@ npm run android:aab:release
 Raise `versionCode` in `android/app/build.gradle` above the version already on the
 listing (`1` today) before each upload.
 
-### 6. Fourteen days of closed testing
+### 7. Fourteen days of closed testing
 
 This is the gate that takes real time, and the rules are precise:
 
@@ -104,7 +118,7 @@ This is the gate that takes real time, and the rules are precise:
 Tell the testers about the 14-day rule when you invite them, and send a reminder before
 day 14. Recruit more than 12 so a drop-out does not cost the fortnight.
 
-### 7. Apply for production
+### 8. Apply for production
 
 On the **Dashboard**, **Apply for production** appears once the 14 days are complete. The
 form has three sections: about the closed test, about the app or game, and about
@@ -114,7 +128,7 @@ Reaching day 14 unlocks the form; it does not publish the app. Google reviews th
 application, and if it decides more testing is needed - fewer than 12 opted-in testers, or
 not enough engagement - the closed test keeps running and you apply again.
 
-### 8. Publish
+### 9. Publish
 
 Production release, review, live.
 

@@ -8,6 +8,7 @@
     "test:browser": "node --test tests/browser-smoke.test.cjs",
     "test:android": "node --test tests/android-packaging.test.cjs",
     "test:android:bundle": "node --test tests/android-bundle.test.cjs",
+    "test:android:version": "node --test tests/android-version.test.cjs",
     "test:all": "npm test && npm run test:browser && npm run test:android && npm run test:android:bundle",
     "build:web": "node build.js",
     "android:sync": "npm run build:web && cap sync android && node tools/prune-android-assets.js",
@@ -18,7 +19,8 @@
     "android:apk:debug": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-android.ps1",
     "android:apk:release": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-android-release.ps1",
     "android:aab:release": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/build-android-bundle-release.ps1",
-    "play:assets": "node tools/make-play-screenshots.js && powershell -NoProfile -ExecutionPolicy Bypass -File tools/make-play-assets.ps1"
+    "play:assets": "node tools/make-play-screenshots.js && powershell -NoProfile -ExecutionPolicy Bypass -File tools/make-play-assets.ps1",
+    "android:install": "powershell -NoProfile -ExecutionPolicy Bypass -File tools/install-on-device.ps1"
   },
   "dependencies": {
     "@capacitor/android": "9.2.1",

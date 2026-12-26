@@ -95,5 +95,14 @@ if (Test-Path $debugKeystore) {
 }
 Write-Output "release certificate : $releaseSha"
 
+
+# The version this build carries. Google Play rejects an upload whose
+# versionCode is not higher than the one already on the listing, so this is
+# printed on every release build.
+$gradleText = Get-Content (Join-Path $repoRoot 'android\app\build.gradle') -Raw
+$versionCode = [regex]::Match($gradleText, 'versionCode\s+(\d+)').Groups[1].Value
+$versionName = [regex]::Match($gradleText, 'versionName\s+"([^"]+)"').Groups[1].Value
+Write-Output ("version   : " + $versionCode + " (" + $versionName + ")")
+
 $sizeKb = [Math]::Round((Get-Item $apkPath).Length / 1KB, 1)
 Write-Output "Signed release APK ready: $apkPath ($sizeKb KB)"

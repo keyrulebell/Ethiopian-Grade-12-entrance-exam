@@ -294,6 +294,7 @@ that runs against the built app itself:
 | `npm run test:browser` | The app in a real browser: blocked storage, the mobile layout, keyboard control, the offline start and a live worker update. |
 | `npm run test:android` | The debug APK: packaging, archive integrity, and that the bundled web assets match `dist-android/` exactly, without the docs folder. |
 | `npm run test:android:bundle` | The release bundle (`.aab`): its contents, the web assets it carries (and the absence of the docs folder), its signature files, and that the upload key is never tracked in the repository. |
+| `npm run test:android:version` | The version: the Gradle file, the committed release APK and the checksum file all carry the same versionCode and versionName. |
 | `npm run android:aab:release` | The signed release bundle (`.aab`) that Play takes: Gradle `bundleRelease`, then a check that it carries the release certificate and not the debug one. |
 | `npm run test:all` | All of them in one go. |
 
@@ -356,7 +357,11 @@ The enrolment steps, the key fingerprints, the upload-key reset path and the bac
 [`docs/play-app-signing.md`](docs/play-app-signing.md).
 
 The APK path stays for sideloading: it installs on a phone and updates in place, but it is not what
-Play accepts.
+Play accepts. `npm run android:install` puts that APK on a connected device over adb.
+
+Every upload to Google Play needs a higher `versionCode` than the one already on the listing; the
+first upload is `1`. Raise it in `android/app/build.gradle`, rebuild, and update the checksum file
+and the README row - `npm run test:android:version` fails if those three drift apart.
 
 The account gates that stand between the account and a public listing - identity and device
 verification, the closed test with 12 testers for 14 days, the production application and the

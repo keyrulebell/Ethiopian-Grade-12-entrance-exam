@@ -146,7 +146,8 @@ The order of the account gates, and what still needs a person, is in
 1. Push the repository: the privacy policy URL only resolves once the site is published,
    and Play checks that it returns a live, public web page.
 2. Raise `versionCode` in `android/app/build.gradle` above the version already on the
-   listing (`1` today).
+   listing (`1` today). `npm run test:android:version` keeps the Gradle file, the committed APK
+   and the checksum file on the same version.
 3. Build the bundle with `npm run android:aab:release` and upload
    `android/app/build/outputs/bundle/release/app-release.aab`.
 4. Enrol in Play App Signing as described in
