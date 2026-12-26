@@ -6,7 +6,7 @@
 // Keeping the bank in its own cache means an app-only change does not make
 // returning visitors re-download the 4 MB question bank.
 const APP_CACHE_PREFIX = 'g12-entrance-';
-const SHELL_CACHE_NAME = 'g12-entrance-shell-92f50e299e15';
+const SHELL_CACHE_NAME = 'g12-entrance-shell-ebce159b69c6';
 const BANK_CACHE_NAME = 'g12-entrance-bank-abcdf55f87bd';
 const SHELL_ASSETS = [
   './',

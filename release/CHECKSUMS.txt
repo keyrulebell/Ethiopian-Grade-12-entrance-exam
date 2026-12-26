@@ -1,6 +1,6 @@
 ﻿grade12-entrance-exam-1.0-release.apk
 
-sha256  38ff55fedd4dfa6a71476b40878595e2b7f029b30693a11d19fdca682fa559f0
+sha256  86102a36701be9477f2032af11f48154b9e1ab4db21b84948137d50b114f9105
 size    12.98 MB
 
 Signed release build of the Android app (com.keyrulebell.grade12exam, versionCode 1, versionName 1.0,

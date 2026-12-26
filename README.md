@@ -4,6 +4,7 @@
   <p><strong>Your preparation. Your progress. Your future.</strong></p>
   <p>Free to use &nbsp;·&nbsp; Web application &nbsp;·&nbsp; Open source</p>
   <p><a href="https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/"><strong>Open the live demo →</strong></a></p>
+<p><strong>Android app:</strong> <a href="https://github.com/keyrulebell/Ethiopian-Grade-12-entrance-exam/raw/main/release/grade12-entrance-exam-1.0-release.apk"><strong>download the signed APK</strong></a> (12.98 MB) — or <a href="https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/release/grade12-entrance-exam-1.0-release.apk">grab it from the site</a>.</p>
 </div>
 
 A browser-based study tool for students preparing for Ethiopia's Grade 12 university entrance exam.
@@ -253,11 +254,18 @@ user starts themselves, with their own provider and their own key.
 
 ## Android app
 
+The APK lives at [`release/grade12-entrance-exam-1.0-release.apk`](release/grade12-entrance-exam-1.0-release.apk) in the repository. The direct download links are:
+
+- <https://github.com/keyrulebell/Ethiopian-Grade-12-entrance-exam/raw/main/release/grade12-entrance-exam-1.0-release.apk>
+- <https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/release/grade12-entrance-exam-1.0-release.apk>
+
+On the website, the same file is offered as **Get the Android app (.apk)** in the landing hero and as **Android app (signed APK)** in the footer. Inside the app itself the links stay hidden, because downloading an APK from inside an app makes no sense.
+
 The app ships as a signed release APK:
 
 | File | Size | SHA-256 |
 | --- | ---: | --- |
-| [`release/grade12-entrance-exam-1.0-release.apk`](release/grade12-entrance-exam-1.0-release.apk) | 12.98 MB | `38ff55fedd4dfa6a71476b40878595e2b7f029b30693a11d19fdca682fa559f0` |
+| [`release/grade12-entrance-exam-1.0-release.apk`](release/grade12-entrance-exam-1.0-release.apk) | 12.98 MB | `86102a36701be9477f2032af11f48154b9e1ab4db21b84948137d50b114f9105` |
 
 It is signed with the release certificate rather than the debug one, so it installs on a phone and
 can be updated in place. Check the file before you install it:

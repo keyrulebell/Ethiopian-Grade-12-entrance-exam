@@ -4440,10 +4440,13 @@
         else if (k === 's') { toggleBookmarkCurrent(); }
       });
       if (typeof window.finishStartupSplash === 'function') window.finishStartupSplash();
-      // The signed APK is served from the site, not bundled into the app.
-      const apkLink = document.getElementById('apkDownloadLink');
+      // The signed APK is served from the site, not bundled into the app. The
+      // links stay hidden inside the app itself, where downloading an APK
+      // makes no sense, and appear on the website.
       const runningNative = Boolean(window.Capacitor && window.Capacitor.isNativePlatform && window.Capacitor.isNativePlatform());
-      if (apkLink && !runningNative) apkLink.removeAttribute('hidden');
+      if (!runningNative) {
+        document.querySelectorAll('[data-apk-download]').forEach(link => link.removeAttribute('hidden'));
+      }
       if ('serviceWorker' in navigator && location.protocol !== 'file:') {
         navigator.serviceWorker.register('./service-worker.js').catch(() => { });
         navigator.serviceWorker.addEventListener('message', (event) => {
