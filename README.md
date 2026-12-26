@@ -164,6 +164,8 @@ No package installation is needed to use the app locally.
 | `dist/` | A mirror of the deployable subset, for hosting somewhere other than the repository root. |
 | `dist-android/` | The same deployable subset without `docs/`, and the source of the app's web assets. The Android build packages this, so the maintainer papers stay out of the APK and the app bundle. |
 | `privacy.html` | The privacy policy. Google Play requires one for the app, live and public, so it is published at the site root, listed in the sitemap and linked from the app. |
+| `docs/play-listing.md` | The Play store listing: app name, short and full descriptions, category, content rating, target audience, app access and the data safety answers. |
+| `play/` | The Play store graphics: the 1024x500 feature graphic and the 16:9 phone screenshots, captured from the shipped build. |
 | `assets/fonts/` | The bundled Inter and Outfit typefaces. They are served from the app, not from fonts.googleapis.com, so the app makes no request to a font host. |
 
 Run `node build.js` after any change to `questions.js`, `index.html`, `styles.css`, `app.js` or the assets. It rewrites the published bank, `sitemap.xml`, `robots.txt` and `dist/` – and `papers/` once a written permission is on file – and fails if `index.html` has drifted from the canonical origin it expects.
@@ -354,6 +356,11 @@ The enrolment steps, the key fingerprints, the upload-key reset path and the bac
 
 The APK path stays for sideloading: it installs on a phone and updates in place, but it is not what
 Play accepts.
+
+The store listing itself is written out in [`docs/play-listing.md`](docs/play-listing.md): the name,
+the short and full descriptions, the category, the content rating, the target audience, the app
+access statement and the data safety answers. The graphics live in `play/` - the 1024x500 feature
+graphic and four 16:9 phone screenshots captured from the shipped build with `npm run play:assets`.
 
 The web assets inside the APK come from `dist/`, so the app ships exactly what the source-permission
 record allows — while the temari.et material is withheld, the APK carries the original practice

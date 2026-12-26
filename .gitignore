@@ -16,6 +16,9 @@ android/*.jks
 # generated locally rather than committed.
 dist-android/
 
+# Raw phone captures; the composed store graphics in play/ are committed.
+play/raw/
+
 # Android/Gradle machine-local and generated build files
 android/.gradle/
 android/local.properties

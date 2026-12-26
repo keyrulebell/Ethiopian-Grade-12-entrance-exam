@@ -1,0 +1,110 @@
+# Google Play store listing
+
+Everything the Play Console asks for, written out once so the listing, the app and the
+privacy policy say the same thing. The graphics are in `play/` and the copy is below.
+
+## The fields
+
+- **App name (30 characters max):** Ethiopian Grade 12 Exam Prep
+- **Short description (80 characters max):** Free entrance-exam practice for Ethiopia: 10 subjects, mock exams, offline
+- **Category:** Education
+- **Tags:** Exam preparation, Study, Education
+- **Support email:** kirubeltadele560@gmail.com
+- **Support website:** https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/
+- **Privacy policy URL:** https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/privacy.html
+- **Contains ads:** No
+- **In-app purchases:** No
+- **Target audience and content:** 13 and over
+- **App access:** All functionality is available without sign-in
+- **Content rating (IARC):** Everyone
+
+## Graphics
+
+| Asset | File | Spec |
+| --- | --- | --- |
+| App icon | `assets/icon-512.png` | 512 x 512 PNG (32-bit, with alpha) |
+| Feature graphic | `play/feature-graphic-1024x500.png` | 1024 x 500 PNG, 24-bit, no transparency |
+| Phone screenshot 1 | `play/phone-01-home.png` | 1920 x 1080 PNG, 16:9 — the home screen |
+| Phone screenshot 2 | `play/phone-02-question.png` | 1920 x 1080 PNG, 16:9 — a question with its answer and explanation |
+| Phone screenshot 3 | `play/phone-03-dashboard.png` | 1920 x 1080 PNG, 16:9 — the study dashboard |
+| Phone screenshot 4 | `play/phone-04-mock-exam.png` | 1920 x 1080 PNG, 16:9 — a mock examination with the timer running |
+
+The screenshots are captured from the build the app ships (`dist-android/`) at a phone
+viewport, so they show the same interface Play users get. Regenerate them with:
+
+```sh
+npm run play:assets
+```
+
+## Full description
+
+```
+Prepare for Ethiopia's Grade 12 university entrance exam with a free practice app that
+works offline and needs no sign-up.
+
+PRACTICE THE WAY THE EXAM FEELS
+• Practice, Mock Examination, Revision and Adaptive Practice modes
+• Timed mock exams that keep the answers hidden until you submit
+• Ten subjects: Mathematics, English, Physics, Chemistry, Biology, Economics,
+  Geography, Civics and Ethical Education, Scholastic Aptitude Test and History
+• Entrance-exam questions written in the exam format, each with the correct answer and a
+  worked explanation
+• Revision brings back the questions you got wrong, and adaptive practice targets the
+  topics you keep missing
+
+KNOW WHAT TO FIX
+• A study dashboard with accuracy, streaks, XP, badges, a progress trend and a topic map
+• Every answer is recorded on your device, so the dashboard reflects your own work
+• Light and dark mode, plus colour themes you unlock as you go
+
+BUILT FOR THE WAY YOU STUDY
+• Works offline. Install it once and keep practising with no connection
+• No account and no sign-up: your progress stays on your device
+• No ads, no tracking and no analytics
+• An optional AI tutor can explain a topic or set extra practice. It is off by default;
+  if you turn it on, you connect your own OpenAI, Anthropic or local Ollama endpoint and
+  use your own API key, which the app keeps in memory and never stores
+
+Free and open source.
+```
+
+## Content rating (IARC)
+
+The questionnaire answers are: no violence, no sexuality, no suggestive language, no
+controlled substances, no gambling, no user-generated content or messaging, no location
+sharing, no digital purchases and no advertising. The app is educational material for
+secondary-school students, so the expected outcome is **Everyone**.
+
+## Target audience and content
+
+**13 and over.** The app is a study tool for Grade 12 students. It has no ads, no chat, no
+user-generated content, no location sharing and no purchases, and it collects no personal
+data. See the privacy policy for what the optional AI tutor sends.
+
+## App access
+
+**All functionality is available without sign-in.** No login, no account and no special
+instructions are needed to use the app: open it, pick a subject and start. The optional AI
+tutor is off by default, and everything works without it.
+
+## Ads and purchases
+
+The app contains no ads and offers no in-app purchases. It is free.
+
+## Data safety
+
+The Data safety form is answered as **no data collected, no data shared**, with the
+evidence in the repository. The reasoning, and what to say if a reviewer asks about the AI
+tutor, are in [Play App Signing and the upload key](play-app-signing.md).
+
+## Before the first upload
+
+1. Push the repository: the privacy policy URL only resolves once the site is published,
+   and Play checks that it returns a live, public web page.
+2. Raise `versionCode` in `android/app/build.gradle` above the version already on the
+   listing (`1` today).
+3. Build the bundle with `npm run android:aab:release` and upload
+   `android/app/build/outputs/bundle/release/app-release.aab`.
+4. Enrol in Play App Signing as described in
+   [Play App Signing and the upload key](play-app-signing.md), so the current keystore
+   becomes the upload key and Google holds the app-signing key.
