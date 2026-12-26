@@ -36,3 +36,8 @@ file**, so none of that material is distributed.
   maintainer papers out of the app and out of the app bundle: `docs/source-permission.json`
   inside a shipped app reads to a store reviewer as a copyright claim the app does not need to
   raise.
+- The app makes no third-party request of its own. The typefaces live in `assets/fonts/`, so
+  no font host is contacted, and the only network call the app can make is to the AI provider
+  the user configures themselves. `privacy.html` states this, and the Play Console Data safety
+  form has to agree with it: the app collects nothing, and the one transfer is started by the
+  user, with their own prompt and their own key.

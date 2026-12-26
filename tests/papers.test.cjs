@@ -263,13 +263,17 @@ test('papers index, sitemap and robots reflect the generated sets and partial la
   const sitemap = fs.readFileSync(path.join(root, 'sitemap.xml'), 'utf8');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1]);
   if (granted) {
-    assert.equal(locs.length, groups.length + 2);
+    assert.equal(locs.length, groups.length + 3);
     assert.ok(locs.includes(`${SITE_BASE}/`));
     assert.ok(locs.includes(`${SITE_BASE}/papers/`));
+    assert.ok(locs.includes(`${SITE_BASE}/privacy.html`));
     for (const g of groups) assert.ok(locs.includes(`${SITE_BASE}/papers/${g.slug}/`));
   } else {
-    assert.equal(locs.length, 1, 'the withheld paper pages must leave the sitemap');
+    // The site root and the privacy policy are listed; the withheld paper
+    // pages still leave the sitemap.
+    assert.equal(locs.length, 2, 'the withheld paper pages must leave the sitemap');
     assert.ok(locs.includes(`${SITE_BASE}/`));
+    assert.ok(locs.includes(`${SITE_BASE}/privacy.html`));
     assert.ok(!locs.some(loc => loc.includes('/papers/')));
   }
   assert.doesNotMatch(sitemap, /<lastmod>/);

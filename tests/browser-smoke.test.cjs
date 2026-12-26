@@ -28,6 +28,9 @@ const SHELL_CACHE = readConstant(serviceWorkerSource, 'SHELL_CACHE_NAME');
 const BANK_CACHE = readConstant(serviceWorkerSource, 'BANK_CACHE_NAME');
 const EXPECTED_SHELL_PATHS = [
   '/', '/app.js', '/assets/apple-touch-icon.png', '/assets/favicon-32.png',
+  // The typefaces are bundled and precached, so the app opens offline with
+  // its own fonts and never asks a font host for them.
+  '/assets/fonts/fonts.css', '/assets/fonts/inter-latin.woff2', '/assets/fonts/outfit-latin.woff2',
   '/assets/hidden-sa-monogram.png', '/assets/ic_launcher.png',
   '/assets/icon-192.png', '/assets/icon-512.png',
   '/assets/icon-maskable-192.png', '/assets/icon-maskable-512.png',

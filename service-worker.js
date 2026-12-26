@@ -6,7 +6,7 @@
 // Keeping the bank in its own cache means an app-only change does not make
 // returning visitors re-download the 4 MB question bank.
 const APP_CACHE_PREFIX = 'g12-entrance-';
-const SHELL_CACHE_NAME = 'g12-entrance-shell-f55031812bb4';
+const SHELL_CACHE_NAME = 'g12-entrance-shell-92f50e299e15';
 const BANK_CACHE_NAME = 'g12-entrance-bank-abcdf55f87bd';
 const SHELL_ASSETS = [
   './',
@@ -16,6 +16,9 @@ const SHELL_ASSETS = [
   './tutor.js',
   './manifest.json',
   './icon.svg',
+  './assets/fonts/fonts.css',
+  './assets/fonts/inter-latin.woff2',
+  './assets/fonts/outfit-latin.woff2',
   './assets/hidden-sa-monogram.png',
   './assets/ic_launcher.png',
   './assets/favicon-32.png',
@@ -194,20 +197,9 @@ function fetchWithTimeout(request, timeoutMs) {
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
-  if (url.origin === 'https://fonts.googleapis.com' || url.origin === 'https://fonts.gstatic.com') {
-    event.respondWith((async () => {
-      const cached = await caches.match(event.request, { cacheName: SHELL_CACHE_NAME });
-      if (cached) return cached;
-      const response = await fetch(event.request);
-      if (response && (response.status === 200 || response.type === 'opaque')) {
-        const copy = response.clone();
-        const cache = await caches.open(SHELL_CACHE_NAME);
-        await cache.put(event.request, copy);
-      }
-      return response;
-    })());
-    return;
-  }
+  // The typefaces are bundled with the app (assets/fonts), so there is no font
+  // host to intercept and no third-party request to make. Every other
+  // cross-origin request is left to the browser untouched.
   if (url.origin !== self.location.origin) return;
 
   event.respondWith((async () => {

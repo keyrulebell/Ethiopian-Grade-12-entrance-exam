@@ -163,6 +163,8 @@ No package installation is needed to use the app locally.
 | `sitemap.xml`, `robots.txt` | Generated. The site root while the permission is pending; every paper page once it is granted. |
 | `dist/` | A mirror of the deployable subset, for hosting somewhere other than the repository root. |
 | `dist-android/` | The same deployable subset without `docs/`, and the source of the app's web assets. The Android build packages this, so the maintainer papers stay out of the APK and the app bundle. |
+| `privacy.html` | The privacy policy. Google Play requires one for the app, live and public, so it is published at the site root, listed in the sitemap and linked from the app. |
+| `assets/fonts/` | The bundled Inter and Outfit typefaces. They are served from the app, not from fonts.googleapis.com, so the app makes no request to a font host. |
 
 Run `node build.js` after any change to `questions.js`, `index.html`, `styles.css`, `app.js` or the assets. It rewrites the published bank, `sitemap.xml`, `robots.txt` and `dist/` – and `papers/` once a written permission is on file – and fails if `index.html` has drifted from the canonical origin it expects.
 
@@ -219,13 +221,40 @@ The API key is kept in the current tab's memory and is not saved to browser stor
 
 **Never commit an API key.** There is no key in this repository, in its history, or in the public JavaScript: the tutor takes the key from the person using the app and holds it in memory only. If you add a key anywhere, put it in an untracked local file, check it with `git status` before committing, and rotate it if it was ever pushed.
 
+## Privacy
+
+The app has no server and no account. Your study progress, statistics, recorded questions and
+settings stay in your device's own browser storage; there is no copy on any server to sync or
+delete. Clearing the app's data, clearing site data in your browser, or uninstalling the Android
+app removes all of it.
+
+Two things leave your device, and only one of them is under your control:
+
+- **The optional AI tutor.** If you connect a provider in **AI Settings** — OpenAI or Anthropic by
+  default, or any OpenAI-compatible endpoint such as a local Ollama model — your prompt and the
+  API key you type are sent from your device to that provider, and the provider applies its own
+  privacy policy and retention terms. The key itself is held in the tab's memory only and is never
+  written to storage. Without connecting a provider, nothing is sent anywhere.
+- **The typefaces.** They used to be fetched from Google Fonts at runtime, which sent a visitor's
+  IP address and user agent to Google every time the app opened. They are now bundled in
+  `assets/fonts/`, so the app asks no font host for anything and the policy does not have to name
+  one. The web version is still hosted on GitHub Pages, which receives ordinary web server logs.
+
+The full policy is at
+[`privacy.html`](privacy.html), published at
+<https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/privacy.html> and linked from the
+app footer and the AI Settings panel. It names the developer shown in the listing (**KeyRuleBell**),
+gives a contact address, and describes exactly the above, so the Play Console Data safety form can
+be answered the same way: the app itself collects nothing, and the only data transfer is one the
+user starts themselves, with their own provider and their own key.
+
 ## Android app
 
 The app ships as a signed release APK:
 
 | File | Size | SHA-256 |
 | --- | ---: | --- |
-| [`release/grade12-entrance-exam-1.0-release.apk`](release/grade12-entrance-exam-1.0-release.apk) | 12.90 MB | `07ca76b5643e4b4e452a6504bc9b752ec4b7471d3b7c82cf465168d04bab52a6` |
+| [`release/grade12-entrance-exam-1.0-release.apk`](release/grade12-entrance-exam-1.0-release.apk) | 12.98 MB | `30f4d853bbc7ace8994f1e87f76ac8c075a15809ad21ef9c54b1d5c77c633ac9` |
 
 It is signed with the release certificate rather than the debug one, so it installs on a phone and
 can be updated in place. Check the file before you install it:
@@ -258,7 +287,7 @@ that runs against the built app itself:
 
 | Command | What it checks |
 | --- | --- |
-| `npm test` | The question bank, the tutor, the service worker, the generated paper pages and the exam flows. |
+| `npm test` | The question bank, the tutor, the service worker, the generated paper pages, the exam flows and the privacy policy. |
 | `npm run test:browser` | The app in a real browser: blocked storage, the mobile layout, keyboard control, the offline start and a live worker update. |
 | `npm run test:android` | The debug APK: packaging, archive integrity, and that the bundled web assets match `dist-android/` exactly, without the docs folder. |
 | `npm run test:android:bundle` | The release bundle (`.aab`): its contents, the web assets it carries (and the absence of the docs folder), its signature files, and that the upload key is never tracked in the repository. |

@@ -4,7 +4,7 @@
   "private": true,
   "description": "Android packaging for the Ethiopian Grade 12 University Entrance Exam PWA",
   "scripts": {
-    "test": "node --test tests/questions.test.cjs tests/tutor.test.cjs tests/service-worker.test.cjs tests/papers.test.cjs tests/exam-flows.test.cjs",
+    "test": "node --test tests/questions.test.cjs tests/tutor.test.cjs tests/service-worker.test.cjs tests/papers.test.cjs tests/exam-flows.test.cjs tests/privacy-policy.test.cjs",
     "test:browser": "node --test tests/browser-smoke.test.cjs",
     "test:android": "node --test tests/android-packaging.test.cjs",
     "test:android:bundle": "node --test tests/android-bundle.test.cjs",

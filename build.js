@@ -708,13 +708,16 @@ ${list.map(g => `    <li><a href="${g.slug}/">${esc(SUBJECT_LABELS[subject] || s
 function sitemapXml() {
   // While the sourced questions are withheld, the paper pages carry no
   // content and leave the sitemap entirely.
-  const entries = sourcePermission.granted
-    ? [
-      { loc: `${SITE_BASE}/`, priority: '1.0' },
-      { loc: `${SITE_BASE}/papers/`, priority: '0.9' },
-      ...groups.map(g => ({ loc: `${SITE_BASE}/papers/${g.slug}/`, priority: '0.8' }))
-    ]
-    : [{ loc: `${SITE_BASE}/`, priority: '1.0' }];
+  const entries = [
+    { loc: `${SITE_BASE}/`, priority: '1.0' },
+    { loc: `${SITE_BASE}/privacy.html`, priority: '0.5' },
+    ...(sourcePermission.granted
+      ? [
+        { loc: `${SITE_BASE}/papers/`, priority: '0.9' },
+        ...groups.map(g => ({ loc: `${SITE_BASE}/papers/${g.slug}/`, priority: '0.8' }))
+      ]
+      : [])
+  ];
   // Deliberately no <lastmod>. These pages are generated from the bank, so the
   // only date a build could stamp is the build date, which would change the
   // sitemap on a schedule regardless of whether any content changed. Search
@@ -757,7 +760,7 @@ function generateStaticPages() {
 }
 
 // ------------------------------------------------------------------- mirror
-const MIRRORED_FILES = ['styles.css', 'app.js', 'questions.js', 'tutor.js', 'service-worker.js', 'manifest.json', 'icon.svg', 'indexnow.txt', '404.html'];
+const MIRRORED_FILES = ['styles.css', 'app.js', 'questions.js', 'tutor.js', 'service-worker.js', 'manifest.json', 'icon.svg', 'indexnow.txt', '404.html', 'privacy.html'];
 const MIRRORED_DIRS = ['assets', 'docs'];
 
 function mirror(source, target, label) {

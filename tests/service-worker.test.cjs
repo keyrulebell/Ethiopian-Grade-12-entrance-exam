@@ -345,8 +345,10 @@ test('fetch ignores non-GET and unrelated cross-origin requests', async () => {
   const foreign = await env.dispatchFetch(request('https://other.example.net/data.json'));
   assert.equal(foreign.responded, false);
 
-  const externalGet = await env.dispatchFetch(request('https://fonts.googleapis.com/css2?family=Inter'));
-  assert.equal(externalGet.responded, true);
+  // A font host is not intercepted: the fonts ship inside the app, so the
+  // service worker has nothing to do with them.
+  const fontGet = await env.dispatchFetch(request('https://fonts.googleapis.com/css2?family=Inter'));
+  assert.equal(fontGet.responded, false);
 });
 
 test('the app files are served from the network first so nobody is left on an old shell', async () => {
@@ -467,35 +469,22 @@ test('same-origin offline fallback applies only to navigation requests with a ca
   assert.equal(failedNavigation.response.status, 0);
 });
 
-test('font requests are served from cache and opaque/200 responses are cached in the shell cache', async () => {
-  const fontUrl = 'https://fonts.gstatic.com/s/inter/v13/font.woff2';
+test('fonts are served from the app itself, never from a font host', async () => {
+  // The typefaces are bundled under assets/fonts and precached with the app
+  // shell, so the app never asks a font host for anything.
+  const shellAssets = /const SHELL_ASSETS = \[([\s\S]*?)\];/.exec(swSource);
+  assert.ok(shellAssets, 'service-worker.js must declare SHELL_ASSETS');
+  for (const font of ['./assets/fonts/fonts.css', './assets/fonts/inter-latin.woff2', './assets/fonts/outfit-latin.woff2']) {
+    assert.ok(shellAssets[1].includes(font), 'the shell cache must precache ' + font);
+    assert.ok(fs.existsSync(path.join(root, font.replace(/^\.\//, ''))), 'the bundled font must exist: ' + font);
+  }
+
   const env = createServiceWorkerEnv({
     fetch: async (input) => makeResponse('font-net:' + (input.url || input))
   });
-
-  const req = request(fontUrl);
-  const first = await env.dispatchFetch(req);
-  assert.equal(first.responded, true);
-  assert.equal(first.response.label, 'font-net:' + fontUrl);
-  assert.equal(env.cachedLabel(SHELL_CACHE, fontUrl), 'font-net:' + fontUrl);
-  assert.equal(env.fetchCalls.length, 1);
-
-  const second = await env.dispatchFetch(req);
-  assert.equal(second.response.label, first.response.label);
-  assert.equal(env.fetchCalls.length, 1, 'a cached font must be served offline');
-
-  // Opaque responses (status 0, no-cors) are still valid for the font cache.
-  const opaqueUrl = 'https://fonts.gstatic.com/s/inter/v13/opaque.woff2';
-  env.setFetch(async () => makeResponse('font-opaque', { ok: false, status: 0, type: 'opaque' }));
-  const opaqueReq = request(opaqueUrl);
-  const opaque = await env.dispatchFetch(opaqueReq);
-  assert.equal(opaque.response.label, 'font-opaque');
-  assert.equal(env.cachedLabel(SHELL_CACHE, opaqueUrl), 'font-opaque');
-
-  // A broken font response must not poison the cache.
-  const brokenUrl = 'https://fonts.googleapis.com/css?family=Broken';
-  env.setFetch(async () => makeResponse('font-broken', { ok: false, status: 500 }));
-  const broken = await env.dispatchFetch(request(brokenUrl));
-  assert.equal(broken.response.label, 'font-broken');
-  assert.equal(env.cachedLabel(SHELL_CACHE, brokenUrl), undefined);
+  for (const url of ['https://fonts.googleapis.com/css2?family=Inter', 'https://fonts.gstatic.com/s/inter/v13/font.woff2']) {
+    const response = await env.dispatchFetch(request(url));
+    assert.equal(response.responded, false, 'a font host request must not be intercepted');
+  }
+  assert.equal(env.fetchCalls.length, 0, 'no request may be made to a font host');
 });
