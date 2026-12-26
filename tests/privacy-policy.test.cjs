@@ -91,6 +91,37 @@ test('the app links to the policy, and the policy is published and shipped', () 
   }
 });
 
+test('the Data safety answers hold: no accounts, no server, no SDKs, no Firebase', () => {
+  // The Play Data safety form is answered as "no data collected or shared".
+  // These checks are the evidence behind that answer, and they fail if the
+  // app ever grows a server, an account system or a tracking SDK.
+  assert.ok(!fs.existsSync(path.join(root, 'android', 'app', 'google-services.json')),
+    'google-services.json must stay absent, so the google-services plugin is not applied');
+
+  const gradle = fs.readFileSync(path.join(root, 'android', 'app', 'build.gradle'), 'utf8');
+  for (const sdk of [/firebase/i, /play-services/i, /app-measurement/i, /admob/i]) {
+    assert.doesNotMatch(gradle, sdk, 'the app must not depend on ' + sdk.source);
+  }
+
+  const manifest = fs.readFileSync(
+    path.join(root, 'android', 'app', 'src', 'main', 'AndroidManifest.xml'), 'utf8');
+  const permissions = [...manifest.matchAll(/android\.permission\.([A-Z_]+)/g)].map(m => m[1]);
+  const unexpected = permissions.filter(name =>
+    !/^(INTERNET|WRITE_EXTERNAL_STORAGE|READ_EXTERNAL_STORAGE)$/.test(name));
+  assert.deepEqual(unexpected, [],
+    'the app must not request unexpected permissions: ' + unexpected.join(', '));
+
+  const policy = fs.readFileSync(policyPath, 'utf8');
+  assert.match(policy, /no account/i, 'the policy must say the app has no accounts');
+  assert.match(policy, /no server-side copy/i, 'the policy must say there is no server-side copy');
+
+  const playDoc = fs.readFileSync(path.join(root, 'docs', 'play-app-signing.md'), 'utf8');
+  assert.match(playDoc, /no data collected, no data shared/i,
+    'the Play doc must record the Data safety answers');
+  assert.match(playDoc, /google-services\.json/,
+    'the Play doc must record why Firebase is not used');
+});
+
 test('no page asks a font host for the typefaces', () => {
   for (const file of [indexPath, notFoundPath]) {
     const html = fs.readFileSync(file, 'utf8');

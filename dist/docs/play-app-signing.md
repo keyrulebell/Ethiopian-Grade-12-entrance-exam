@@ -100,6 +100,36 @@ Play adopts your existing certificate as the upload key instead of replacing it.
 The sideloaded APK signed with the same key is unaffected by enrolment. It is not what Play
 installs, and it does not need to be.
 
+## The Play Data safety form
+
+The form is answered as **no data collected, no data shared**, and the reasons sit in the
+repository rather than in a promise:
+
+| What the form asks | The answer | Why |
+| --- | --- | --- |
+| Does your app collect or share any of the required user data types? | **No.** | The app has no server, no account and no sign-in. Everything it records stays in the device's own storage. |
+| Is all of the user data collected by your app encrypted in transit? | Not applicable: nothing is collected. | There is no traffic to encrypt. |
+| Do you provide a way for users to request that their data is deleted? | Not applicable: the app has no accounts. | There is no account and no server-side copy to delete. "Reset all data" clears the on-device records and uninstalling removes them. |
+| Does your app contain an ad SDK? | **No.** | No advertising or analytics SDK is present. |
+| Does your app use Firebase or Google Play services? | **No.** | `android/app/google-services.json` is absent, so the `com.google.gms.google-services` plugin is skipped, and the app declares no `play-services` dependency. |
+| Does your app access device permissions beyond the internet? | Only the internet, plus a write permission capped at API 28 for the export files. | No location, contacts, camera, microphone, sensors or advertising identifier. |
+
+Two things to keep straight when the form is filled in:
+
+- **"Analytics" in this codebase means the on-device study statistics.** The `analytics()`
+  function in `app.js` computes the student's own accuracy, streaks and topic map from local
+  records. It is not a tracking SDK and it sends nothing anywhere.
+- **The AI tutor is a transfer, but a user-initiated one.** When the user configures a provider
+  and sends a prompt, that prompt and their own API key travel to that provider. The developer
+  never receives them, so they are not data this app collects or shares, and the declaration
+  stays "no data collected or shared". It is described in the privacy policy and in the AI
+  Settings panel anyway, because a user is entitled to know before typing anything. If a
+  reviewer asks about it, point at those two places and at the fact that the provider is the
+  user's own choice.
+
+If the form and the policy ever disagree, the policy is the description of the app, and the
+form gets corrected to match it.
+
 ## If the upload key is lost
 
 Play Console > App integrity > App signing > **Request upload key reset**. Google support
