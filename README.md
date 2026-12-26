@@ -162,6 +162,7 @@ No package installation is needed to use the app locally.
 | `404.html` | The page an unknown path returns. It links back into the app. |
 | `sitemap.xml`, `robots.txt` | Generated. The site root while the permission is pending; every paper page once it is granted. |
 | `dist/` | A mirror of the deployable subset, for hosting somewhere other than the repository root. |
+| `dist-android/` | The same deployable subset without `docs/`, and the source of the app's web assets. The Android build packages this, so the maintainer papers stay out of the APK and the app bundle. |
 
 Run `node build.js` after any change to `questions.js`, `index.html`, `styles.css`, `app.js` or the assets. It rewrites the published bank, `sitemap.xml`, `robots.txt` and `dist/` – and `papers/` once a written permission is on file – and fails if `index.html` has drifted from the canonical origin it expects.
 
@@ -224,7 +225,7 @@ The app ships as a signed release APK:
 
 | File | Size | SHA-256 |
 | --- | ---: | --- |
-| [`release/grade12-entrance-exam-1.0-release.apk`](release/grade12-entrance-exam-1.0-release.apk) | 12.95 MB | `1e42ea11788e867d634cc4199765c07f07e541d94d860405d15193aff506747a` |
+| [`release/grade12-entrance-exam-1.0-release.apk`](release/grade12-entrance-exam-1.0-release.apk) | 12.90 MB | `07ca76b5643e4b4e452a6504bc9b752ec4b7471d3b7c82cf465168d04bab52a6` |
 
 It is signed with the release certificate rather than the debug one, so it installs on a phone and
 can be updated in place. Check the file before you install it:
@@ -238,6 +239,18 @@ certificate fingerprint. Rebuild the file with `npm run android:apk:release`; th
 lives outside this repository and is described in
 [`android/keystore.properties.example`](android/keystore.properties.example).
 
+The app carries the same question set the website publishes, and none of the maintainer
+papers. The Android build packages `dist-android/`, which is the website mirror without `docs/`:
+the source-permission record, the permission request and the question-bank verification stay on the
+website, where they explain where the published questions came from, and stay out of the app that a
+store reviewer would unzip.
+
+Google Play will not take an APK for a new app: it wants an **Android App Bundle** (`.aab`). That
+bundle is built with `npm run android:aab:release`, and the key that signs it becomes the **upload
+key** once [Play App Signing](docs/play-app-signing.md) is enabled - Google then holds the key that
+signs the app on the device. The enrolment steps, the key fingerprints and the keystore backup are
+in [`docs/play-app-signing.md`](docs/play-app-signing.md).
+
 ## Testing and deployment
 
 The project has no build dependencies and nothing to install. What it does have is a test suite
@@ -247,8 +260,10 @@ that runs against the built app itself:
 | --- | --- |
 | `npm test` | The question bank, the tutor, the service worker, the generated paper pages and the exam flows. |
 | `npm run test:browser` | The app in a real browser: blocked storage, the mobile layout, keyboard control, the offline start and a live worker update. |
-| `npm run test:android` | The debug APK: packaging, archive integrity, and that the bundled web assets match `dist/` exactly. |
-| `npm run test:all` | All three in one go. |
+| `npm run test:android` | The debug APK: packaging, archive integrity, and that the bundled web assets match `dist-android/` exactly, without the docs folder. |
+| `npm run test:android:bundle` | The release bundle (`.aab`): its contents, the web assets it carries (and the absence of the docs folder), its signature files, and that the upload key is never tracked in the repository. |
+| `npm run android:aab:release` | The signed release bundle (`.aab`) that Play takes: Gradle `bundleRelease`, then a check that it carries the release certificate and not the debug one. |
+| `npm run test:all` | All of them in one go. |
 
 | Check | How |
 | --- | --- |
@@ -287,7 +302,29 @@ variables `GRADE12_KEYSTORE`, `GRADE12_KEY_ALIAS`, `GRADE12_STORE_PASSWORD` and
 configured, so a debug-signed release cannot be shipped by accident.
 
 > **Back the keystore up.** If the release key is lost, the app can never be updated on Google Play:
-> a new key means a new application listing. Keep a copy somewhere safe and never commit it.
+> a new key means a new application listing. Keep a copy somewhere safe and never commit it. The
+> current backup sits in `%USERPROFILE%\android-release-keys\backups\`, with SHA-256 sums and a
+> restore note. Keep one copy off this machine as well: a backup on the same disk does not survive
+> a lost laptop.
+
+### Google Play: bundles and Play App Signing
+
+Play requires a new app to ship as an **Android App Bundle** (`.aab`), not an APK:
+
+```sh
+npm run android:aab:release
+```
+
+That runs Gradle `bundleRelease` and then checks the signer: the bundle has to carry the release
+certificate, never the debug one. It uses the same keystore as the APK build.
+
+With **Play App Signing** enabled, Google generates and holds the *app-signing key* that signs the
+app on the device, and the keystore above becomes the *upload key*, which only authorises uploads.
+The enrolment steps, the key fingerprints, the upload-key reset path and the backup routine are in
+[`docs/play-app-signing.md`](docs/play-app-signing.md).
+
+The APK path stays for sideloading: it installs on a phone and updates in place, but it is not what
+Play accepts.
 
 The web assets inside the APK come from `dist/`, so the app ships exactly what the source-permission
 record allows — while the temari.et material is withheld, the APK carries the original practice

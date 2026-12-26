@@ -12,6 +12,10 @@ android/keystore.properties
 android/*.keystore
 android/*.jks
 
+# Android build variant of dist/: the app is packaged from it, so it is
+# generated locally rather than committed.
+dist-android/
+
 # Android/Gradle machine-local and generated build files
 android/.gradle/
 android/local.properties

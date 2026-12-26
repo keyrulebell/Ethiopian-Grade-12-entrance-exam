@@ -44,6 +44,7 @@ const publishedAnswersPath = path.join(root, 'docs', 'answer-verification.csv');
 const indexPath = path.join(root, 'index.html');
 const swPath = path.join(root, 'service-worker.js');
 const distDir = path.join(root, 'dist');
+const androidDistDir = path.join(root, 'dist-android');
 const papersDir = path.join(root, 'papers');
 
 const SUBJECT_LABELS = {
@@ -824,6 +825,56 @@ function syncDist() {
   mirrorDirectory(path.join(root, 'papers'), path.join(distDir, 'papers'));
 }
 
+// ------------------------------------------------------- Android app variant
+// The Android build gets its own copy of the deployable subset, without the
+// docs/ folder.
+//
+// The docs/ folder holds the maintainer papers: the source-permission record
+// (which names temari.et and states that no written permission is on file),
+// the permission request, the question-bank verification and the teacher
+// check. They belong on the website, where they explain where the published
+// questions came from. They do not belong inside a shipped app: a store
+// reviewer who unzips the bundle would read source-permission.json as a
+// copyright claim the app does not need to raise.
+//
+// The copy is taken from dist/, so it can never drift from the published
+// assets beyond the docs it leaves out.
+const ANDROID_EXCLUDED_DIRS = ['docs'];
+
+function copyTree(srcDir, destDir, excludedDirs, prefix) {
+  const rel = prefix ? prefix + '/' : '';
+  let files = 0;
+  const skipped = [];
+  for (const entry of fs.readdirSync(srcDir, { withFileTypes: true })) {
+    const s = path.join(srcDir, entry.name);
+    const d = path.join(destDir, entry.name);
+    if (entry.isDirectory()) {
+      if (excludedDirs.has(entry.name)) {
+        skipped.push(rel + entry.name + '/');
+        continue;
+      }
+      fs.mkdirSync(d, { recursive: true });
+      const sub = copyTree(s, d, excludedDirs, rel + entry.name);
+      files += sub.files;
+      skipped.push(...sub.skipped);
+    } else {
+      fs.mkdirSync(path.dirname(d), { recursive: true });
+      fs.copyFileSync(s, d);
+      files += 1;
+    }
+  }
+  return { files, skipped };
+}
+
+function syncAndroidDist() {
+  fs.rmSync(androidDistDir, { recursive: true, force: true });
+  fs.mkdirSync(androidDistDir, { recursive: true });
+  const copied = copyTree(distDir, androidDistDir, new Set(ANDROID_EXCLUDED_DIRS), '');
+  const leftOut = copied.skipped.length ? copied.skipped.join(', ') : 'nothing';
+  console.log('dist-android/: ' + copied.files + ' files, left out: ' + leftOut);
+  return copied;
+}
+
 // ------------------------------------------------- service worker versioning
 // The service worker is cache-first, so each cache has to change whenever the
 // content it holds changes. It keeps two caches with separate hashes:
@@ -1014,6 +1065,7 @@ function main() {
   generateStaticPages();
   const cacheNames = syncServiceWorkerCacheNames();
   syncDist();
+  syncAndroidDist();
 
   console.log(`\nsource permission: ${sourcePermission.status} \u2014 ${sourcePermission.granted
     ? 'the temari.et questions are published'

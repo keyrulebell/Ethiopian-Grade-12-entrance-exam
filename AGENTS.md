@@ -32,3 +32,7 @@ file**, so none of that material is distributed.
 - To publish the sourced questions: record the written permission in `docs/source-permission.json`
   (status `granted` plus the evidence), then run `node build.js`. The build refuses to publish
   them if the status claims a permission with no evidence behind it.
+- The Android app is packaged from `dist-android/`, the website mirror without `docs/`. Keep the
+  maintainer papers out of the app and out of the app bundle: `docs/source-permission.json`
+  inside a shipped app reads to a store reviewer as a copyright claim the app does not need to
+  raise.

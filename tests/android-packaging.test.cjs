@@ -20,6 +20,7 @@ const { spawnSync } = require('child_process');
 
 const root = path.resolve(__dirname, '..');
 const distDir = path.join(root, 'dist');
+const androidDistDir = path.join(root, 'dist-android');
 const publicDir = path.join(root, 'android', 'app', 'src', 'main', 'assets', 'public');
 const apkPath = path.join(root, 'android', 'app', 'build', 'outputs', 'apk', 'debug', 'app-debug.apk');
 const capacitorConfigPath = path.join(root, 'capacitor.config.json');
@@ -165,7 +166,7 @@ test('Android debug APK packaging build, archive integrity, and synced web asset
   const gradleSource = fs.readFileSync(gradlePath, 'utf8');
   const gradleAppId = /applicationId\s+["']([^"']+)["']/.exec(gradleSource);
   assert.ok(gradleAppId, 'android/app/build.gradle must declare applicationId');
-  assert.equal(capConfig.webDir, 'dist', 'Capacitor webDir must point at dist/');
+  assert.equal(capConfig.webDir, 'dist-android', 'Capacitor webDir must point at the Android variant dist-android/');
   assert.equal(capConfig.appId, gradleAppId[1], 'Capacitor appId must match Gradle applicationId');
   assert.equal(capConfig.appId, 'com.keyrulebell.grade12exam');
   assert.ok(fs.existsSync(androidCapConfigPath), 'synced capacitor.config.json must exist in Android assets');
@@ -176,10 +177,11 @@ test('Android debug APK packaging build, archive integrity, and synced web asset
 
   // ---------- Synced assets mirror dist/ exactly ----------
   assert.ok(fs.existsSync(distDir), 'dist/ must exist; run npm run build:web first');
+  assert.ok(fs.existsSync(androidDistDir), 'dist-android/ must exist; run npm run build:web first');
   assert.ok(fs.existsSync(publicDir), 'Android public assets directory must exist');
-  const distFiles = walkFiles(distDir);
+  const distFiles = walkFiles(androidDistDir);
   const publicFiles = walkFiles(publicDir);
-  // The deployable set is the app shell, its assets and the docs. The
+  // The app carries the deployable set without the maintainer docs. The
   // past-paper pages are not published while no written permission is on file.
   assert.ok(distFiles.length > 20, `dist/ should contain the deployable app, found ${distFiles.length} files`);
   assert.ok(distFiles.includes('index.html'), 'dist/ must include index.html');
@@ -196,6 +198,14 @@ test('Android debug APK packaging build, archive integrity, and synced web asset
     assert.ok(publicFiles.includes(requiredExtra),
       `Capacitor bridge file missing from Android public assets: ${requiredExtra}`);
   }
+
+  // The app carries no maintainer docs. The source-permission record and the
+  // other papers explain the provenance of the published questions, and they
+  // belong on the website, not inside a shipped app.
+  const docsInApp = publicFiles.filter(file => file.startsWith('docs/'));
+  assert.deepEqual(docsInApp, [], 'the Android assets must not carry the docs/ folder');
+  assert.ok(fs.existsSync(path.join(distDir, 'docs', 'source-permission.json')),
+    'the website mirror must still carry docs/source-permission.json');
 
   for (const rel of distFiles) {
     const distFile = path.join(distDir, rel);
@@ -259,7 +269,7 @@ test('Android debug APK packaging build, archive integrity, and synced web asset
   assert.ok(apkConfig, 'APK must bundle assets/capacitor.config.json');
   const apkConfigJson = JSON.parse(apkConfig.data.toString('utf8'));
   assert.equal(apkConfigJson.appId, capConfig.appId);
-  assert.equal(apkConfigJson.webDir, 'dist');
+  assert.equal(apkConfigJson.webDir, 'dist-android');
 
   // Every synced public asset (all dist files plus the Capacitor stubs) must be
   // packed into the APK byte-for-byte, with no stale web files left behind.
@@ -271,6 +281,8 @@ test('Android debug APK packaging build, archive integrity, and synced web asset
   const apkPublicNames = [...apkPublicEntries.keys()].sort();
   assert.deepEqual(apkPublicNames, publicFiles,
     'APK assets/public must match the synced Android public directory exactly');
+  const docsInApk = apkPublicNames.filter(name => name.startsWith('docs/'));
+  assert.deepEqual(docsInApk, [], 'the APK must not carry the docs/ folder');
 
   for (const rel of distFiles) {
     const entry = apkPublicEntries.get(rel);
