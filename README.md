@@ -165,6 +165,7 @@ No package installation is needed to use the app locally.
 | `dist-android/` | The same deployable subset without `docs/`, and the source of the app's web assets. The Android build packages this, so the maintainer papers stay out of the APK and the app bundle. |
 | `privacy.html` | The privacy policy. Google Play requires one for the app, live and public, so it is published at the site root, listed in the sitemap and linked from the app. |
 | `docs/play-listing.md` | The Play store listing: app name, short and full descriptions, category, content rating, target audience, app access and the data safety answers. |
+| `docs/play-launch.md` | The order of the Google Play account gates - identity and device verification, the 12-tester closed test, the production application and package-name registration - and who each step needs. |
 | `play/` | The Play store graphics: the 1024x500 feature graphic and the 16:9 phone screenshots, captured from the shipped build. |
 | `assets/fonts/` | The bundled Inter and Outfit typefaces. They are served from the app, not from fonts.googleapis.com, so the app makes no request to a font host. |
 
@@ -356,6 +357,11 @@ The enrolment steps, the key fingerprints, the upload-key reset path and the bac
 
 The APK path stays for sideloading: it installs on a phone and updates in place, but it is not what
 Play accepts.
+
+The account gates that stand between the account and a public listing - identity and device
+verification, the closed test with 12 testers for 14 days, the production application and the
+Android developer verification registration - are written out in
+[`docs/play-launch.md`](docs/play-launch.md).
 
 The store listing itself is written out in [`docs/play-listing.md`](docs/play-listing.md): the name,
 the short and full descriptions, the category, the content rating, the target audience, the app

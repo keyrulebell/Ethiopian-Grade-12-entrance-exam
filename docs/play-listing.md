@@ -99,6 +99,9 @@ tutor, are in [Play App Signing and the upload key](play-app-signing.md).
 
 ## Before the first upload
 
+The order of the account gates, and what still needs a person, is in
+[Getting the app live on Google Play](play-launch.md).
+
 1. Push the repository: the privacy policy URL only resolves once the site is published,
    and Play checks that it returns a live, public web page.
 2. Raise `versionCode` in `android/app/build.gradle` above the version already on the
