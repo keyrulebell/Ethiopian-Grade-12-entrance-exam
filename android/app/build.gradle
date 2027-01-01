@@ -1,0 +1,137 @@
+apply plugin: 'com.android.application'
+
+def androidxAppCompatVersion = rootProject.ext.androidxAppCompatVersion
+def androidxCoordinatorLayoutVersion = rootProject.ext.androidxCoordinatorLayoutVersion
+def coreSplashScreenVersion = rootProject.ext.coreSplashScreenVersion
+def junitVersion = rootProject.ext.junitVersion
+def androidxJunitVersion = rootProject.ext.androidxJunitVersion
+def androidxEspressoCoreVersion = rootProject.ext.androidxEspressoCoreVersion
+
+// Release signing.
+//
+// The keystore is not in this repository. Point the build at it with
+// android/keystore.properties (git-ignored) or with these environment
+// variables:
+//   GRADE12_KEYSTORE         path to the release keystore
+//   GRADE12_KEY_ALIAS       key alias inside the keystore
+//   GRADE12_STORE_PASSWORD   keystore password
+//   GRADE12_KEY_PASSWORD     key password
+//
+// With no keystore configured the release build fails on purpose, so an APK
+// signed with the debug certificate can never be shipped by accident.
+def releaseKeystore = { ->
+    def props = new Properties()
+    def propsFile = rootProject.file('keystore.properties')
+    if (propsFile.exists()) {
+        // Properties files written on Windows often carry a UTF-8 byte-order
+        // mark. Properties.load would fold that mark into the first key name
+        // and the keystore path would silently read as missing, so strip it
+        // before loading and read the rest as UTF-8.
+        def bytes = propsFile.bytes
+        if (bytes.length > 3 && bytes[0] == 0xEF && bytes[1] == 0xBB && bytes[2] == 0xBF) {
+            bytes = bytes[3..-1]
+        }
+        props.load(new InputStreamReader(new ByteArrayInputStream(bytes), 'UTF-8'))
+    }
+    def storeFilePath = props.getProperty('storeFile') ?: System.getenv('GRADE12_KEYSTORE')
+    def keyAlias = props.getProperty('keyAlias') ?: System.getenv('GRADE12_KEY_ALIAS')
+    def storePassword = props.getProperty('storePassword') ?: System.getenv('GRADE12_STORE_PASSWORD')
+    def keyPassword = props.getProperty('keyPassword') ?: System.getenv('GRADE12_KEY_PASSWORD')
+    if (!storeFilePath || !keyAlias || !storePassword || !keyPassword) {
+        return null
+    }
+    def store = new File(storeFilePath)
+    if (!store.isFile()) {
+        throw new GradleException("Release keystore not found: " + store.absolutePath)
+    }
+    return [
+        storeFile    : store,
+        storePassword: storePassword,
+        keyAlias     : keyAlias,
+        keyPassword  : keyPassword
+    ]
+}
+
+android {
+    namespace = "com.keyrulebell.grade12exam"
+    compileSdk = rootProject.ext.compileSdkVersion
+    // The Galaxy Store copy of the app installs under its own package name.
+    //
+    // Samsung recommends a distinct package name per store, so a Galaxy Store
+    // install and a Google Play install can live on the same phone without one
+    // overwriting the other. The suffix arrives as a Gradle property:
+    //
+    //   ./gradlew bundleRelease -PappIdSuffix=.samsung
+    //
+    // Without the property the build is the Google Play package, unchanged.
+    // The quoted base name stays on its own so the Capacitor CLI, which
+    // rewrites the applicationId line from capacitor.config.json, still finds
+    // it and rewrites it to the same value.
+    def appIdSuffix = (project.findProperty('appIdSuffix') ?: '').toString()
+
+    defaultConfig {
+        applicationId "com.keyrulebell.grade12exam" + appIdSuffix
+        minSdkVersion rootProject.ext.minSdkVersion
+        versionCode 1
+        versionName "1.0"
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        aaptOptions {
+             // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
+             // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
+            // docs/ is excluded as well. The maintainer docs (the source-permission
+            // record, the permission request, the bank verification) belong on the
+            // website, not inside a shipped app. The web assets are copied from
+            // dist-android/, the website mirror without docs/, so this is a second
+            // line of defence rather than the only one.
+            ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~:!docs/**'
+        }
+    }
+    signingConfigs {
+        release {
+            def cfg = releaseKeystore()
+            if (cfg != null) {
+                storeFile cfg.storeFile
+                storePassword cfg.storePassword
+                keyAlias cfg.keyAlias
+                keyPassword cfg.keyPassword
+            }
+        }
+    }
+    buildTypes {
+        release {
+            def cfg = releaseKeystore()
+            if (cfg == null) {
+                throw new GradleException(
+                    'No release keystore configured. Create android/keystore.properties (see ' +
+                    'android/keystore.properties.example) or set GRADE12_KEYSTORE, GRADE12_KEY_ALIAS, ' +
+                    'GRADE12_STORE_PASSWORD and GRADE12_KEY_PASSWORD. The release build refuses to ' +
+                    'fall back to the debug certificate.')
+            }
+            signingConfig signingConfigs.release
+            minifyEnabled true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+        }
+    }
+}
+
+dependencies {
+    implementation fileTree(include: ['*.jar'], dir: 'libs')
+    implementation "androidx.appcompat:appcompat:$androidxAppCompatVersion"
+    implementation "androidx.coordinatorlayout:coordinatorlayout:$androidxCoordinatorLayoutVersion"
+    implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
+    implementation project(':capacitor-android')
+    testImplementation "junit:junit:$junitVersion"
+    androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
+    androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
+}
+
+apply from: 'capacitor.build.gradle'
+
+try {
+    def servicesJSON = file('google-services.json')
+    if (servicesJSON.text) {
+        apply plugin: 'com.google.gms.google-services'
+    }
+} catch(Exception e) {
+    logger.info("google-services.json not found, google-services plugin not applied. Push Notifications won't work")
+}

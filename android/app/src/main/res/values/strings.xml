@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Grade 12 Entrance Exam</string>
+    <string name="title_activity_main">Grade 12 Entrance Exam</string>
+    <string name="package_name">com.keyrulebell.grade12exam</string>
+    <string name="custom_url_scheme">com.keyrulebell.grade12exam</string>
+</resources>

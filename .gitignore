@@ -1,0 +1,27 @@
+# Local backups and editor-specific files
+*.bak
+*.simulator-bak
+.agents/
+.idea/
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Release signing material: never commit a keystore or its passwords
+android/keystore.properties
+android/*.keystore
+android/*.jks
+
+# Android build variant of dist/: the app is packaged from it, so it is
+# generated locally rather than committed.
+dist-android/
+
+# Raw phone captures; the composed store graphics in play/ are committed.
+play/raw/
+
+# Android/Gradle machine-local and generated build files
+android/.gradle/
+android/local.properties
+android/build/
+android/app/build/
+android/capacitor-cordova-android-plugins/build/

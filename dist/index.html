@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>Ethiopian Grade 12 University Entrance Exam &mdash; Practice Test</title>
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png">
+  <link rel="manifest" href="manifest.json">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Grade 12 Exam">
+  <meta name="theme-color" content="#1E1B4B">
+  <meta name="author" content="KeyRuleBell">
+  <meta name="description"
+    content="Free Ethiopian Grade 12 university entrance exam (EUEE) practice in your browser: entrance-exam questions with answers and worked explanations across 10 subjects, with mock exams, a progress dashboard and offline support. No sign-up.">
+  <meta name="keywords"
+    content="Ethiopia, Ethiopian, Grade 12, entrance exam, university entrance exam, EUEE, matric exam, exam preparation, entrance exam questions with answers, education, practice test, mock exam">
+  <link rel="canonical" href="https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Ethiopian Grade 12 Entrance Exam">
+  <meta property="og:title" content="Ethiopian Grade 12 Entrance Exam Practice">
+  <meta property="og:description"
+    content="Free Ethiopian Grade 12 university entrance exam (EUEE) practice in your browser: entrance-exam questions with answers and worked explanations across 10 subjects, with mock exams, a progress dashboard and offline support. No sign-up.">
+  <meta property="og:url" content="https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/">
+  <meta property="og:image"
+    content="https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/assets/grade-12-entrance-exam-banner.png">
+  <meta property="og:locale" content="en_ET">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Ethiopian Grade 12 Entrance Exam Practice">
+  <meta name="twitter:description"
+    content="Free Ethiopian Grade 12 university entrance exam (EUEE) practice in your browser: entrance-exam questions with answers and worked explanations across 10 subjects, with mock exams, a progress dashboard and offline support. No sign-up.">
+  <meta name="twitter:image"
+    content="https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/assets/grade-12-entrance-exam-banner.png">
+  <meta name="indexnow" content="9201f66a9159b16005fbea633a5d825a">
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem('ee_ui_theme');
+        var dark = saved === 'dark' || (!saved && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches);
+        if (dark) document.documentElement.classList.add('dark');
+      } catch (e) { }
+    })();
+  </script>
+  <script
+    type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Ethiopian Grade 12 Entrance Exam Practice","alternateName":"Ethiopian Grade 12 University Entrance Exam (EUEE) practice simulator","url":"https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/","description":"Free Ethiopian Grade 12 university entrance exam (EUEE) practice in your browser: entrance-exam questions with answers and worked explanations across 10 subjects, with mock exams, a progress dashboard and offline support. No sign-up.","applicationCategory":"EducationalApplication","applicationSubCategory":"Exam preparation","operatingSystem":"Any (web browser)","browserRequirements":"Requires JavaScript","inLanguage":"en","isAccessibleForFree":true,"downloadUrl":"https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/","license":"https://github.com/keyrulebell/Ethiopian-Grade-12-entrance-exam/blob/main/LICENSE","author":{"@type":"Brand","name":"KeyRuleBell","url":"https://github.com/keyrulebell","description":"Independent brand, not a registered company"},"publisher":{"@type":"Brand","name":"KeyRuleBell","url":"https://github.com/keyrulebell","description":"Independent brand, not a registered company"},"offers":{"@type":"Offer","price":"0","priceCurrency":"ETB"},"educationalLevel":"Grade 12","about":{"@type":"Thing","name":"Ethiopian Grade 12 University Entrance Exam (EUEE / matric)"},"featureList":["Worked explanation for every question","Practice, mock exam, revision and adaptive modes","Progress dashboard with accuracy, streaks, XP and topic map","Works offline, no account needed"],"teaches":["Biology","Chemistry","Civics and Ethical Education","Economics","English Language","Geography","History","Mathematics","Physics","Scholastic Aptitude Test"]}</script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+
+  <div id="startupSplash" class="startup-splash" role="status" aria-live="polite" aria-label="Loading Ethiopian Grade 12 Entrance Exam Practice">
+    <div class="startup-splash__content">
+      <img class="startup-splash__logo" src="assets/hidden-sa-monogram.png" alt="" width="703" height="624" fetchpriority="high">
+      <p class="startup-splash__title">Ethiopian Grade 12</p>
+      <p class="startup-splash__subtitle">Entrance Exam Practice</p>
+      <span class="startup-splash__loader" aria-hidden="true"></span>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var splash = document.getElementById('startupSplash');
+      if (!splash) return;
+      var startedAt = Date.now();
+      var finished = false;
+      var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var minimumTime = reducedMotion ? 350 : 2200;
+      function closeSplash() {
+        if (finished) return;
+        finished = true;
+        window.clearTimeout(failsafe);
+        var remaining = Math.max(0, minimumTime - (Date.now() - startedAt));
+        window.setTimeout(function () {
+          splash.classList.add('is-leaving');
+          window.setTimeout(function () { splash.remove(); }, 500);
+        }, remaining);
+      }
+      window.finishStartupSplash = closeSplash;
+      var failsafe = window.setTimeout(function () {
+        if (finished) return;
+        finished = true;
+        splash.classList.add('is-leaving');
+        window.setTimeout(function () { splash.remove(); }, 500);
+      }, 8000);
+    })();
+  </script>
+
+  <header class="header">
+    <div class="header-inner">
+      <a class="header-brand" href="./index.html" onclick="return navigateHomeFromHeader(event)" aria-label="Ethiopian Grade 12 Entrance Exam Practice — Go to home page">
+        <span class="brand-mark" aria-hidden="true">
+          <img src="assets/ic_launcher.png" alt="" width="44" height="44" />
+        </span>
+        <div class="brand-text">
+          <h1>Ethiopian Grade 12 Entrance Exam Practice</h1>
+          <p>EUEE practice with explanations</p>
+        </div>
+      </a>
+      <div class="header-actions">
+        <button type="button" id="bookmarksBtn" aria-label="Bookmarks" onclick="openBookmarksModal()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" /></svg><span class="header-btn-label">Bookmarks</span> <span id="bookmarksCount" class="nav-count-pill" style="display:none;">0</span></button>
+        <button type="button" id="badgesBtn" aria-label="Badges" onclick="openBadgesModal()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="8" r="6" />
+            <path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11" />
+          </svg><span class="header-btn-label">Badges</span></button>
+        <button type="button" id="themesBtn" aria-label="Themes" onclick="openThemesModal()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+            <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+            <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+            <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+            <path
+              d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+          </svg><span class="header-btn-label">Themes</span></button>
+        <button type="button" id="aiSettingsBtn" aria-label="AI Settings" onclick="openAiSettingsModal()"><svg width="15" height="15" viewBox="0 0 24 24" fill="none"
+            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z" />
+            <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9z" />
+          </svg><span class="header-btn-label">AI Settings</span></button>
+        <button type="button" id="themeToggleBtn" onclick="toggleUiTheme()" aria-label="Switch to dark mode"
+          title="Switch to dark mode" aria-pressed="false">
+          <svg class="icon-moon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+          </svg>
+          <svg class="icon-sun" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- HOME SCREEN -->
+    <div id="homeScreen">
+      <section id="landingHero" class="landing-hero" aria-label="Introduction">
+        <div class="hero-copy">
+          <span class="hero-eyebrow">EUEE &middot; Grade 12 &middot; Free forever</span>
+          <h2 class="hero-title">Master your entrance exam, <span class="hero-highlight">one question at a time.</span></h2>
+          <p class="hero-sub">Practise entrance-exam questions with clear, worked explanations across every
+            subject. Track your accuracy, build a study streak and revise smarter &mdash; even offline. No sign-up needed.</p>
+          <div class="hero-cta-row">
+            <button type="button" class="btn btn-primary hero-cta"
+              onclick="document.querySelector('.wizard-shell').scrollIntoView({behavior:'smooth',block:'start'})">Start
+              practising <span aria-hidden="true">&rarr;</span></button>
+            <button type="button" class="btn hero-cta-ghost" onclick="pdQuickStart()">Quick start: Mathematics</button>
+            <a class="btn hero-cta-ghost" data-apk-download href="https://github.com/keyrulebell/Ethiopian-Grade-12-entrance-exam/releases/download/v1.0/grade12-entrance-exam-1.0-release.apk" download hidden>Get the Android app (.apk)</a>
+          </div>
+          <div class="hero-stats" id="heroStats">
+            <div><b data-stat="questions">—</b><span id="heroQuestionsLabel">questions</span></div>
+            <div><b data-stat="subjects">—</b><span>subjects</span></div>
+            <div><b>100%</b><span>offline ready</span></div>
+          </div>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="hero-glow"></div>
+          <div class="hero-card hero-card-streak">&#128293; 7-day streak</div>
+          <div class="hero-card hero-card-main">
+            <div class="hero-card-tag">Mathematics &middot; Practice</div>
+            <div class="hero-card-q">If 2x + 5 = 17, what is the value of x?</div>
+            <div class="hero-opt"><span>A</span> 4</div>
+            <div class="hero-opt correct"><span>B</span> 6</div>
+            <div class="hero-opt"><span>C</span> 8</div>
+          </div>
+          <div class="hero-card hero-card-score">
+            <div class="hero-score-label">Overall accuracy</div>
+            <div class="hero-score-value">82%</div>
+            <div class="hero-score-bar"><i></i></div>
+          </div>
+        </div>
+      </section>
+
+      <div id="resumeBanner">
+        <div class="rb-text" id="resumeText"></div>
+        <div class="rb-actions">
+          <button class="btn btn-primary btn-3d" onclick="resumeExam()">Resume</button>
+          <button class="btn btn-ghost btn-3d" onclick="discardProgress()">Discard</button>
+        </div>
+      </div>
+
+      <div id="dashWelcome"></div>
+
+      <div class="wizard-shell">
+        <div class="step-trail" id="stepTrail"></div>
+
+        <div class="mode-chip-row" id="modeChipRow" title="Exam mode applies to the paper you start"></div>
+        <div class="mode-context" id="modeContext"></div>
+        <div id="revisionNotice" class="notice" style="display:none;">No incorrect questions yet. Complete a set in Practice or Mock mode first.</div>
+
+        <!-- Step 1: Stream -->
+        <div class="wizard-panel active" id="stepStream">
+          <h2 class="wizard-title">Choose your stream</h2>
+          <div class="pick-grid" id="streamPickGrid"></div>
+        </div>
+
+        <!-- Step 2: Subject -->
+        <div class="wizard-panel" id="stepSubject">
+          <button type="button" class="wizard-back" onclick="wizardGo(1)">&larr; Back to streams</button>
+          <div class="breadcrumb-path" id="crumbSubject"></div>
+          <h2 class="wizard-title">Choose a subject</h2>
+          <div class="pick-grid" id="subjectPickGrid"></div>
+        </div>
+
+        <!-- Step 3: Year -->
+        <div class="wizard-panel" id="stepYear">
+          <button type="button" class="wizard-back" onclick="wizardGo(2)">&larr; Back to subjects</button>
+          <div class="breadcrumb-path" id="crumbYear"></div>
+          <h2 class="wizard-title">Choose exam year <span style="font-weight:500;font-size:.82rem;color:var(--text-muted);">(E.C.)</span></h2>
+          <div class="pick-grid" id="yearPickGrid"></div>
+        </div>
+
+        <!-- Step 4: Papers -->
+        <div class="wizard-panel" id="stepPaper">
+          <button type="button" class="wizard-back" onclick="wizardGo(3)">&larr; Back to years</button>
+          <div class="breadcrumb-path" id="crumbPaper"></div>
+          <h2 class="wizard-title">Available papers</h2>
+          <div class="pick-grid" id="paperPickGrid"></div>
+        </div>
+
+        <!-- Revision mode panel -->
+        <div class="wizard-panel" id="stepRevision">
+          <h2 class="wizard-title">Revise your mistakes</h2>
+          <div class="pick-grid" id="revisionPickGrid"></div>
+        </div>
+
+        <!-- Adaptive mode panel -->
+        <div class="wizard-panel" id="stepAdaptive">
+          <h2 class="wizard-title">Choose a subject for adaptive practice</h2>
+          <div class="mode-stream-tabs" id="adaptiveStreamTabs"></div>
+          <div class="pick-grid" id="adaptivePickGrid"></div>
+        </div>
+      </div>
+
+      <div id="dashSetup"></div>
+
+      <div id="dashTop"></div>
+
+      <!-- Hidden legacy grids kept for any residual references -->
+      <div id="streamGrid" style="display:none;"></div>
+      <div id="subjectGrid" style="display:none;"></div>
+    </div>
+
+    <!-- EXAM SCREEN -->
+    <div id="examScreen" style="display:none;">
+      <div class="exam-bar">
+        <div>
+          <div class="subject-title" id="examSubject"></div>
+          <div class="subject-sub" id="examSub"></div>
+          <div class="score-chip" id="examScore">Score: 0 / 0</div>
+        </div>
+        <div class="timer" id="timer">--:--</div>
+      </div>
+      <div class="progress">
+        <div id="progressBar"></div>
+      </div>
+      <div class="q-card">
+        <div class="q-num" id="qNum"></div>
+        <div class="meta-row" id="qMeta"></div>
+        <div class="q-text" id="qText"></div>
+        <div id="options"></div>
+        <div class="feedback" id="feedback" role="status" aria-live="polite" aria-atomic="true"
+          aria-relevant="text"></div>
+        <div class="nav-row">
+          <button class="btn btn-ghost btn-3d" id="prevBtn" onclick="prevQuestion()">&larr; Previous</button>
+          <button class="btn btn-ghost btn-3d" id="flagBtn" onclick="toggleFlag()">&#x2691; Flag</button>
+          <button class="btn btn-ghost btn-3d" id="bookmarkBtn" onclick="toggleBookmarkCurrent()" aria-pressed="false">&#x1F516; Save</button>
+          <button class="btn btn-ghost btn-3d" id="examTutorBtn" onclick="tutorForCurrentQuestion()">Ask tutor</button>
+          <button class="btn btn-ghost btn-3d" onclick="confirmSubmit()">Submit early</button>
+          <button class="btn btn-primary btn-3d" id="nextBtn" onclick="nextQuestion()">Next &rarr;</button>
+        </div>
+        <div class="kbd-hint-bar" aria-hidden="true">Shortcuts: <kbd>1–4</kbd> or <kbd>A–D</kbd> answer &middot; <kbd>&larr;</kbd>/<kbd>&rarr;</kbd> navigate &middot; <kbd>F</kbd> flag &middot; <kbd>S</kbd> save</div>
+      </div>
+      <div class="nav-grid-wrap">
+        <button type="button" class="nav-grid-head nav-grid-toggle" id="navGridToggle" aria-expanded="false"
+          aria-controls="navGridPanel" onclick="toggleNavGrid()">
+          <b>Question navigator</b><span id="navCount"></span>
+          <span class="nav-grid-chevron" aria-hidden="true">▾</span>
+        </button>
+        <div class="nav-grid-panel" id="navGridPanel" hidden>
+          <div class="nav-grid" id="navGrid"></div>
+          <div class="grid-legend">
+            <span><i class="dot current"></i>Current</span>
+            <span><i class="dot answered"></i>Answered</span>
+            <span><i class="dot unanswered"></i>Unanswered</span>
+            <span><i class="dot flagged"></i>Flagged</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS SCREEN -->
+    <div id="resultScreen" style="display:none;">
+      <div class="result-card">
+        <h2 id="resultTitle"></h2>
+        <div class="result-ring" id="resultRing"></div>
+        <div class="result-score" id="resultScore"></div>
+        <div class="result-pct" id="resultPct"></div>
+        <div class="exam-xp result-xp">
+          <div class="exam-xp-summary">
+            <b><span class="exam-xp-count" id="resultXpCount">0</span> XP</b>
+            <span class="exam-xp-level" id="resultXpLevel">Level 1</span>
+            <span class="exam-xp-level" id="resultXpEarned"></span>
+          </div>
+          <div class="pd-xpbar" id="resultXpBar" role="progressbar" aria-label="Progress to next level" aria-valuemin="0"
+            aria-valuemax="100" aria-valuenow="0">
+            <i id="resultXpFill"></i>
+          </div>
+        </div>
+        <div class="score-chip result-level-chip" id="resultLevelInfo" style="display:none; font-weight:700;"></div>
+        <div id="breakdownWrap" style="display:none;">
+          <div class="subject-breakdown" id="breakdown"></div>
+        </div>
+        <div class="result-msg" id="resultMsg"></div>
+        <div class="dash-recommend result-recommend" id="resultRec" style="display:none;"></div>
+        <div class="review-controls nav-row" id="reviewControls" style="display:none; margin-top:0;">
+          <button class="btn btn-ghost btn-3d" id="btnAll" onclick="setReviewFilter('all')">All questions</button>
+          <button class="btn btn-ghost btn-3d" id="btnIncorrect"
+            onclick="setReviewFilter('incorrect')">Incorrect</button>
+          <button class="btn btn-ghost btn-3d" id="btnUnanswered"
+            onclick="setReviewFilter('unanswered')">Unanswered</button>
+          <button class="btn btn-ghost btn-3d" id="btnFlagged" onclick="setReviewFilter('flagged')">Flagged</button>
+        </div>
+        <div id="reviewList"></div>
+        <div class="nav-row" id="resultActionRow" style="justify-content:center; margin-top:24px;">
+          <button class="btn btn-ghost btn-3d" onclick="goHome()">Back to Subjects</button>
+          <button class="btn btn-ghost btn-3d" id="reviseBtn" onclick="reviseWrong()" style="display:none;">Revise
+            incorrect</button>
+          <button class="btn btn-ghost btn-3d" id="shareResultBtn" onclick="shareExamResult()">Share result</button>
+          <button class="btn btn-primary btn-3d" id="retryBtn" onclick="retryExam()">Retry</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBMIT CONFIRMATION -->
+    <div id="submitModal" class="modal-overlay" style="display:none;">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="submitModalTitle"
+        aria-describedby="submitSummary submitNote" tabindex="-1">
+        <h3 id="submitModalTitle">Submit your exam?</h3>
+        <p id="submitSummary" style="margin-top:12px; line-height:1.5;"></p>
+        <p id="submitNote" class="modal-note"></p>
+        <div class="nav-row" style="margin-top:20px;">
+          <button class="btn btn-ghost" onclick="closeSubmitModal()">Keep working</button>
+          <button class="btn btn-primary" onclick="doSubmit()">Submit exam</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEAVE EXAM CONFIRMATION (system back button) -->
+    <div id="leaveExamModal" class="modal-overlay" style="display:none;">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="leaveExamModalTitle"
+        aria-describedby="leaveExamSummary" tabindex="-1">
+        <h3 id="leaveExamModalTitle">Leave this exam?</h3>
+        <p id="leaveExamSummary" style="margin-top:12px; line-height:1.5;"></p>
+        <p class="modal-note">Nothing is lost by leaving: your answers stay on this device until the app's data is reset.</p>
+        <div class="nav-row" style="margin-top:20px;">
+          <button class="btn btn-ghost" onclick="keepWorking()">Keep working</button>
+          <button class="btn btn-primary" onclick="leaveExam()">Leave exam</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESET ALL DATA -->
+    <div id="resetModal" class="modal-overlay" style="display:none;"
+      onclick="if(event.target===this)closeResetModal()">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="resetModalTitle"
+        aria-describedby="resetSummary resetModalNote" tabindex="-1">
+        <h3 id="resetModalTitle">Reset all progress?</h3>
+        <p id="resetSummary" style="margin-top:12px; line-height:1.5;"></p>
+        <p id="resetModalNote" class="modal-note">This cannot be undone. Light/dark mode and AI settings are kept.</p>
+        <div class="nav-row" style="margin-top:20px;">
+          <button type="button" class="btn btn-ghost" onclick="closeResetModal()">Cancel</button>
+          <button type="button" class="btn btn-primary" id="resetConfirmBtn" onclick="doResetAll()">Delete everything</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEARNING TUTOR -->
+    <div id="tutorModal" class="modal-overlay" style="display:none;">
+      <div class="tutor-panel" role="dialog" aria-modal="true" aria-labelledby="tutorModalTitle" tabindex="-1">
+        <div class="tutor-head">
+          <h3 id="tutorModalTitle">Learning tutor</h3>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-ghost" onclick="openAiSettingsModal()">AI Settings</button>
+            <button class="btn btn-ghost" onclick="closeTutor()">Close</button>
+          </div>
+        </div>
+        <div class="tutor-quick">
+          <button class="btn btn-ghost" onclick="askTutorPrompt('Give me a hint')">Give me a hint</button>
+          <button class="btn btn-ghost" onclick="askTutorPrompt('Explain why my answer is wrong')">Why was my answer
+            wrong?</button>
+          <button class="btn btn-ghost" onclick="askTutorPrompt('Teach me this topic')">Teach me this topic</button>
+          <button class="btn btn-ghost" onclick="askTutorPrompt('Give me five similar questions')">Five similar
+            questions</button>
+          <button class="btn btn-ghost" onclick="askTutorPrompt('Explain this formula step by step')">Explain a
+            formula</button>
+          <button class="btn btn-ghost" onclick="askTutorPrompt('Create a revision lesson based on my mistakes')">Lesson
+            from my mistakes</button>
+        </div>
+        <div id="tutorChat" class="tutor-chat"></div>
+        <div class="tutor-input">
+          <input id="tutorInput" type="text" placeholder="Ask about an answer, topic or formula&hellip;"
+            onkeydown="if(event.key==='Enter'){sendTutor();}">
+          <button class="btn btn-primary" onclick="sendTutor()">Ask</button>
+        </div>
+        <details class="tutor-ai">
+          <summary>Optional: connect your own AI (unverified answers)</summary>
+          <p>Any reply from an external AI is labelled <b>AI-generated, not from the official key</b>. Supports
+            OpenAI-compatible, Anthropic, or local endpoints (e.g. Ollama). Your key stays in this tab's memory and is
+            never saved.</p>
+          <div class="tutor-ai-row">
+            <input id="aiEndpoint" type="text" placeholder="API endpoint (OpenAI / Anthropic / localhost)">
+            <input id="aiModel" type="text" placeholder="Model (e.g. gpt-4o-mini, claude-3-5-haiku-latest)">
+            <input id="aiKey" type="password" placeholder="API key (blank for local)">
+            <button class="btn btn-ghost" onclick="saveAiSettings()">Save</button>
+            <button class="btn btn-primary" onclick="askExternalAI()">Ask AI</button>
+          </div>
+          <label style="display:inline-flex;align-items:center;gap:6px;margin-top:8px;cursor:pointer;">
+            <input type="checkbox" id="aiUseForAsk" onchange="aiSettings.enabled=this.checked">
+            Use AI for Ask / Enter (when configured)
+          </label>
+        </details>
+      </div>
+    </div>
+
+    <!-- AI SETTINGS MODAL -->
+    <div id="aiSettingsModal" class="modal-overlay" style="display:none;"
+      onclick="if(event.target===this)closeAiSettingsModal()">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="aiSettingsModalTitle"
+        aria-describedby="aiSettingsIntro" style="max-width:480px;" tabindex="-1">
+        <h3 id="aiSettingsModalTitle">AI Tutor Settings</h3>
+        <p id="aiSettingsIntro" style="margin-top:4px;">Connect OpenAI, Anthropic, or a local model (such as Ollama). Your API key stays in
+          this tab's memory only and is never saved to storage. What you ask the tutor, and that key,
+          go straight from your device to the provider you pick &mdash; see the
+          <a href="https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/privacy.html" target="_blank" rel="noopener">Privacy policy</a>.</p>
+        <div class="ai-preset-row">
+          <button type="button" class="btn btn-ghost" onclick="applyAiPreset('openai')">OpenAI</button>
+          <button type="button" class="btn btn-ghost" onclick="applyAiPreset('anthropic')">Anthropic</button>
+          <button type="button" class="btn btn-ghost" onclick="applyAiPreset('ollama')">Local Ollama</button>
+        </div>
+        <div class="ai-field">
+          <label for="modalAiEndpoint">API endpoint</label>
+          <input id="modalAiEndpoint" type="text" placeholder="https://api.openai.com/v1/chat/completions">
+        </div>
+        <div class="ai-field">
+          <label for="modalAiModel">Model</label>
+          <input id="modalAiModel" type="text" placeholder="gpt-4o-mini">
+        </div>
+        <div class="ai-field">
+          <label for="modalAiKey">API key (leave blank for local Ollama)</label>
+          <input id="modalAiKey" type="password" placeholder="sk-...">
+        </div>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:.82rem;cursor:pointer;">
+          <input type="checkbox" id="modalAiEnabled">
+          Use AI automatically for Ask / Enter in the tutor
+        </label>
+        <div id="aiTestStatus" class="ai-test-status"></div>
+        <div class="nav-row" style="margin-top:16px;">
+          <button type="button" class="btn btn-ghost" id="testAiBtn" onclick="testAiConnection()">Test
+            connection</button>
+          <button type="button" class="btn btn-ghost" onclick="closeAiSettingsModal()">Cancel</button>
+          <button type="button" class="btn btn-primary" onclick="saveAiSettingsModal()">Save</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BADGES GALLERY MODAL -->
+    <div id="badgesModal" class="modal-overlay" style="display:none;"
+      onclick="if(event.target===this)closeBadgesModal()">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="badgesModalTitle"
+        style="max-width:680px;max-height:85vh;overflow-y:auto;" tabindex="-1">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3 id="badgesModalTitle">🏅 My Badges</h3>
+          <button type="button" class="btn btn-ghost" onclick="closeBadgesModal()">Close</button>
+        </div>
+        <div id="badgesModalBody"></div>
+      </div>
+    </div>
+
+    <!-- BOOKMARKS MODAL -->
+    <div id="bookmarksModal" class="modal-overlay" style="display:none;" onclick="if(event.target===this)closeBookmarksModal()">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="bookmarksModalTitle"
+        style="max-width:680px;max-height:85vh;overflow-y:auto;" tabindex="-1">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+          <h3 id="bookmarksModalTitle">&#x1F516; Saved Bookmarks</h3>
+          <button type="button" class="btn btn-ghost" onclick="closeBookmarksModal()">Close</button>
+        </div>
+        <div id="bookmarksModalBody"></div>
+      </div>
+    </div>
+
+    <!-- UNLOCKABLE THEMES MODAL -->
+    <div id="themesModal" class="modal-overlay" style="display:none;"
+      onclick="if(event.target===this)closeThemesModal()">
+      <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="themesModalTitle"
+        aria-describedby="themesXpNote" style="max-width:540px;" tabindex="-1">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <h3 id="themesModalTitle">🎨 Color Themes</h3>
+          <button type="button" class="btn btn-ghost" onclick="closeThemesModal()">Close</button>
+        </div>
+        <p id="themesXpNote" style="margin-top:6px;"></p>
+        <div id="themesModalGrid" class="theme-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="app-footer">
+    <span>Built by <strong>KeyRuleBell</strong></span>
+    <span class="footer-sep" aria-hidden="true">&middot;</span>
+    <a class="footer-link" id="apkDownloadLink" data-apk-download href="https://github.com/keyrulebell/Ethiopian-Grade-12-entrance-exam/releases/download/v1.0/grade12-entrance-exam-1.0-release.apk" download hidden>Android app (signed APK)</a>
+    <span class="footer-sep" aria-hidden="true">&middot;</span>
+    <a class="footer-link" href="https://keyrulebell.github.io/Ethiopian-Grade-12-entrance-exam/privacy.html" target="_blank" rel="noopener">Privacy policy</a>
+    <span class="footer-sep" aria-hidden="true">&middot;</span>
+    <button type="button" class="footer-reset-btn" onclick="openResetModal()">Reset all data</button>
+  </footer>
+
+  <div id="bankLoading" class="bank-loading">Loading the question bank&hellip; (fetched once, then cached for
+    offline use)</div>
+  <script defer src="tutor.js"></script>
+  <script defer src="questions.js"></script>
+  <script defer src="app.js"></script>
+  <script>
+    (function () {
+      window.addEventListener('load', function () {
+        var el = document.getElementById('bankLoading');
+        if (!el) return;
+        if (typeof EXAM !== 'undefined') { el.remove(); return; }
+        el.innerHTML = 'The question bank (questions.js) could not be loaded. Check that it sits next to index.html, or open the app over a local web server.';
+      }, { once: true });
+    })();
+  </script>
+</body>
+
+</html>

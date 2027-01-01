@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Grade 12 Entrance Exam — Android splash artwork</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --navy: #0f2a43;
+      --blue: #1b4965;
+      --orange: #f4a261;
+      --white: #f7f9fb;
+      --muted: #a9bdcc;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; height: 100%; margin: 0; overflow: hidden; }
+    body {
+      background: var(--navy);
+      color: var(--white);
+      font-family: "Segoe UI", Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+    .screen {
+      position: relative;
+      display: grid;
+      width: 100vw;
+      height: 100vh;
+      place-items: center;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(ellipse at 50% 45%, rgba(27, 73, 101, .86) 0, rgba(15, 42, 67, .96) 48%, #0a2034 100%);
+    }
+    .screen::before {
+      position: absolute;
+      z-index: -1;
+      inset: 5.5%;
+      border: 2px solid rgba(244, 162, 97, .28);
+      border-radius: 38px;
+      content: "";
+    }
+    .screen::after {
+      position: absolute;
+      z-index: -1;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(226, 237, 245, .025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(226, 237, 245, .025) 1px, transparent 1px);
+      background-position: center;
+      background-size: 112px 112px;
+      content: "";
+      mask-image: radial-gradient(ellipse at center, #000 0, transparent 72%);
+    }
+    .orbit {
+      position: absolute;
+      z-index: -1;
+      top: 50%;
+      left: 50%;
+      width: 850px;
+      height: 850px;
+      border: 2px solid rgba(244, 162, 97, .10);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+    }
+    .orbit::before, .orbit::after {
+      position: absolute;
+      border: 1px solid rgba(169, 189, 204, .12);
+      border-radius: 50%;
+      content: "";
+    }
+    .orbit::before { inset: 46px; }
+    .orbit::after { inset: 98px; }
+    .lockup {
+      display: flex;
+      width: min(82vw, 1040px);
+      flex-direction: column;
+      align-items: center;
+      gap: 54px;
+      text-align: center;
+      transform: translateY(-2%);
+    }
+    .logo {
+      display: block;
+      width: 292px;
+      height: 292px;
+      border-radius: 44px;
+      box-shadow: 0 26px 72px rgba(0, 0, 0, .24);
+    }
+    .copy { width: 100%; }
+    .eyebrow {
+      margin: 0 0 24px;
+      color: var(--orange);
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: .26em;
+      line-height: 1.3;
+      text-transform: uppercase;
+    }
+    h1 {
+      display: flex;
+      margin: 0;
+      flex-direction: column;
+      gap: 2px;
+      color: var(--white);
+      font-size: 112px;
+      font-weight: 750;
+      letter-spacing: -.045em;
+      line-height: 1.02;
+    }
+    h1 span {
+      color: var(--orange);
+      font-size: 74px;
+      letter-spacing: .015em;
+      line-height: 1.12;
+    }
+    .rule {
+      width: 94px;
+      height: 5px;
+      margin: 36px auto 30px;
+      border-radius: 5px;
+      background: var(--orange);
+    }
+    .tagline {
+      margin: 0;
+      color: var(--muted);
+      font-size: 38px;
+      font-weight: 400;
+      letter-spacing: .015em;
+      line-height: 1.5;
+    }
+    .footer {
+      position: absolute;
+      right: 0;
+      bottom: 9.2%;
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      color: rgba(169, 189, 204, .76);
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: .22em;
+      text-transform: uppercase;
+    }
+    .footer::before, .footer::after {
+      width: 34px;
+      height: 2px;
+      background: rgba(244, 162, 97, .72);
+      content: "";
+    }
+    @media (orientation: landscape) {
+      .lockup {
+        width: min(82vw, 1500px);
+        flex-direction: row;
+        justify-content: center;
+        gap: 92px;
+        text-align: left;
+        transform: translateY(-1%);
+      }
+      .logo { width: 320px; height: 320px; flex: 0 0 auto; }
+      .copy { width: auto; max-width: 870px; }
+      .eyebrow { margin-bottom: 22px; font-size: 22px; }
+      h1 { font-size: 104px; }
+      h1 span { font-size: 64px; }
+      .rule { margin: 28px 0 24px; }
+      .tagline { font-size: 32px; }
+      .footer { bottom: 8%; font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="screen" aria-label="Grade 12 Entrance Exam splash artwork">
+    <div class="orbit" aria-hidden="true"></div>
+    <section class="lockup">
+      <img class="logo" src="../assets/logo.svg" alt="">
+      <div class="copy">
+        <p class="eyebrow">Ethiopian University Entrance Preparation</p>
+        <h1>GRADE 12<span>ENTRANCE EXAM</span></h1>
+        <div class="rule" aria-hidden="true"></div>
+        <p class="tagline">Your preparation.<br>Your progress.<br>Your future.</p>
+      </div>
+    </section>
+    <footer class="footer">Study · Practice · Progress</footer>
+  </main>
+</body>
+</html>
